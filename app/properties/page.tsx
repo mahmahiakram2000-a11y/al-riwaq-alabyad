@@ -106,7 +106,7 @@ function Icon({ name, className = "h-6 w-6" }: { name: string; className?: strin
 
 export default function PropertiesPage() {
   return (
-    <main className="min-h-screen bg-[#F1F3EF]">
+    <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
           <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية">
