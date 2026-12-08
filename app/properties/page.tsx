@@ -6,66 +6,107 @@ const groups = [
   {
     number: "01",
     title: "الأراضي المعروضة للبيع",
-    description: "اختر طبيعة الأرض التي تبحث عنها.",
-    icon: "▱",
+    description:
+      "تضم هذه المجموعة الأراضي المعروضة للبيع بمختلف طبيعتها ومواقعها، سواء كانت داخل النسيج العمراني أو مخصصة للنشاط الفلاحي أو الصناعي أو السياحي. وتهدف إلى مساعدة الباحثين عن الأراضي على استكشاف الخيارات المتاحة والتعرف على خصائص كل عرض وموقعه واستعماله المعلن.",
+    icon: "map",
     categories: [
-      { title: "أراضٍ في منطقة حضرية", icon: "⌂" },
-      { title: "أراضٍ في منطقة فلاحية", icon: "♧" },
-      { title: "أراضٍ في منطقة صناعية", icon: "▥" },
-      { title: "أراضٍ في منطقة سياحية", icon: "⌖" },
+      { title: "أراضٍ في منطقة حضرية", icon: "map-pin" },
+      { title: "أراضٍ في منطقة فلاحية", icon: "wheat" },
+      { title: "أراضٍ في منطقة صناعية", icon: "factory" },
+      { title: "أراضٍ في منطقة سياحية", icon: "palm-tree" },
     ],
   },
   {
     number: "02",
     title: "المباني المعروضة للبيع",
-    description: "وحدات ومبانٍ جاهزة للبيع بمختلف استعمالاتها.",
-    icon: "▦",
+    description:
+      "تجمع هذه المجموعة العقارات المبنية المعروضة للبيع، بما يشمل الشقق السكنية والمنازل المستقلة والمحلات التجارية والمكاتب الخدماتية. وهي موجهة للأفراد والمهنيين الراغبين في اقتناء عقارات جاهزة أو قائمة، وفق المواصفات والمعلومات الواردة في كل إعلان.",
+    icon: "building",
     categories: [
-      { title: "شقق داخل العمارات", icon: "▤" },
-      { title: "منازل مستقلة", icon: "⌂" },
-      { title: "محلات تجارية", icon: "▣" },
-      { title: "مكاتب خدماتية", icon: "▥" },
+      { title: "شقق داخل العمارات", icon: "apartment" },
+      { title: "منازل مستقلة", icon: "house" },
+      { title: "محلات تجارية", icon: "store" },
+      { title: "مكاتب خدماتية", icon: "briefcase" },
     ],
   },
   {
     number: "03",
     title: "المشاريع المعروضة للبيع",
-    description: "فرص ومشاريع وأصول موجهة للاستثمار.",
-    icon: "⌑",
+    description:
+      "تخصص هذه المجموعة للمشاريع الاقتصادية والعقارية المعروضة للبيع، بما في ذلك المشاريع الاستثمارية والفلاحية والمصانع والورشات والأصول التجارية. وتتيح للمهتمين استكشاف الفرص المتاحة والتعرف على طبيعة كل مشروع ومكوناته وموقعه وشروط عرضه.",
+    icon: "factory",
     categories: [
-      { title: "المشاريع الاستثمارية", icon: "◈" },
-      { title: "المشاريع الفلاحية", icon: "♧" },
-      { title: "المصانع والورشات", icon: "▦" },
-      { title: "الأصول التجارية", icon: "▣" },
+      { title: "المشاريع الاستثمارية", icon: "chart" },
+      { title: "المشاريع الفلاحية", icon: "sprout" },
+      { title: "المصانع والورشات", icon: "factory" },
+      { title: "الأصول التجارية", icon: "briefcase" },
     ],
   },
   {
     number: "04",
     title: "العقارات المعروضة للكراء",
-    description: "فضاءات سكنية وتجارية متاحة للكراء.",
-    icon: "⌂",
+    description:
+      "تضم هذه المجموعة العقارات المعروضة للإيجار بمختلف استعمالاتها، من محلات تجارية وشقق سكنية ومنازل مستقلة إلى قاعات الأفراح. وتساعد الباحثين عن عقار للكراء على الاطلاع على العروض المتاحة ومقارنة المواقع والمساحات والشروط المعلنة.",
+    icon: "key",
     categories: [
-      { title: "محلات تجارية", icon: "▣" },
-      { title: "شقق داخل العمارات", icon: "▤" },
-      { title: "منازل مستقلة", icon: "⌂" },
-      { title: "قاعات الأفراح", icon: "◇" },
+      { title: "محلات تجارية", icon: "store" },
+      { title: "شقق داخل العمارات", icon: "apartment" },
+      { title: "منازل مستقلة", icon: "house" },
+      { title: "قاعات الأفراح", icon: "landmark" },
     ],
   },
   {
     number: "05",
     title: "العقارات قيد الإنجاز والحجز",
-    description: "مشاريع عقارية في طور الإنجاز أو الحجز وفق الصيغ التعاقدية المعتمدة.",
-    icon: "▧",
+    description:
+      "تخصص هذه المجموعة للمشاريع السكنية والعقارية التي لا تزال في طور الإنجاز أو التي يفتح المرقّون العقاريون المؤهلون قانوناً باب الحجز فيها. وتتيح للراغبين في الاقتناء الاطلاع على المشاريع ومواقعها ومواصفاتها، والتعرف على صيغ التعاقد المعروضة، بما فيها عقد حفظ الحق وعقد البيع على التصاميم، وفق الشروط والأحكام القانونية والتنظيمية المعمول بها.",
+    icon: "hard-hat",
     categories: [
-      { title: "عقد حفظ الحق", icon: "▤" },
-      { title: "عقد البيع على التصاميم", icon: "⌑" },
+      { title: "عقد حفظ الحق", icon: "file-check" },
+      { title: "عقد البيع على التصاميم", icon: "file-text" },
     ],
   },
 ];
 
+const iconPaths: Record<string, string> = {
+  map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zm6-3v15m6-12v15",
+  "map-pin": "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  wheat: "M12 22V8m0 5C7 13 5 10 5 6c4 0 7 2 7 7zm0-3c0-4 2-7 7-7 0 4-2 7-7 7zM8 22h8",
+  factory: "M3 21V9l6 3V9l6 3V5h6v16H3zm12-12h2m-2 4h2m-2 4h2M6 16h2m3 0h2",
+  "palm-tree": "M12 22V11m0 0C7 11 4 8 4 5c4 0 7 2 8 6m0 0c0-5 3-8 8-8 0 4-3 7-8 8zm0 0C9 8 8 4 10 2c3 2 4 5 2 9z",
+  apartment: "M4 21V4l8-2 8 2v17M2 21h20M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3",
+  house: "M3 10.5 12 3l9 7.5M5 9v12h14V9m-9 12v-7h4v7",
+  store: "M3 10h18l-2-7H5l-2 7zm2 0v11h14V10M9 21v-7h6v7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0",
+  briefcase: "M3 7h18v14H3zM8 7V4h8v3M3 12h18m-11 0v2h4v-2",
+  chart: "M3 3v18h18M7 14l4-4 4 3 6-7",
+  sprout: "M12 22v-9m0 3C6 16 4 12 4 8c5 0 8 3 8 8zm0-4c0-5 3-8 8-8 0 5-3 8-8 8z",
+  landmark: "M3 9h18M4 21h16M5 9v12m4-12v12m6-12v12m4-12v12M2 9l10-6 10 6",
+  key: "M21 2l-2 2m-7.6 7.6a5 5 0 1 1-7.1-7.1 5 5 0 0 1 7.1 7.1zM15 9l6 6m-3-3 3-3",
+  "hard-hat": "M2 18a10 10 0 0 1 20 0H2zm10-14v8m-6-6 2 6m10-6-2 6M2 21h20",
+  "file-check": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-12 5 2 2 4-4",
+  "file-text": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h8",
+};
+
+function Icon({ name, className = "h-6 w-6" }: { name: string; className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d={iconPaths[name] ?? iconPaths.map} />
+    </svg>
+  );
+}
+
 export default function PropertiesPage() {
   return (
-    <main className="min-h-screen bg-[#f8f7f3]">
+    <main className="min-h-screen bg-[#F1F3EF]">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
           <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية">
@@ -93,7 +134,7 @@ export default function PropertiesPage() {
               <a
                 key={group.number}
                 href={`#group-${group.number}`}
-                className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/20"
+                className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
               >
                 {group.title}
               </a>
@@ -113,27 +154,27 @@ export default function PropertiesPage() {
           {groups.map((group) => (
             <section key={group.number} id={`group-${group.number}`} className="scroll-mt-24">
               <div className="mb-5 flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl text-brand">
-                  {group.icon}
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E5EFE9] text-brand">
+                  <Icon name={group.icon} className="h-6 w-6" />
                 </span>
                 <div>
                   <div className="mb-1 text-xs font-bold tracking-wider text-brand">المجموعة {group.number}</div>
                   <h2 className="text-xl font-bold text-ink md:text-2xl">{group.title}</h2>
-                  <p className="mt-2 text-sm leading-7 text-stone-500">{group.description}</p>
+                  <p className="mt-2 max-w-4xl text-sm leading-8 text-stone-600 md:text-base">{group.description}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
                 {group.categories.map((category) => (
-                  <div
+                  <article
                     key={category.title}
-                    className="group flex min-h-36 flex-col items-start justify-between rounded-2xl border border-stone-200 bg-white p-4 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-md md:min-h-40 md:p-5"
+                    className="group flex min-h-36 select-none flex-col items-start justify-between rounded-2xl border border-[#DCE4DD] bg-white p-4 shadow-sm transition duration-200 ease-out hover:-translate-y-1 hover:border-[#285C49] hover:shadow-lg active:scale-[0.98] active:bg-[#F7FAF7] md:min-h-40 md:p-5"
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-2xl text-brand transition group-hover:bg-brand group-hover:text-white">
-                      {category.icon}
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5EFE9] text-[#285C49] transition-colors duration-200 group-hover:bg-[#285C49] group-hover:text-white">
+                      <Icon name={category.icon} className="h-5 w-5" />
                     </span>
                     <h3 className="mt-5 text-sm font-bold leading-6 text-ink md:text-base">{category.title}</h3>
-                  </div>
+                  </article>
                 ))}
               </div>
             </section>
