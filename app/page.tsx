@@ -60,7 +60,7 @@ export default function HomePage() {
 
           <nav className="hidden flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-stone-700 lg:flex" aria-label="القائمة الرئيسية">
             {navigation.map((item) => (
-              <a key={item} href="#" className="transition hover:text-brand">{item}</a>
+              <a key={item} href={item === "العروض العقارية" ? "/properties" : "#"} className="transition hover:text-brand">{item}</a>
             ))}
           </nav>
 
