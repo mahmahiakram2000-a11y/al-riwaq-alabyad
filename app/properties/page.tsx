@@ -85,6 +85,7 @@ const iconPaths: Record<string, string> = {
   "hard-hat": "M2 18a10 10 0 0 1 20 0H2zm10-14v8m-6-6 2 6m10-6-2 6M2 21h20",
   "file-check": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-12 5 2 2 4-4",
   "file-text": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h8",
+  "arrow-left": "M19 12H5m7 7-7-7 7-7",
 };
 
 function Icon({ name, className = "h-6 w-6" }: { name: string; className?: string }) {
@@ -150,6 +151,24 @@ export default function PropertiesPage() {
           <span className="font-semibold text-brand">العروض العقارية</span>
         </nav>
 
+        <div className="mb-10 overflow-hidden rounded-3xl border border-[#AFC2B4] bg-gradient-to-l from-[#D5E3D9] via-[#EAF0E9] to-[#F4EBDD] p-6 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:p-8">
+          <div className="flex items-start gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#285C49] text-white shadow-sm">
+              <Icon name="house" className="h-7 w-7" />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold text-[#203D31] md:text-2xl">هل تريد نشر عقارك على الموقع؟</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-7 text-[#42594B] md:text-base">
+                قدّم طلبك لعرض عقارك، وسيتولى فريق الرواق الأبيض مراجعته قبل نشره.
+              </p>
+            </div>
+          </div>
+          <Link href="/publish-property" className="mt-5 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#285C49] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1F4939] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2 md:mt-0">
+            <span>قدّم طلب نشر عقارك</span>
+            <Icon name="arrow-left" className="h-4 w-4" />
+          </Link>
+        </div>
+
         <div className="space-y-12 pb-12">
           {groups.map((group) => (
             <section key={group.number} id={`group-${group.number}`} className="scroll-mt-24">
@@ -168,9 +187,9 @@ export default function PropertiesPage() {
                 {group.categories.map((category) => (
                   <article
                     key={category.title}
-                    className="group flex min-h-36 select-none flex-col items-start justify-between rounded-2xl border border-[#DCE4DD] bg-white p-4 shadow-sm transition duration-200 ease-out hover:-translate-y-1 hover:border-[#285C49] hover:shadow-lg active:scale-[0.98] active:bg-[#F7FAF7] md:min-h-40 md:p-5"
+                    className="group flex min-h-36 select-none flex-col items-start justify-between rounded-2xl border border-[#B8C9BC] bg-[#FFFEFB] p-4 shadow-[0_2px_8px_rgba(31,48,43,0.07)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#285C49] hover:bg-white hover:shadow-[0_10px_24px_rgba(31,48,43,0.13)] active:scale-[0.98] active:bg-[#F7FAF7] md:min-h-40 md:p-5"
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5EFE9] text-[#285C49] transition-colors duration-200 group-hover:bg-[#285C49] group-hover:text-white">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D6E2D8] bg-[#E8F0E9] text-[#285C49] transition-colors duration-200 group-hover:border-[#285C49] group-hover:bg-[#285C49] group-hover:text-white">
                       <Icon name={category.icon} className="h-5 w-5" />
                     </span>
                     <h3 className="mt-5 text-sm font-bold leading-6 text-ink md:text-base">{category.title}</h3>
