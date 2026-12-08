@@ -187,12 +187,12 @@ export default function PropertiesPage() {
                 {group.categories.map((category) => (
                   <article
                     key={category.title}
-                    className="group flex min-h-36 select-none flex-col items-start justify-between rounded-2xl border border-[#B8C9BC] bg-[#FFFEFB] p-4 shadow-[0_2px_8px_rgba(31,48,43,0.07)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#285C49] hover:bg-white hover:shadow-[0_10px_24px_rgba(31,48,43,0.13)] active:scale-[0.98] active:bg-[#F7FAF7] md:min-h-40 md:p-5"
+                    className="group flex min-h-36 select-none flex-col items-start justify-between rounded-2xl border border-[#456B58] bg-[#30483D] p-4 text-white shadow-[0_3px_10px_rgba(31,48,43,0.16)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#285C49] hover:bg-[#263D33] hover:shadow-[0_12px_26px_rgba(31,48,43,0.22)] active:scale-[0.98] active:bg-[#20372D] md:min-h-40 md:p-5"
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D6E2D8] bg-[#E8F0E9] text-[#285C49] transition-colors duration-200 group-hover:border-[#285C49] group-hover:bg-[#285C49] group-hover:text-white">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#F1F5F0] transition-colors duration-200 group-hover:border-[#D5E3D9] group-hover:bg-[#D5E3D9] group-hover:text-[#203D31]">
                       <Icon name={category.icon} className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-5 text-sm font-bold leading-6 text-ink md:text-base">{category.title}</h3>
+                    <h3 className="mt-5 text-sm font-bold leading-6 text-white md:text-base">{category.title}</h3>
                   </article>
                 ))}
               </div>
