@@ -10,10 +10,10 @@ const groups = [
       "تضم هذه المجموعة الأراضي المعروضة للبيع بمختلف طبيعتها ومواقعها، سواء كانت داخل النسيج العمراني أو مخصصة للنشاط الفلاحي أو الصناعي أو السياحي. وتهدف إلى مساعدة الباحثين عن الأراضي على استكشاف الخيارات المتاحة والتعرف على خصائص كل عرض وموقعه واستعماله المعلن.",
     icon: "map",
     categories: [
-      { title: "أراضٍ في منطقة حضرية", icon: "map-pin" },
-      { title: "أراضٍ في منطقة فلاحية", icon: "wheat" },
-      { title: "أراضٍ في منطقة صناعية", icon: "factory" },
-      { title: "أراضٍ في منطقة سياحية", icon: "palm-tree" },
+      { title: "أراضٍ في منطقة حضرية", icon: "map-pin", description: "قطع أراضٍ تقع داخل النسيج العمراني للمدن والتجمعات السكنية." },
+      { title: "أراضٍ في منطقة فلاحية", icon: "wheat", description: "أراضٍ ذات موقع أو طابع فلاحي، مخصصة أو قابلة للاستغلال في الأنشطة الزراعية وفق وضعيتها." },
+      { title: "أراضٍ في منطقة صناعية", icon: "factory", description: "قطع أراضٍ تقع ضمن المناطق الصناعية أو فضاءات النشاط المخصصة للاستعمالات الصناعية." },
+      { title: "أراضٍ في منطقة سياحية", icon: "palm-tree", description: "أراضٍ تقع في مناطق ذات طابع سياحي أو ضمن فضاءات موجهة للأنشطة السياحية." },
     ],
   },
   {
@@ -23,10 +23,10 @@ const groups = [
       "تجمع هذه المجموعة العقارات المبنية المعروضة للبيع، بما يشمل الشقق السكنية والمنازل المستقلة والمحلات التجارية والمكاتب الخدماتية. وهي موجهة للأفراد والمهنيين الراغبين في اقتناء عقارات جاهزة أو قائمة، وفق المواصفات والمعلومات الواردة في كل إعلان.",
     icon: "building",
     categories: [
-      { title: "شقق داخل العمارات", icon: "apartment" },
-      { title: "منازل مستقلة", icon: "house" },
-      { title: "محلات تجارية", icon: "store" },
-      { title: "مكاتب خدماتية", icon: "briefcase" },
+      { title: "شقق داخل العمارات", icon: "apartment", description: "شقق سكنية مستقلة ضمن مبانٍ جماعية، بمختلف المساحات والتقسيمات." },
+      { title: "منازل مستقلة", icon: "house", description: "منازل منفصلة عن المباني الجماعية، بمختلف أنواعها ومساحاتها." },
+      { title: "محلات تجارية", icon: "store", description: "فضاءات مهيأة أو قابلة للاستغلال في الأنشطة التجارية." },
+      { title: "مكاتب خدماتية", icon: "briefcase", description: "مكاتب مخصصة لممارسة الأنشطة المهنية والخدماتية والإدارية." },
     ],
   },
   {
@@ -36,10 +36,10 @@ const groups = [
       "تخصص هذه المجموعة للمشاريع الاقتصادية والعقارية المعروضة للبيع، بما في ذلك المشاريع الاستثمارية والفلاحية والمصانع والورشات والأصول التجارية. وتتيح للمهتمين استكشاف الفرص المتاحة والتعرف على طبيعة كل مشروع ومكوناته وموقعه وشروط عرضه.",
     icon: "factory",
     categories: [
-      { title: "المشاريع الاستثمارية", icon: "chart" },
-      { title: "المشاريع الفلاحية", icon: "sprout" },
-      { title: "المصانع والورشات", icon: "factory" },
-      { title: "الأصول التجارية", icon: "briefcase" },
+      { title: "المشاريع الاستثمارية", icon: "chart", description: "مشاريع استثمارية قائمة ومعروضة للبيع، بمختلف أنشطتها ومجالاتها." },
+      { title: "المشاريع الفلاحية", icon: "sprout", description: "مزارع ومستثمرات ومشاريع مرتبطة بالإنتاج والاستغلال الفلاحي." },
+      { title: "المصانع والورشات", icon: "factory", description: "وحدات إنتاجية ومصانع وورشات مجهزة أو قابلة للاستغلال." },
+      { title: "الأصول التجارية", icon: "briefcase", description: "محلات وأنشطة تجارية مجهزة ومعروضة للبيع، تشمل المعدات والتجهيزات والعناصر المرتبطة بقيمتها التجارية وسمعتها في السوق." },
     ],
   },
   {
@@ -49,10 +49,10 @@ const groups = [
       "تضم هذه المجموعة العقارات المعروضة للإيجار بمختلف استعمالاتها، من محلات تجارية وشقق سكنية ومنازل مستقلة إلى قاعات الأفراح. وتساعد الباحثين عن عقار للكراء على الاطلاع على العروض المتاحة ومقارنة المواقع والمساحات والشروط المعلنة.",
     icon: "key",
     categories: [
-      { title: "محلات تجارية", icon: "store" },
-      { title: "شقق داخل العمارات", icon: "apartment" },
-      { title: "منازل مستقلة", icon: "house" },
-      { title: "قاعات الأفراح", icon: "landmark" },
+      { title: "محلات تجارية", icon: "store", description: "محلات معروضة للكراء من أجل ممارسة الأنشطة التجارية والمهنية." },
+      { title: "شقق داخل العمارات", icon: "apartment", description: "شقق سكنية متاحة للكراء، بمختلف المساحات والمواقع والتجهيزات." },
+      { title: "منازل مستقلة", icon: "house", description: "منازل مستقلة معروضة للكراء السكني، سواء كانت مفروشة أو غير مفروشة." },
+      { title: "قاعات الأفراح", icon: "landmark", description: "اكتشفوا قاعات الأفراح المتاحة للحجز في مختلف ولايات الوطن، واختاروا القاعة المناسبة لإقامة مناسباتكم وأفراحكم." },
     ],
   },
   {
@@ -62,8 +62,8 @@ const groups = [
       "تخصص هذه المجموعة للمشاريع السكنية والعقارية التي لا تزال في طور الإنجاز أو التي يفتح المرقّون العقاريون المؤهلون قانوناً باب الحجز فيها. وتتيح للراغبين في الاقتناء الاطلاع على المشاريع ومواقعها ومواصفاتها، والتعرف على صيغ التعاقد المعروضة، بما فيها عقد حفظ الحق وعقد البيع على التصاميم، وفق الشروط والأحكام القانونية والتنظيمية المعمول بها.",
     icon: "hard-hat",
     categories: [
-      { title: "عقد حفظ الحق", icon: "file-check" },
-      { title: "عقد البيع على التصاميم", icon: "file-text" },
+      { title: "عقد حفظ الحق", icon: "file-check", description: "عروض عقارية يُقترح فيها حجز العقار وفق صيغة عقد حفظ الحق." },
+      { title: "عقد البيع على التصاميم", icon: "file-text", description: "عروض لاقتناء عقارات في إطار البيع على التصاميم، وفق الصيغة التعاقدية المعتمدة." },
     ],
   },
 ];
@@ -187,12 +187,15 @@ export default function PropertiesPage() {
                 {group.categories.map((category) => (
                   <article
                     key={category.title}
-                    className="group flex min-h-36 select-none flex-col items-start justify-between rounded-2xl border border-[#456B58] bg-[#30483D] p-4 text-white shadow-[0_3px_10px_rgba(31,48,43,0.16)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#285C49] hover:bg-[#263D33] hover:shadow-[0_12px_26px_rgba(31,48,43,0.22)] active:scale-[0.98] active:bg-[#20372D] md:min-h-40 md:p-5"
+                    className="group flex min-h-44 select-none flex-col items-stretch rounded-2xl border border-[#456B58] bg-[#30483D] p-4 text-white shadow-[0_3px_10px_rgba(31,48,43,0.16)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#789783] hover:bg-[#263D33] hover:shadow-[0_12px_26px_rgba(31,48,43,0.22)] active:scale-[0.98] active:bg-[#20372D] md:min-h-48 md:p-5"
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#F1F5F0] transition-colors duration-200 group-hover:border-[#D5E3D9] group-hover:bg-[#D5E3D9] group-hover:text-[#203D31]">
-                      <Icon name={category.icon} className="h-5 w-5" />
-                    </span>
-                    <h3 className="mt-5 text-sm font-bold leading-6 text-white md:text-base">{category.title}</h3>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-sm font-bold leading-6 text-white md:text-base">{category.title}</h3>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#F1F5F0] transition-colors duration-200 group-hover:border-[#D5E3D9] group-hover:bg-[#D5E3D9] group-hover:text-[#203D31]">
+                        <Icon name={category.icon} className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-xs leading-6 text-white/80 md:text-sm md:leading-7">{category.description}</p>
                   </article>
                 ))}
               </div>
