@@ -28,22 +28,19 @@ export default async function AgriculturalProjectDetailPage({ params }: { params
           <h1 className="mt-4 text-2xl font-bold leading-tight md:text-3xl">مشروع فلاحي للبيع</h1>
           <p className="mt-2 flex items-center gap-2 text-sm text-stone-500"><span className="text-[#527B63]">●</span> باتنة – بلدية باتنة – المنطقة</p>
 
-          <div className="mt-7"><h2 className="mb-3 text-lg font-bold">صور المشروع</h2><div className="grid gap-3 sm:grid-cols-3"><PhotoPlaceholder number={1}/><PhotoPlaceholder number={2}/><PhotoPlaceholder number={3}/></div><p className="mt-2 text-xs text-stone-500">ستظهر هنا صور المستثمرة التي يرفقها صاحب العرض بعد نشر الإعلان.</p></div>
-
-          <div className="mt-8 grid gap-4 rounded-2xl bg-[#E8EEE9] p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 rounded-2xl bg-[#E8EEE9] p-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><p className="text-xs font-semibold text-[#52675B]">المساحة الإجمالية</p><p className="mt-1 text-2xl font-extrabold">25 هكتاراً</p></div>
-            <div><p className="text-xs font-semibold text-[#52675B]">طبيعة النشاط</p><p className="mt-1 text-lg font-extrabold">يحددها صاحب المشروع</p></div>
-            <div><p className="text-xs font-semibold text-[#52675B]">مصدر المياه</p><p className="mt-1 text-lg font-extrabold">يحدده صاحب المشروع</p></div>
+            <div><p className="text-xs font-semibold text-[#52675B]">طبيعة النشاط الفلاحي</p><p className="mt-1 text-lg font-extrabold">يحددها صاحب المشروع</p></div>
             <div><p className="text-xs font-semibold text-[#52675B]">السعر المطلوب</p><p className="mt-1 text-lg font-extrabold">5 ملايير سنتيم</p></div>
           </div>
 
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">1. المعلومات الأساسية للمستثمرة</h2><div className="mt-2"><DetailRow label="الولاية" value="باتنة"/><DetailRow label="البلدية" value="باتنة"/><DetailRow label="المنطقة" value="المنطقة"/><DetailRow label="المساحة الإجمالية" value="25 هكتاراً"/><DetailRow label="طبيعة النشاط" value="يحددها صاحب المشروع"/></div></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">1. المعلومات الأساسية للمستثمرة</h2><div className="mt-2"><DetailRow label="الولاية" value="باتنة"/><DetailRow label="البلدية" value="باتنة"/><DetailRow label="المنطقة" value="المنطقة"/><DetailRow label="المساحة الإجمالية" value="25 هكتاراً"/><DetailRow label="طبيعة النشاط الفلاحي" value="يحددها صاحب المشروع"/><DetailRow label="مصدر المياه" value="يحدده صاحب المشروع"/><DetailRow label="التجهيزات المتوفرة" value="يحددها صاحب المشروع"/></div></section>
 
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">2. المياه والتجهيزات</h2><div className="mt-2"><DetailRow label="مصدر المياه" value="يحدده صاحب المشروع"/><DetailRow label="التجهيزات" value="متوفرة"/></div><p className="mt-3 rounded-xl bg-[#F4F6F4] p-4 text-sm leading-7 text-stone-500">تُعرض هنا تفاصيل التجهيزات الفلاحية التي يصرّح بها صاحب المشروع، مثل الآلات وأنظمة الري والمخازن والحظائر ومعدات الإنتاج.</p></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">2. الوضعية القانونية والوثائق</h2><div className="mt-2"><DetailRow label="وثائق الملكية" value="يحددها صاحب العرض"/><DetailRow label="وثائق المسح العقاري" value="يحددها صاحب العرض"/><DetailRow label="التراخيص والوثائق الإدارية" value="يحددها صاحب العرض"/></div><p className="mt-3 rounded-xl bg-[#F4F6F4] p-3 text-xs leading-6 text-stone-500">المعلومات المتعلقة بالوثائق هي تصريحات صاحب العرض، ولا تمثل مصادقة من الموقع على صحتها أو صلاحيتها. يُنصح بالتحقق منها لدى الموثق والجهات المختصة.</p></section>
 
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">3. الوضعية القانونية والوثائق</h2><div className="mt-2"><DetailRow label="وثائق الملكية" value="يحددها صاحب العرض"/><DetailRow label="وثائق المسح" value="يحددها صاحب العرض"/><DetailRow label="الوثائق والتراخيص الأخرى" value="يحددها صاحب العرض"/></div><p className="mt-3 rounded-xl bg-[#F4F6F4] p-3 text-xs leading-6 text-stone-500">المعلومات المتعلقة بالوثائق هي تصريحات صاحب العرض، ولا تمثل مصادقة من الموقع على صحتها أو صلاحيتها. يُنصح بالتحقق منها لدى الموثق والجهات المختصة.</p></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">3. المعلومات المالية</h2><div className="mt-2"><DetailRow label="السعر الإجمالي" value="5 ملايير سنتيم"/><DetailRow label="قابلية التفاوض" value="يحدد عند نشر العرض"/></div></section>
 
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">4. المعلومات المالية</h2><div className="mt-2"><DetailRow label="السعر الإجمالي" value="5 ملايير سنتيم"/><DetailRow label="قابلية التفاوض" value="يحدد عند نشر العرض"/></div></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">4. صور المشروع</h2><div className="mt-3 grid gap-3 sm:grid-cols-3"><PhotoPlaceholder number={1}/><PhotoPlaceholder number={2}/><PhotoPlaceholder number={3}/></div><p className="mt-2 text-xs text-stone-500">ستظهر هنا الصور التي يرفقها صاحب المشروع، ويمكن عرض عدة صور للمستثمرة.</p></section>
 
           <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">5. وصف إضافي</h2><p className="mt-3 rounded-xl bg-[#F4F6F4] p-4 text-sm leading-7 text-stone-500">يظهر هنا الوصف الإضافي الذي يقدمه صاحب المشروع، إن توفر.</p></section>
 
