@@ -187,7 +187,7 @@ export default function PropertiesPage() {
                 {group.categories.map((category) => (
                   <article
                     key={category.title}
-                    className="group flex min-h-44 select-none flex-col items-stretch rounded-2xl border border-[#456B58] bg-[#30483D] p-4 text-white shadow-[0_3px_10px_rgba(31,48,43,0.16)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#789783] hover:bg-[#263D33] hover:shadow-[0_12px_26px_rgba(31,48,43,0.22)] active:scale-[0.98] active:bg-[#20372D] md:min-h-48 md:p-5"
+                    className="group relative flex min-h-44 select-none flex-col items-stretch rounded-2xl border border-[#456B58] bg-[#30483D] p-4 text-white shadow-[0_3px_10px_rgba(31,48,43,0.16)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#789783] hover:bg-[#263D33] hover:shadow-[0_12px_26px_rgba(31,48,43,0.22)] active:scale-[0.98] active:bg-[#20372D] md:min-h-48 md:p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="text-sm font-bold leading-6 text-white md:text-base">{category.title}</h3>
@@ -196,6 +196,9 @@ export default function PropertiesPage() {
                       </span>
                     </div>
                     <p className="mt-3 text-xs leading-6 text-white/80 md:text-sm md:leading-7">{category.description}</p>
+                    {category.title === "أراضٍ في منطقة حضرية" && (
+                      <Link href="/properties/urban-land" aria-label="فتح قسم أراضٍ في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
