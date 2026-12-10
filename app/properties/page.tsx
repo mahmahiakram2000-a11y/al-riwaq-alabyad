@@ -205,6 +205,9 @@ export default function PropertiesPage() {
                     {category.title === "أراضٍ في منطقة صناعية" && (
                       <Link href="/properties/industrial-land" aria-label="فتح قسم أراضٍ في منطقة صناعية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+                    {category.title === "منازل مستقلة" && group.title === "المباني المعروضة للبيع" && (
+                      <Link href="/properties/independent-houses" aria-label="فتح قسم منازل مستقلة" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                     {category.title === "شقق داخل العمارات" && group.title === "المباني المعروضة للبيع" && (
                       <Link href="/properties/apartments" aria-label="فتح قسم شقق داخل العمارات" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
