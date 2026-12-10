@@ -199,6 +199,9 @@ export default function PropertiesPage() {
                     {category.title === "أراضٍ في منطقة حضرية" && (
                       <Link href="/properties/urban-land" aria-label="فتح قسم أراضٍ في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+                    {category.title === "أراضٍ في منطقة فلاحية" && (
+                      <Link href="/properties/rural-land" aria-label="فتح قسم أراضٍ في منطقة فلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
