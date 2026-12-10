@@ -220,6 +220,10 @@ export default function PropertiesPage() {
                     {category.title === "أراضٍ في منطقة سياحية" && (
                       <Link href="/properties/tourist-land" aria-label="فتح قسم أراضٍ في منطقة سياحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+
+                    {category.title === "المشاريع الفلاحية" && (
+                      <Link href="/properties/agricultural-projects" aria-label="فتح قسم المشاريع الفلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
