@@ -228,6 +228,10 @@ export default function PropertiesPage() {
                     {category.title === "المصانع والورشات" && (
                       <Link href="/properties/factories-workshops" aria-label="فتح قسم المصانع والورشات" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+
+                    {category.title === "الأصول التجارية" && (
+                      <Link href="/properties/commercial-assets" aria-label="فتح قسم الأصول التجارية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
