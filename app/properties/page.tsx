@@ -232,6 +232,10 @@ export default function PropertiesPage() {
                     {category.title === "الأصول التجارية" && (
                       <Link href="/properties/commercial-assets" aria-label="فتح قسم الأصول التجارية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+
+                    {category.title === "محلات تجارية" && group.title === "العقارات المعروضة للكراء" && (
+                      <Link href="/properties/rental-commercial-shops" aria-label="فتح قسم محلات تجارية للكراء" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
