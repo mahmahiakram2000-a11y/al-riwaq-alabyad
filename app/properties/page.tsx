@@ -243,6 +243,9 @@ export default function PropertiesPage() {
                     {category.title === "شقق داخل العمارات" && group.title === "العقارات المعروضة للكراء" && (
                       <Link href="/properties/rental-apartments" aria-label="فتح قسم شقق داخل العمارات للكراء" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+                    {category.title === "قاعات الأفراح" && (
+                      <Link href="/properties/rental-wedding-halls" aria-label="فتح قسم قاعات الأفراح للكراء" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
