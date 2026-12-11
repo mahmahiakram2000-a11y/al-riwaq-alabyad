@@ -36,9 +36,9 @@ const groups = [
       "تخصص هذه المجموعة للمشاريع الاقتصادية والعقارية المعروضة للبيع، بما في ذلك المشاريع الاستثمارية والفلاحية والمصانع والورشات والأصول التجارية. وتتيح للمهتمين استكشاف الفرص المتاحة والتعرف على طبيعة كل مشروع ومكوناته وموقعه وشروط عرضه.",
     icon: "factory",
     categories: [
-      { title: "المشاريع الاستثمارية", icon: "chart", description: "مشاريع استثمارية قائمة ومعروضة للبيع، بمختلف أنشطتها ومجالاتها." },
+      { title: "المشاريع الاستثمارية", icon: "chart", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
       { title: "المشاريع الفلاحية", icon: "sprout", description: "مزارع ومستثمرات ومشاريع مرتبطة بالإنتاج والاستغلال الفلاحي." },
-      { title: "المصانع والورشات", icon: "factory", description: "وحدات إنتاجية ومصانع وورشات مجهزة أو قابلة للاستغلال." },
+      { title: "التجهيزات الطبية", icon: "briefcase", description: "أجهزة ومعدات وتجهيزات طبية معروضة للبيع." },
       { title: "الأصول التجارية", icon: "briefcase", description: "محلات وأنشطة تجارية مجهزة ومعروضة للبيع، تشمل المعدات والتجهيزات والعناصر المرتبطة بقيمتها التجارية وسمعتها في السوق." },
     ],
   },
@@ -221,7 +221,7 @@ export default function PropertiesPage() {
                       <Link href="/properties/tourist-land" aria-label="فتح قسم أراضٍ في منطقة سياحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
-                    {category.title === "المشاريع الفلاحية" && (
+                    {category.title === "المشاريع الاستثمارية" && (\n                      <Link href="/properties/investment-projects" aria-label="فتح قسم المشاريع الاستثمارية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />\n                    )}\n\n                    {category.title === "المشاريع الفلاحية" && (
                       <Link href="/properties/agricultural-projects" aria-label="فتح قسم المشاريع الفلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
