@@ -236,6 +236,10 @@ export default function PropertiesPage() {
                     {category.title === "محلات تجارية" && group.title === "العقارات المعروضة للكراء" && (
                       <Link href="/properties/rental-commercial-shops" aria-label="فتح قسم محلات تجارية للكراء" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
+
+                    {category.title === "شقق داخل العمارات" && group.title === "العقارات المعروضة للكراء" && (
+                      <Link href="/properties/rental-apartments" aria-label="فتح قسم شقق داخل العمارات للكراء" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                   </article>
                 ))}
               </div>
