@@ -33,7 +33,7 @@ const groups = [
     number: "03",
     title: "المشاريع المعروضة للبيع",
     description:
-      "تخصص هذه المجموعة للمشاريع الاقتصادية والعقارية المعروضة للبيع، بما في ذلك المشاريع الاستثمارية والفلاحية والمصانع والورشات والأصول التجارية. وتتيح للمهتمين استكشاف الفرص المتاحة والتعرف على طبيعة كل مشروع ومكوناته وموقعه وشروط عرضه.",
+      "تضم هذه المجموعة المشاريع الاستثمارية غير الفلاحية والمشاريع الفلاحية والتجهيزات الطبية والأصول التجارية المعروضة للبيع، وتتيح للمهتمين التعرف على طبيعة كل عرض ومكوناته وموقعه وشروطه.",
     icon: "factory",
     categories: [
       { title: "المشاريع الاستثمارية", icon: "chart", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
@@ -221,7 +221,11 @@ export default function PropertiesPage() {
                       <Link href="/properties/tourist-land" aria-label="فتح قسم أراضٍ في منطقة سياحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
-                    {category.title === "المشاريع الاستثمارية" && (\n                      <Link href="/properties/investment-projects" aria-label="فتح قسم المشاريع الاستثمارية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />\n                    )}\n\n                    {category.title === "المشاريع الفلاحية" && (
+                    {category.title === "المشاريع الاستثمارية" && (
+                      <Link href="/properties/investment-projects" aria-label="فتح قسم المشاريع الاستثمارية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
+
+                    {category.title === "المشاريع الفلاحية" && (
                       <Link href="/properties/agricultural-projects" aria-label="فتح قسم المشاريع الفلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
