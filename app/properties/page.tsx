@@ -229,8 +229,8 @@ export default function PropertiesPage() {
                       <Link href="/properties/agricultural-projects" aria-label="فتح قسم المشاريع الفلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
-                    {category.title === "المصانع والورشات" && (
-                      <Link href="/properties/factories-workshops" aria-label="فتح قسم المصانع والورشات" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    {category.title === "التجهيزات الطبية" && (
+                      <Link href="/properties/medical-equipment" aria-label="فتح قسم التجهيزات الطبية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
                     {category.title === "الأصول التجارية" && (
