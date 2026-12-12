@@ -170,16 +170,17 @@ export default function PropertiesPage() {
         </div>
 
         <div className="space-y-12 pb-12">
-          {groups.map((group) => (
-            <section key={group.number} id={`group-${group.number}`} className="scroll-mt-24">
-              <div className="mb-5 flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E5EFE9] text-brand">
+          {groups.map((group, index) => (
+            <section key={group.number} id={`group-${group.number}`} className={`scroll-mt-24 rounded-3xl border border-[#C7D2C9] p-5 shadow-sm md:p-8 ${index % 2 === 0 ? "bg-[#E8EEE9]" : "bg-[#F4F1E8]"}`}>
+              <div className="mb-6 h-px w-full bg-[#AAB9AE]" />
+              <div className="mb-6 flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#C7D7CB] bg-white text-brand">
                   <Icon name={group.icon} className="h-6 w-6" />
                 </span>
                 <div>
                   <div className="mb-1 text-xs font-bold tracking-wider text-brand">المجموعة {group.number}</div>
-                  <h2 className="text-xl font-bold text-ink md:text-2xl">{group.title}</h2>
-                  <p className="mt-2 max-w-4xl text-sm leading-8 text-stone-600 md:text-base">{group.description}</p>
+                  <h2 className="text-xl font-bold text-[#203D31] md:text-2xl">{group.title}</h2>
+                  <p className="mt-2 max-w-4xl text-sm leading-8 text-[#4D5D52] md:text-base">{group.description}</p>
                 </div>
               </div>
 
@@ -187,17 +188,17 @@ export default function PropertiesPage() {
                 {group.categories.map((category) => (
                   <article
                     key={category.title}
-                    className="group relative flex min-h-44 select-none flex-col items-stretch rounded-2xl border border-[#456B58] bg-[#30483D] p-4 text-white shadow-[0_3px_10px_rgba(31,48,43,0.16)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#789783] hover:bg-[#263D33] hover:shadow-[0_12px_26px_rgba(31,48,43,0.22)] active:scale-[0.98] active:bg-[#20372D] md:min-h-48 md:p-5"
+                    className="group relative flex min-h-44 select-none flex-col items-stretch rounded-2xl border border-[#C8D4CB] bg-white p-4 text-[#263D31] shadow-[0_3px_10px_rgba(31,48,43,0.08)] transition duration-200 ease-out hover:-translate-y-1 hover:border-[#789783] hover:bg-[#FBFDFC] hover:shadow-[0_12px_26px_rgba(31,48,43,0.14)] active:scale-[0.98] md:min-h-48 md:p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-sm font-bold leading-6 text-white md:text-base">{category.title}</h3>
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#F1F5F0] transition-colors duration-200 group-hover:border-[#D5E3D9] group-hover:bg-[#D5E3D9] group-hover:text-[#203D31]">
+                      <h3 className="text-sm font-bold leading-6 text-[#263D31] md:text-base">{category.title}</h3>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8E2DA] bg-[#EEF3EF] text-[#285C49] transition-colors duration-200 group-hover:border-[#B9CDBF] group-hover:bg-[#DCE9DF]">
                         <Icon name={category.icon} className="h-5 w-5" />
                       </span>
                     </div>
-                    <p className="mt-3 text-xs leading-6 text-white/80 md:text-sm md:leading-7">{category.description}</p>
+                    <p className="mt-3 text-xs leading-6 text-[#59675D] md:text-sm md:leading-7">{category.description}</p>
                     {category.title === "أراضٍ في منطقة حضرية" && (
-                      <Link href="/properties/urban-land" aria-label="فتح قسم أراضٍ في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                      <Link href="/properties/urban-land" aria-label="فتح قسم أراضٍ في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white" />
                     )}
                     {category.title === "أراضٍ في منطقة فلاحية" && (
                       <Link href="/properties/rural-land" aria-label="فتح قسم أراضٍ في منطقة فلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
