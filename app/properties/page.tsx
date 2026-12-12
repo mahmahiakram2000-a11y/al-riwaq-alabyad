@@ -238,6 +238,12 @@ export default function PropertiesPage() {
                       <Link href="/properties/commercial-assets" aria-label="فتح قسم الأصول التجارية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
+                    {category.title === "عقد حفظ الحق" && (
+                      <Link href="/properties/reservation-contracts" aria-label="فتح قسم عقد حفظ الحق" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
+                    {category.title === "عقد البيع على التصاميم" && (
+                      <Link href="/properties/plan-sales" aria-label="فتح قسم عقد البيع على التصاميم" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    )}
                     {category.title === "محلات تجارية" && group.title === "العقارات المعروضة للكراء" && (
                       <Link href="/properties/rental-commercial-shops" aria-label="فتح قسم محلات تجارية للكراء" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
