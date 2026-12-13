@@ -175,6 +175,11 @@ DECLARE
   category_type VARCHAR(20);
   category_active BOOLEAN;
   parent_active BOOLEAN;
+  category_name VARCHAR(180);
+  category_code VARCHAR(2);
+  parent_name VARCHAR(180);
+  applicant_name VARCHAR(180);
+  applicant_phone VARCHAR(40);
 BEGIN
   -- Existing requests remain editable for administrative review when a
   -- category is later deactivated. Revalidate only new requests or a
@@ -184,8 +189,10 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  SELECT c.type, c.is_active, p.is_active
-    INTO category_type, category_active, parent_active
+  SELECT c.type, c.is_active, p.is_active,
+         c.name, c.code, p.name
+    INTO category_type, category_active, parent_active,
+         category_name, category_code, parent_name
   FROM categories c
   LEFT JOIN categories p ON p.id = c.parent_id
   WHERE c.id = NEW.category_id;
@@ -198,6 +205,23 @@ BEGIN
      OR parent_active IS DISTINCT FROM TRUE THEN
     RAISE EXCEPTION 'New requests are not accepted for an inactive section or its inactive group.';
   END IF;
+
+  SELECT full_name, phone_number
+    INTO applicant_name, applicant_phone
+  FROM applicants
+  WHERE id = NEW.applicant_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The request applicant does not exist.';
+  END IF;
+
+  -- Capture canonical applicant and category data at submission time.
+  -- Never trust client-supplied snapshots for these historical fields.
+  NEW.applicant_name_snapshot := applicant_name;
+  NEW.applicant_phone_snapshot := applicant_phone;
+  NEW.group_name_snapshot := parent_name;
+  NEW.category_name_snapshot := category_name;
+  NEW.category_code_snapshot := category_code;
 
   RETURN NEW;
 END;
