@@ -239,6 +239,7 @@ BEGIN
            SELECT MAX(latest.period_number)
            FROM listing_periods latest
            WHERE latest.listing_id = NEW.id
+             AND latest.period_status IN ('active', 'paused', 'completed')
          )
          AND lp.ends_at IS NOT DISTINCT FROM NEW.expires_at
          AND lp.period_status IN ('active', 'paused', 'completed')
