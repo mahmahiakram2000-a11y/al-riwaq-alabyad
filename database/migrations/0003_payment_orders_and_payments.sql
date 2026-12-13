@@ -242,7 +242,8 @@ BEGIN
     RAISE EXCEPTION 'Payment records cannot be deleted; cancel or reject the record instead.';
   END IF;
 
-  IF NEW.payment_order_id IS DISTINCT FROM OLD.payment_order_id THEN
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.payment_order_id IS DISTINCT FROM OLD.payment_order_id THEN
     RAISE EXCEPTION 'A payment record cannot be moved to another payment obligation.';
   END IF;
 
@@ -286,7 +287,8 @@ DECLARE
   expected_status VARCHAR(30);
   has_open_payments BOOLEAN;
 BEGIN
-  IF NEW.request_id IS DISTINCT FROM OLD.request_id
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.request_id IS DISTINCT FROM OLD.request_id
      OR NEW.listing_id IS DISTINCT FROM OLD.listing_id THEN
     RAISE EXCEPTION 'A payment obligation cannot be reassigned to another source.';
   END IF;
