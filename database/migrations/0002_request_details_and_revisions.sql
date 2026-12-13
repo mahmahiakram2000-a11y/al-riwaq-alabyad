@@ -61,6 +61,31 @@ CREATE TABLE request_revisions (
 CREATE INDEX request_revisions_request_created_idx
   ON request_revisions (request_id, created_at DESC);
 
+-- Keep the current details row attached to its original request.
+-- Content may be revised, but the row identity and request ownership are stable.
+CREATE FUNCTION protect_request_details_identity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Current request details cannot be deleted; retain the request and its revision history.';
+  END IF;
+
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.request_id IS DISTINCT FROM OLD.request_id THEN
+    RAISE EXCEPTION 'A request details record cannot be moved to another request or have its identity changed.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER request_details_protect_identity
+BEFORE UPDATE OR DELETE ON request_details
+FOR EACH ROW
+EXECUTE FUNCTION protect_request_details_identity();
+
 -- Create a full historical snapshot automatically whenever the details
 -- are first inserted or their content/form version changes.
 CREATE FUNCTION record_request_details_revision()
