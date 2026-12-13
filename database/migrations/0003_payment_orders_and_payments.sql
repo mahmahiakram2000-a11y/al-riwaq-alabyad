@@ -236,7 +236,7 @@ EXECUTE FUNCTION refresh_payment_order_status();
 CREATE FUNCTION protect_payment_record_identity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $$
+AS $
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Payment records cannot be deleted; cancel or reject the record instead.';
@@ -246,14 +246,107 @@ BEGIN
     RAISE EXCEPTION 'A payment record cannot be moved to another payment obligation.';
   END IF;
 
+  IF NEW.verified_amount_dzd < OLD.verified_amount_dzd THEN
+    RAISE EXCEPTION 'A verified transfer amount cannot be reduced or reversed.';
+  END IF;
+
+  IF OLD.payment_status = 'verified'
+     AND (
+       NEW.payment_status IS DISTINCT FROM OLD.payment_status
+       OR NEW.verified_amount_dzd IS DISTINCT FROM OLD.verified_amount_dzd
+       OR NEW.verified_at IS DISTINCT FROM OLD.verified_at
+       OR NEW.verified_by IS DISTINCT FROM OLD.verified_by
+     ) THEN
+    RAISE EXCEPTION 'A fully verified transfer cannot be reversed or have its verification changed.';
+  END IF;
+
+  IF OLD.verified_amount_dzd > 0
+     AND NEW.amount_claimed_dzd IS DISTINCT FROM OLD.amount_claimed_dzd THEN
+    RAISE EXCEPTION 'The claimed amount cannot change after any amount has been verified.';
+  END IF;
+
   RETURN NEW;
 END;
-$$;
+$;
 
 CREATE TRIGGER payments_protect_identity
 BEFORE UPDATE OR DELETE ON payments
 FOR EACH ROW
 EXECUTE FUNCTION protect_payment_record_identity();
+
+-- Financial obligations are immutable in source and value after transfers
+-- exist. Cancellation is allowed only when no transfer is still pending or
+-- verified; a cancelled obligation cannot be reopened.
+CREATE FUNCTION protect_payment_order_integrity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  verified_total BIGINT;
+  expected_status VARCHAR(30);
+  has_open_payments BOOLEAN;
+BEGIN
+  IF NEW.request_id IS DISTINCT FROM OLD.request_id
+     OR NEW.listing_id IS DISTINCT FROM OLD.listing_id THEN
+    RAISE EXCEPTION 'A payment obligation cannot be reassigned to another source.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM payments p
+    WHERE p.payment_order_id = OLD.id
+  ) AND (
+    NEW.duration_months IS DISTINCT FROM OLD.duration_months
+    OR NEW.base_amount_dzd IS DISTINCT FROM OLD.base_amount_dzd
+    OR NEW.discount_amount_dzd IS DISTINCT FROM OLD.discount_amount_dzd
+    OR NEW.total_amount_dzd IS DISTINCT FROM OLD.total_amount_dzd
+  ) THEN
+    RAISE EXCEPTION 'A payment obligation amount or duration cannot change after transfer records exist.';
+  END IF;
+
+  IF OLD.payment_status = 'cancelled'
+     AND NEW.payment_status <> 'cancelled' THEN
+    RAISE EXCEPTION 'A cancelled payment obligation cannot be reopened.';
+  END IF;
+
+  IF NEW.payment_status = 'cancelled'
+     AND OLD.payment_status <> 'cancelled' THEN
+    SELECT EXISTS (
+      SELECT 1
+      FROM payments p
+      WHERE p.payment_order_id = OLD.id
+        AND p.payment_status NOT IN ('rejected', 'cancelled')
+    )
+    INTO has_open_payments;
+
+    IF has_open_payments THEN
+      RAISE EXCEPTION 'An obligation cannot be cancelled while a transfer is pending or verified.';
+    END IF;
+  ELSE
+    SELECT COALESCE(SUM(p.verified_amount_dzd), 0)
+      INTO verified_total
+    FROM payments p
+    WHERE p.payment_order_id = OLD.id
+      AND p.payment_status IN ('verified', 'partially_verified');
+
+    expected_status := CASE
+      WHEN verified_total = 0 THEN 'awaiting_payment'
+      WHEN verified_total < NEW.total_amount_dzd THEN 'partially_paid'
+      ELSE 'paid'
+    END;
+
+    IF NEW.payment_status IS DISTINCT FROM expected_status THEN
+      RAISE EXCEPTION 'Payment obligation status must match the verified transfer total (%).', expected_status;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER payment_orders_protect_integrity
+BEFORE UPDATE ON payment_orders
+FOR EACH ROW
+EXECUTE FUNCTION protect_payment_order_integrity();
 
 CREATE TRIGGER payment_orders_set_updated_at
 BEFORE UPDATE ON payment_orders
