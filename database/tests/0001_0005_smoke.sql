@@ -355,11 +355,7 @@ BEGIN
     RAISE EXCEPTION 'A second primary image was allowed for the same listing/request.';
   END IF;
 
-  UPDATE listing_periods
-  SET period_status = 'paused',
-      last_actor_type = 'admin',
-      last_change_note = 'Pause integration test'
-  WHERE id = v_period_id;
+  PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Pause integration test');
 
   SELECT listing_status INTO v_status
   FROM listings
@@ -373,11 +369,7 @@ BEGIN
     RAISE EXCEPTION 'Pausing did not pause the listing and privatize its image.';
   END IF;
 
-  UPDATE listing_periods
-  SET period_status = 'active',
-      last_actor_type = 'admin',
-      last_change_note = 'Resume integration test'
-  WHERE id = v_period_id;
+  PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Resume integration test');
 
   SELECT listing_status INTO v_status
   FROM listings
@@ -437,17 +429,9 @@ BEGIN
     RAISE EXCEPTION 'The early renewal was not scheduled at the end of the current period.';
   END IF;
 
-  UPDATE listing_periods
-  SET period_status = 'paused',
-      last_actor_type = 'admin',
-      last_change_note = 'Pause with scheduled renewal'
-  WHERE id = v_period_id;
+  PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Pause with scheduled renewal');
 
-  UPDATE listing_periods
-  SET period_status = 'active',
-      last_actor_type = 'admin',
-      last_change_note = 'Resume and reschedule renewal'
-  WHERE id = v_period_id;
+  PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Resume and reschedule renewal');
 
   SELECT starts_at INTO v_start
   FROM listing_periods
