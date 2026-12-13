@@ -1,0 +1,616 @@
+-- Al-Riwaq Al-Abyad
+-- Published listings, publication periods, and period lifecycle events.
+-- Apply after migrations 0001 through 0004.
+-- This migration defines PostgreSQL schema only. It does not execute itself,
+-- connect the application, publish listings, or configure scheduled jobs.
+
+-- One permanent sequence per two-letter category code. Allocation is atomic.
+CREATE TABLE listing_sequences (
+  category_code VARCHAR(2) PRIMARY KEY
+    CHECK (category_code ~ '^[A-Z]{2}$'),
+  last_number BIGINT NOT NULL DEFAULT 0
+    CHECK (last_number >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE listings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  -- One accepted request can create at most one permanent listing record.
+  request_id UUID NOT NULL UNIQUE
+    REFERENCES requests(id) ON DELETE RESTRICT,
+  category_id UUID NOT NULL
+    REFERENCES categories(id) ON DELETE RESTRICT,
+
+  listing_number VARCHAR(20) NOT NULL UNIQUE,
+
+  -- Historical category labels are preserved even if categories are renamed
+  -- or moved later.
+  group_name_snapshot VARCHAR(180) NOT NULL,
+  category_name_snapshot VARCHAR(180) NOT NULL,
+  category_code_snapshot VARCHAR(2) NOT NULL
+    CHECK (category_code_snapshot ~ '^[A-Z]{2}$'),
+
+  title VARCHAR(240) NOT NULL,
+  description TEXT NULL,
+  listing_data JSONB NOT NULL DEFAULT '{}'::JSONB
+    CHECK (jsonb_typeof(listing_data) = 'object'),
+  schema_version INTEGER NOT NULL DEFAULT 1
+    CHECK (schema_version > 0),
+
+  listing_status VARCHAR(30) NOT NULL DEFAULT 'published'
+    CHECK (listing_status IN (
+      'published',
+      'paused',
+      'expired',
+      'sold',
+      'rented',
+      'withdrawn'
+    )),
+
+  -- first_published_at never changes after the first publication.
+  -- last_published_at changes on a renewal or a reactivation.
+  first_published_at TIMESTAMPTZ NULL,
+  last_published_at TIMESTAMPTZ NULL,
+
+  -- Convenience copy of the current period's end. listing_periods remains
+  -- the authoritative history of publication periods.
+  expires_at TIMESTAMPTZ NULL,
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX listings_category_status_idx
+  ON listings (category_id, listing_status, created_at DESC);
+
+CREATE INDEX listings_status_expiry_idx
+  ON listings (listing_status, expires_at);
+
+CREATE FUNCTION assign_listing_number()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  next_number BIGINT;
+  actual_code VARCHAR(2);
+  actual_category_type VARCHAR(20);
+BEGIN
+  SELECT c.code, c.type
+    INTO actual_code, actual_category_type
+  FROM categories c
+  WHERE c.id = NEW.category_id;
+
+  IF NOT FOUND OR actual_category_type IS DISTINCT FROM 'section' THEN
+    RAISE EXCEPTION 'A listing must reference an existing section category.';
+  END IF;
+
+  IF actual_code IS DISTINCT FROM NEW.category_code_snapshot THEN
+    RAISE EXCEPTION 'The listing category code snapshot does not match its section.';
+  END IF;
+
+  IF NEW.listing_number IS NULL OR NEW.listing_number = '' THEN
+    INSERT INTO listing_sequences (category_code, last_number)
+    VALUES (NEW.category_code_snapshot, 1)
+    ON CONFLICT (category_code)
+    DO UPDATE SET
+      last_number = listing_sequences.last_number + 1,
+      updated_at = NOW()
+    RETURNING last_number INTO next_number;
+
+    NEW.listing_number :=
+      NEW.category_code_snapshot || '-' || LPAD(next_number::TEXT, 5, '0');
+  ELSE
+    RAISE EXCEPTION 'Listing numbers are assigned by the database and cannot be supplied manually.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listings_assign_number
+BEFORE INSERT ON listings
+FOR EACH ROW
+EXECUTE FUNCTION assign_listing_number();
+
+CREATE FUNCTION validate_listing_request()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  request_category_id UUID;
+  request_status_value VARCHAR(40);
+BEGIN
+  SELECT r.category_id, r.request_status
+    INTO request_category_id, request_status_value
+  FROM requests r
+  WHERE r.id = NEW.request_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The source request does not exist.';
+  END IF;
+
+  IF request_category_id IS DISTINCT FROM NEW.category_id THEN
+    RAISE EXCEPTION 'The listing category must match its source request.';
+  END IF;
+
+  IF request_status_value IS DISTINCT FROM 'approved' THEN
+    RAISE EXCEPTION 'Only an approved request can create a listing.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listings_validate_request
+BEFORE INSERT ON listings
+FOR EACH ROW
+EXECUTE FUNCTION validate_listing_request();
+
+CREATE TABLE listing_periods (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id UUID NOT NULL
+    REFERENCES listings(id) ON DELETE RESTRICT,
+
+  period_number INTEGER NOT NULL
+    CHECK (period_number > 0),
+
+  -- Each publication period has its own fully paid obligation.
+  -- Initial period: payment_orders.request_id = listing.request_id.
+  -- Renewal period: payment_orders.listing_id = listing.id.
+  payment_order_id UUID NOT NULL UNIQUE
+    REFERENCES payment_orders(id) ON DELETE RESTRICT,
+
+  starts_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ends_at TIMESTAMPTZ NOT NULL,
+
+  duration_months INTEGER NOT NULL
+    CHECK (duration_months IN (6, 12)),
+
+  period_status VARCHAR(20) NOT NULL DEFAULT 'active'
+    CHECK (period_status IN (
+      'active',
+      'paused',
+      'completed',
+      'terminated'
+    )),
+
+  -- A paused period freezes its remaining time. On reactivation, ends_at
+  -- is recalculated from the remaining seconds and the current time.
+  paused_at TIMESTAMPTZ NULL,
+  remaining_seconds BIGINT NULL
+    CHECK (remaining_seconds IS NULL OR remaining_seconds >= 0),
+  total_paused_seconds BIGINT NOT NULL DEFAULT 0
+    CHECK (total_paused_seconds >= 0),
+
+  -- Actor information is copied into the append-only event record.
+  last_actor_type VARCHAR(20) NOT NULL DEFAULT 'system'
+    CHECK (last_actor_type IN ('applicant', 'admin', 'system')),
+  last_actor_id UUID NULL,
+  last_change_note TEXT NULL,
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+  CONSTRAINT listing_period_number_unique
+    UNIQUE (listing_id, period_number),
+
+  CONSTRAINT listing_period_pause_state_check CHECK (
+    (
+      period_status = 'paused'
+      AND paused_at IS NOT NULL
+      AND remaining_seconds IS NOT NULL
+    )
+    OR
+    (
+      period_status <> 'paused'
+      AND paused_at IS NULL
+      AND remaining_seconds IS NULL
+    )
+  ),
+
+  CONSTRAINT listing_period_end_after_start_check
+    CHECK (ends_at > starts_at)
+);
+
+-- A listing can have only one current period, whether active or paused.
+CREATE UNIQUE INDEX listing_periods_one_current_per_listing_idx
+  ON listing_periods (listing_id)
+  WHERE period_status IN ('active', 'paused');
+
+CREATE INDEX listing_periods_listing_history_idx
+  ON listing_periods (listing_id, period_number DESC);
+
+CREATE INDEX listing_periods_status_end_idx
+  ON listing_periods (period_status, ends_at);
+
+-- Add the deferred listing foreign key to the previously created payment table.
+ALTER TABLE payment_orders
+  ADD CONSTRAINT payment_orders_listing_id_fkey
+  FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE RESTRICT;
+
+CREATE FUNCTION prepare_listing_period()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  source_request_id UUID;
+  source_listing_id UUID;
+  obligation_status VARCHAR(30);
+  expected_period_number INTEGER;
+BEGIN
+  -- Serialize period creation for this listing.
+  PERFORM 1
+  FROM listings
+  WHERE id = NEW.listing_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The listing does not exist.';
+  END IF;
+
+  SELECT request_id
+    INTO source_request_id
+  FROM listings
+  WHERE id = NEW.listing_id;
+
+  SELECT request_id, listing_id, payment_status
+    INTO source_listing_id, source_listing_id, obligation_status
+  FROM payment_orders
+  WHERE id = NEW.payment_order_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The payment obligation does not exist.';
+  END IF;
+
+  IF obligation_status IS DISTINCT FROM 'paid' THEN
+    RAISE EXCEPTION 'A publication period can only start after its payment obligation is fully paid.';
+  END IF;
+
+  SELECT COALESCE(MAX(period_number), 0) + 1
+    INTO expected_period_number
+  FROM listing_periods
+  WHERE listing_id = NEW.listing_id;
+
+  IF NEW.period_number IS DISTINCT FROM expected_period_number THEN
+    RAISE EXCEPTION 'The next period number for this listing must be %.', expected_period_number;
+  END IF;
+
+  -- Period one must use the initial request obligation. Later periods must
+  -- use renewal obligations tied to this listing.
+  IF NEW.period_number = 1 THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM payment_orders po
+      WHERE po.id = NEW.payment_order_id
+        AND po.request_id = source_request_id
+        AND po.listing_id IS NULL
+    ) THEN
+      RAISE EXCEPTION 'The first period must use the payment obligation belonging to the source request.';
+    END IF;
+  ELSE
+    IF NOT EXISTS (
+      SELECT 1
+      FROM payment_orders po
+      WHERE po.id = NEW.payment_order_id
+        AND po.request_id IS NULL
+        AND po.listing_id = NEW.listing_id
+    ) THEN
+      RAISE EXCEPTION 'A renewal period must use a payment obligation belonging to this listing.';
+    END IF;
+  END IF;
+
+  IF NEW.ends_at IS NULL THEN
+    NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
+  END IF;
+
+  IF NEW.period_status <> 'active' THEN
+    RAISE EXCEPTION 'A new publication period must start as active.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listing_periods_prepare
+BEFORE INSERT ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION prepare_listing_period();
+
+CREATE FUNCTION manage_listing_period_pause()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  pause_duration BIGINT;
+BEGIN
+  IF OLD.period_status = NEW.period_status THEN
+    RETURN NEW;
+  END IF;
+
+  IF OLD.period_status = 'active' AND NEW.period_status = 'paused' THEN
+    NEW.paused_at := COALESCE(NEW.paused_at, NOW());
+    NEW.remaining_seconds :=
+      GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (OLD.ends_at - NEW.paused_at)))::BIGINT);
+
+    IF NEW.remaining_seconds <= 0 THEN
+      RAISE EXCEPTION 'An expired period cannot be paused or reactivated; it must be renewed.';
+    END IF;
+
+  ELSIF OLD.period_status = 'paused' AND NEW.period_status = 'active' THEN
+    IF OLD.remaining_seconds IS NULL OR OLD.remaining_seconds <= 0 THEN
+      RAISE EXCEPTION 'No remaining publication time is available; a paid renewal is required.';
+    END IF;
+
+    pause_duration :=
+      GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (NOW() - OLD.paused_at)))::BIGINT);
+
+    NEW.ends_at :=
+      NOW() + make_interval(secs => OLD.remaining_seconds);
+    NEW.total_paused_seconds :=
+      OLD.total_paused_seconds + pause_duration;
+    NEW.paused_at := NULL;
+    NEW.remaining_seconds := NULL;
+
+  ELSIF NEW.period_status IN ('completed', 'terminated') THEN
+    NEW.paused_at := NULL;
+    NEW.remaining_seconds := NULL;
+
+  ELSE
+    RAISE EXCEPTION 'Unsupported publication period status transition: % to %.',
+      OLD.period_status, NEW.period_status;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listing_periods_manage_pause
+BEFORE UPDATE OF period_status ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION manage_listing_period_pause();
+
+CREATE TABLE listing_period_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id UUID NOT NULL
+    REFERENCES listings(id) ON DELETE RESTRICT,
+  listing_period_id UUID NOT NULL
+    REFERENCES listing_periods(id) ON DELETE RESTRICT,
+
+  event_type VARCHAR(30) NOT NULL
+    CHECK (event_type IN (
+      'period_started',
+      'renewal_started',
+      'paused',
+      'resumed',
+      'completed',
+      'terminated'
+    )),
+
+  occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  actor_type VARCHAR(20) NOT NULL
+    CHECK (actor_type IN ('applicant', 'admin', 'system')),
+  actor_id UUID NULL,
+  note TEXT NULL,
+  event_data JSONB NOT NULL DEFAULT '{}'::JSONB
+    CHECK (jsonb_typeof(event_data) = 'object'),
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX listing_period_events_history_idx
+  ON listing_period_events (listing_period_id, occurred_at);
+
+CREATE INDEX listing_period_events_listing_idx
+  ON listing_period_events (listing_id, occurred_at DESC);
+
+CREATE FUNCTION record_listing_period_event()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  recorded_event_type VARCHAR(30);
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    recorded_event_type :=
+      CASE WHEN NEW.period_number = 1
+        THEN 'period_started'
+        ELSE 'renewal_started'
+      END;
+
+    INSERT INTO listing_period_events (
+      listing_id, listing_period_id, event_type,
+      occurred_at, actor_type, actor_id, note, event_data
+    )
+    VALUES (
+      NEW.listing_id, NEW.id, recorded_event_type,
+      NOW(), NEW.last_actor_type, NEW.last_actor_id,
+      NEW.last_change_note,
+      jsonb_build_object(
+        'period_number', NEW.period_number,
+        'duration_months', NEW.duration_months,
+        'starts_at', NEW.starts_at,
+        'ends_at', NEW.ends_at
+      )
+    );
+
+    RETURN NEW;
+  END IF;
+
+  IF OLD.period_status IS DISTINCT FROM NEW.period_status THEN
+    recorded_event_type :=
+      CASE NEW.period_status
+        WHEN 'paused' THEN 'paused'
+        WHEN 'active' THEN 'resumed'
+        WHEN 'completed' THEN 'completed'
+        WHEN 'terminated' THEN 'terminated'
+      END;
+
+    INSERT INTO listing_period_events (
+      listing_id, listing_period_id, event_type,
+      occurred_at, actor_type, actor_id, note, event_data
+    )
+    VALUES (
+      NEW.listing_id, NEW.id, recorded_event_type,
+      NOW(), NEW.last_actor_type, NEW.last_actor_id,
+      NEW.last_change_note,
+      jsonb_build_object(
+        'previous_status', OLD.period_status,
+        'new_status', NEW.period_status,
+        'ends_at', NEW.ends_at,
+        'remaining_seconds', NEW.remaining_seconds,
+        'total_paused_seconds', NEW.total_paused_seconds
+      )
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listing_periods_record_insert_event
+AFTER INSERT ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION record_listing_period_event();
+
+CREATE TRIGGER listing_periods_record_status_event
+AFTER UPDATE OF period_status ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION record_listing_period_event();
+
+-- Event rows are append-only: the audit trail cannot be edited or deleted.
+CREATE FUNCTION prevent_listing_period_event_mutation()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RAISE EXCEPTION 'Listing period events are immutable and cannot be updated or deleted.';
+END;
+$$;
+
+CREATE TRIGGER listing_period_events_immutable
+BEFORE UPDATE OR DELETE ON listing_period_events
+FOR EACH ROW
+EXECUTE FUNCTION prevent_listing_period_event_mutation();
+
+CREATE FUNCTION sync_listing_from_period()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  current_listing_status VARCHAR(30);
+BEGIN
+  SELECT listing_status
+    INTO current_listing_status
+  FROM listings
+  WHERE id = NEW.listing_id
+  FOR UPDATE;
+
+  IF NEW.period_status = 'active' THEN
+    UPDATE listings
+    SET listing_status = CASE
+          WHEN listing_status IN ('sold', 'rented', 'withdrawn') THEN listing_status
+          ELSE 'published'
+        END,
+        first_published_at = COALESCE(first_published_at, NOW()),
+        last_published_at = NOW(),
+        expires_at = NEW.ends_at,
+        updated_at = NOW()
+    WHERE id = NEW.listing_id;
+
+  ELSIF NEW.period_status = 'paused' THEN
+    UPDATE listings
+    SET listing_status = CASE
+          WHEN listing_status IN ('sold', 'rented', 'withdrawn') THEN listing_status
+          ELSE 'paused'
+        END,
+        expires_at = NEW.ends_at,
+        updated_at = NOW()
+    WHERE id = NEW.listing_id;
+
+  ELSIF NEW.period_status = 'completed' THEN
+    UPDATE listings
+    SET listing_status = CASE
+          WHEN listing_status IN ('sold', 'rented', 'withdrawn') THEN listing_status
+          ELSE 'expired'
+        END,
+        expires_at = NEW.ends_at,
+        updated_at = NOW()
+    WHERE id = NEW.listing_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listing_periods_sync_listing_after_insert
+AFTER INSERT ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION sync_listing_from_period();
+
+CREATE TRIGGER listing_periods_sync_listing_after_status_change
+AFTER UPDATE OF period_status ON listing_periods
+FOR EACH ROW
+WHEN (OLD.period_status IS DISTINCT FROM NEW.period_status)
+EXECUTE FUNCTION sync_listing_from_period();
+
+-- A scheduler/application job must call this function periodically.
+-- Expired active periods are completed; paused periods retain their frozen
+-- remaining time and are not expired merely because wall-clock time passes.
+CREATE FUNCTION complete_expired_listing_periods()
+RETURNS INTEGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  completed_count INTEGER;
+BEGIN
+  UPDATE listing_periods
+  SET period_status = 'completed',
+      last_actor_type = 'system',
+      last_actor_id = NULL,
+      last_change_note = 'Publication period reached its scheduled end.'
+  WHERE period_status = 'active'
+    AND ends_at <= NOW();
+
+  GET DIAGNOSTICS completed_count = ROW_COUNT;
+  RETURN completed_count;
+END;
+$$;
+
+CREATE TRIGGER listings_set_updated_at
+BEFORE UPDATE ON listings
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER listing_periods_set_updated_at
+BEFORE UPDATE ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+COMMENT ON TABLE listings IS
+  'One permanent published-listing record per accepted request. Renewals retain the same listing number and record.';
+
+COMMENT ON COLUMN listings.first_published_at IS
+  'Timestamp of the first actual publication; it is preserved across renewals and reactivations.';
+
+COMMENT ON COLUMN listings.last_published_at IS
+  'Timestamp of the latest publication, renewal, or reactivation.';
+
+COMMENT ON COLUMN listings.expires_at IS
+  'Convenience copy of the current publication period end; listing_periods retains the complete period history.';
+
+COMMENT ON TABLE listing_sequences IS
+  'Atomic per-category listing number counters. Numbers are never reused, including after withdrawal or expiry.';
+
+COMMENT ON TABLE listing_periods IS
+  'One row per paid publication period. Pauses freeze remaining time; reactivation resumes that same period.';
+
+COMMENT ON COLUMN listing_periods.payment_order_id IS
+  'The fully paid financial obligation for this exact initial or renewal publication period.';
+
+COMMENT ON TABLE listing_period_events IS
+  'Append-only audit events for publication period start, renewal, pause, reactivation, completion, and termination.';
+
+COMMENT ON FUNCTION complete_expired_listing_periods() IS
+  'Must be invoked periodically by a trusted scheduler or application worker to complete active periods whose end time has passed.';
