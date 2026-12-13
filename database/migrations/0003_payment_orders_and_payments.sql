@@ -127,6 +127,38 @@ CREATE INDEX payments_order_created_idx
 CREATE INDEX payments_status_created_idx
   ON payments (payment_status, created_at DESC);
 
+-- Acquire the obligation lock before the payment row reaches its foreign-key
+-- checks. This serializes concurrent transfers for the same obligation.
+CREATE FUNCTION lock_payment_order_before_payment_write()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  current_order_status VARCHAR(30);
+BEGIN
+  SELECT payment_status
+    INTO current_order_status
+  FROM payment_orders
+  WHERE id = NEW.payment_order_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Payment obligation does not exist.';
+  END IF;
+
+  IF current_order_status = 'cancelled' THEN
+    RAISE EXCEPTION 'Cannot add or modify payments for a cancelled obligation.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER payments_lock_order_before_write
+BEFORE INSERT OR UPDATE ON payments
+FOR EACH ROW
+EXECUTE FUNCTION lock_payment_order_before_payment_write();
+
 -- Serialize payment changes per obligation, prevent overpayment, and derive
 -- the obligation status from the sum of verified amounts only.
 CREATE FUNCTION refresh_payment_order_status()
