@@ -41,9 +41,9 @@ FROM (
     ('التجهيزات الطبية', 'medical-equipment', 'projects-for-sale', 'ME', 'تجهيزات طبية معروضة للبيع.', 3),
     ('الأصول التجارية', 'commercial-assets', 'projects-for-sale', 'BA', 'أصول وأنشطة تجارية قائمة معروضة للبيع.', 4),
 
-    ('محلات تجارية للكراء', 'commercial-shops-for-rent', 'properties-for-rent', 'RC', 'محلات تجارية معروضة للكراء.', 1),
-    ('شقق داخل العمارات للكراء', 'apartments-for-rent', 'properties-for-rent', 'AR', 'شقق داخل العمارات معروضة للكراء.', 2),
-    ('منازل مستقلة للكراء', 'independent-houses-for-rent', 'properties-for-rent', 'RH', 'منازل مستقلة معروضة للكراء.', 3),
+    ('محلات تجارية', 'commercial-shops-for-rent', 'properties-for-rent', 'RC', 'محلات تجارية معروضة للكراء.', 1),
+    ('شقق داخل العمارات', 'apartments-for-rent', 'properties-for-rent', 'AR', 'شقق داخل العمارات معروضة للكراء.', 2),
+    ('منازل مستقلة', 'independent-houses-for-rent', 'properties-for-rent', 'RH', 'منازل مستقلة معروضة للكراء.', 3),
     ('قاعات الأفراح', 'wedding-halls-for-rent', 'properties-for-rent', 'WH', 'قاعات أفراح معروضة للكراء.', 4),
 
     ('عقد حفظ الحق', 'reservation-contracts', 'under-construction-and-reservation', 'CR', 'عروض البيع وفق عقد حفظ الحق.', 1),
