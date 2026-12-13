@@ -98,6 +98,11 @@ BEGIN
       updated_at = NOW()
     RETURNING last_number INTO next_number;
 
+    IF next_number > 99999 THEN
+      RAISE EXCEPTION 'The five-digit listing number range for category % is exhausted.',
+        NEW.category_code_snapshot;
+    END IF;
+
     NEW.listing_number :=
       NEW.category_code_snapshot || '-' || LPAD(next_number::TEXT, 5, '0');
   ELSE
@@ -228,6 +233,68 @@ CREATE INDEX listing_periods_status_end_idx
 ALTER TABLE payment_orders
   ADD CONSTRAINT payment_orders_listing_id_fkey
   FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE RESTRICT;
+
+-- Complete the attachment relationship reserved in migration 0004.
+ALTER TABLE attachments
+  ADD CONSTRAINT attachments_listing_id_fkey
+  FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE RESTRICT;
+
+-- A listing image may be public only while its listing is actually published.
+CREATE FUNCTION validate_public_listing_attachment()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  current_status VARCHAR(30);
+BEGIN
+  IF NEW.visibility = 'public' THEN
+    IF NEW.attachment_type <> 'listing_image' OR NEW.listing_id IS NULL THEN
+      RAISE EXCEPTION 'Only a listing image linked to a listing may be public.';
+    END IF;
+
+    SELECT listing_status
+      INTO current_status
+    FROM listings
+    WHERE id = NEW.listing_id;
+
+    IF current_status IS DISTINCT FROM 'published' THEN
+      RAISE EXCEPTION 'A listing image can become public only after the listing is published.';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER attachments_validate_public_listing
+BEFORE INSERT OR UPDATE OF visibility, listing_id, attachment_type
+ON attachments
+FOR EACH ROW
+EXECUTE FUNCTION validate_public_listing_attachment();
+
+CREATE FUNCTION make_listing_images_private_when_inactive()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF OLD.listing_status = 'published'
+     AND NEW.listing_status <> 'published' THEN
+    UPDATE attachments
+    SET visibility = 'private'
+    WHERE listing_id = NEW.id
+      AND attachment_type = 'listing_image'
+      AND visibility = 'public';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER listings_hide_images_when_inactive
+AFTER UPDATE OF listing_status ON listings
+FOR EACH ROW
+WHEN (OLD.listing_status IS DISTINCT FROM NEW.listing_status)
+EXECUTE FUNCTION make_listing_images_private_when_inactive();
 
 CREATE FUNCTION prepare_listing_period()
 RETURNS TRIGGER
