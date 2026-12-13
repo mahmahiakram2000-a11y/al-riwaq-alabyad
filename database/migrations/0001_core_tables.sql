@@ -72,7 +72,7 @@ EXECUTE FUNCTION validate_category_parent();
 CREATE FUNCTION protect_category_integrity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF OLD.type = 'group'
      AND NEW.type = 'section'
@@ -98,7 +98,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER categories_protect_integrity
 BEFORE UPDATE OF type, code
@@ -170,7 +170,7 @@ CREATE INDEX requests_status_submitted_idx
 CREATE FUNCTION validate_request_category()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   category_type VARCHAR(20);
   category_active BOOLEAN;
@@ -201,7 +201,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER requests_validate_category
 BEFORE INSERT OR UPDATE OF category_id
@@ -214,7 +214,7 @@ EXECUTE FUNCTION validate_request_category();
 CREATE FUNCTION protect_request_submission_snapshot()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW.request_number IS DISTINCT FROM OLD.request_number
      OR NEW.category_id IS DISTINCT FROM OLD.category_id
@@ -230,7 +230,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER requests_protect_submission_snapshot
 BEFORE UPDATE ON requests
