@@ -236,7 +236,7 @@ EXECUTE FUNCTION refresh_payment_order_status();
 CREATE FUNCTION protect_payment_record_identity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Payment records cannot be deleted; cancel or reject the record instead.';
@@ -268,7 +268,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER payments_protect_identity
 BEFORE UPDATE OR DELETE ON payments
@@ -281,7 +281,7 @@ EXECUTE FUNCTION protect_payment_record_identity();
 CREATE FUNCTION protect_payment_order_integrity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   verified_total BIGINT;
   expected_status VARCHAR(30);
@@ -343,7 +343,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER payment_orders_protect_integrity
 BEFORE UPDATE ON payment_orders
