@@ -13,6 +13,29 @@ CREATE TABLE listing_sequences (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE FUNCTION protect_listing_sequence()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Listing sequence rows cannot be deleted or reset.';
+  END IF;
+
+  IF NEW.category_code IS DISTINCT FROM OLD.category_code
+     OR NEW.last_number < OLD.last_number THEN
+    RAISE EXCEPTION 'Listing sequence identity is permanent and its counter can only increase.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listing_sequences_protect_integrity
+BEFORE UPDATE OR DELETE ON listing_sequences
+FOR EACH ROW
+EXECUTE FUNCTION protect_listing_sequence();
+
 CREATE TABLE listings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
@@ -158,7 +181,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listings_validate_request
 BEFORE INSERT ON listings
@@ -168,7 +191,7 @@ EXECUTE FUNCTION validate_listing_request();
 CREATE FUNCTION protect_listing_integrity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW.request_id IS DISTINCT FROM OLD.request_id
      OR NEW.category_id IS DISTINCT FROM OLD.category_id
@@ -218,7 +241,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listings_protect_integrity
 BEFORE UPDATE ON listings
@@ -321,7 +344,7 @@ ALTER TABLE attachments
 CREATE FUNCTION validate_attachment_listing_request()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   listing_request_id UUID;
 BEGIN
@@ -347,7 +370,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER attachments_validate_listing_request
 BEFORE INSERT OR UPDATE OF request_id, listing_id, attachment_type
@@ -358,7 +381,7 @@ EXECUTE FUNCTION validate_attachment_listing_request();
 CREATE FUNCTION validate_public_listing_attachment()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   current_status VARCHAR(30);
 BEGIN
@@ -431,6 +454,7 @@ DECLARE
   current_period_status VARCHAR(20);
   current_period_end TIMESTAMPTZ;
   obligation_status VARCHAR(30);
+  obligation_duration_months INTEGER;
   expected_period_number INTEGER;
 BEGIN
   -- Serialize period creation for this listing.
@@ -452,8 +476,8 @@ BEGIN
     RAISE EXCEPTION 'A sold, rented, or withdrawn listing cannot receive a new publication period.';
   END IF;
 
-  SELECT payment_status
-    INTO obligation_status
+  SELECT payment_status, duration_months
+    INTO obligation_status, obligation_duration_months
   FROM payment_orders
   WHERE id = NEW.payment_order_id
   FOR UPDATE;
@@ -464,6 +488,10 @@ BEGIN
 
   IF obligation_status IS DISTINCT FROM 'paid' THEN
     RAISE EXCEPTION 'A publication period can only start after its payment obligation is fully paid.';
+  END IF;
+
+  IF obligation_duration_months IS DISTINCT FROM NEW.duration_months THEN
+    RAISE EXCEPTION 'The publication period duration must match the fully paid obligation.';
   END IF;
 
   SELECT COALESCE(MAX(period_number), 0) + 1
@@ -556,7 +584,7 @@ EXECUTE FUNCTION prepare_listing_period();
 CREATE FUNCTION manage_listing_period_pause()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   pause_duration BIGINT;
   current_listing_status VARCHAR(30);
@@ -644,7 +672,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listing_periods_manage_pause
 BEFORE UPDATE OF period_status ON listing_periods
@@ -654,7 +682,7 @@ EXECUTE FUNCTION manage_listing_period_pause();
 CREATE FUNCTION protect_listing_period_integrity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW.listing_id IS DISTINCT FROM OLD.listing_id
      OR NEW.period_number IS DISTINCT FROM OLD.period_number
@@ -687,7 +715,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listing_periods_protect_integrity
 BEFORE UPDATE ON listing_periods
@@ -697,7 +725,7 @@ EXECUTE FUNCTION protect_listing_period_integrity();
 CREATE FUNCTION reschedule_listing_renewal_after_resume()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF OLD.period_status = 'paused' AND NEW.period_status = 'active' THEN
     UPDATE listing_periods
@@ -709,7 +737,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listing_periods_reschedule_renewal_after_resume
 AFTER UPDATE OF period_status ON listing_periods
@@ -831,7 +859,7 @@ EXECUTE FUNCTION record_listing_period_event();
 CREATE FUNCTION validate_listing_period_event_owner()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM listing_periods lp
@@ -843,7 +871,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listing_period_events_validate_owner
 BEFORE INSERT ON listing_period_events
@@ -853,7 +881,7 @@ EXECUTE FUNCTION validate_listing_period_event_owner();
 CREATE FUNCTION prevent_listing_period_event_mutation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   RAISE EXCEPTION 'Listing period events are immutable and cannot be updated or deleted.';
 END;
@@ -998,7 +1026,7 @@ $$;
 CREATE FUNCTION terminate_listing_periods_when_final()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW.listing_status IN ('sold', 'rented', 'withdrawn')
      AND OLD.listing_status IS DISTINCT FROM NEW.listing_status THEN
@@ -1013,7 +1041,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listings_terminate_periods_when_final
 AFTER UPDATE OF listing_status ON listings
@@ -1037,7 +1065,7 @@ EXECUTE FUNCTION set_updated_at();
 CREATE FUNCTION ensure_listing_has_initial_period()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM listing_periods lp
@@ -1049,7 +1077,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE CONSTRAINT TRIGGER listings_require_initial_period
 AFTER INSERT ON listings
