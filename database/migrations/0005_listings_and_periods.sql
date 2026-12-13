@@ -193,7 +193,8 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.request_id IS DISTINCT FROM OLD.request_id
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.request_id IS DISTINCT FROM OLD.request_id
      OR NEW.category_id IS DISTINCT FROM OLD.category_id
      OR NEW.listing_number IS DISTINCT FROM OLD.listing_number
      OR NEW.group_name_snapshot IS DISTINCT FROM OLD.group_name_snapshot
@@ -728,7 +729,8 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.listing_id IS DISTINCT FROM OLD.listing_id
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.listing_id IS DISTINCT FROM OLD.listing_id
      OR NEW.period_number IS DISTINCT FROM OLD.period_number
      OR NEW.payment_order_id IS DISTINCT FROM OLD.payment_order_id
      OR NEW.duration_months IS DISTINCT FROM OLD.duration_months THEN
