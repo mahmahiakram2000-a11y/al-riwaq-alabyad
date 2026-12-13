@@ -199,10 +199,29 @@ ON payments
 FOR EACH ROW
 EXECUTE FUNCTION refresh_payment_order_status();
 
-CREATE TRIGGER payments_refresh_order_after_delete
-AFTER DELETE ON payments
+-- A transfer record must not be moved to another obligation or deleted;
+-- rejected/cancelled records remain available for the financial audit trail.
+CREATE FUNCTION protect_payment_record_identity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Payment records cannot be deleted; cancel or reject the record instead.';
+  END IF;
+
+  IF NEW.payment_order_id IS DISTINCT FROM OLD.payment_order_id THEN
+    RAISE EXCEPTION 'A payment record cannot be moved to another payment obligation.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER payments_protect_identity
+BEFORE UPDATE OR DELETE ON payments
 FOR EACH ROW
-EXECUTE FUNCTION refresh_payment_order_status();
+EXECUTE FUNCTION protect_payment_record_identity();
 
 CREATE TRIGGER payment_orders_set_updated_at
 BEFORE UPDATE ON payment_orders
