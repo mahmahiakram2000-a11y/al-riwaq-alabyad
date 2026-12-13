@@ -243,7 +243,7 @@ ALTER TABLE attachments
 CREATE FUNCTION validate_public_listing_attachment()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   current_status VARCHAR(30);
 BEGIN
@@ -264,7 +264,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER attachments_validate_public_listing
 BEFORE INSERT OR UPDATE OF visibility, listing_id, attachment_type
@@ -275,7 +275,7 @@ EXECUTE FUNCTION validate_public_listing_attachment();
 CREATE FUNCTION make_listing_images_private_when_inactive()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF OLD.listing_status = 'published'
      AND NEW.listing_status <> 'published' THEN
@@ -288,7 +288,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER listings_hide_images_when_inactive
 AFTER UPDATE OF listing_status ON listings
