@@ -254,8 +254,8 @@ BEGIN
   FROM listings
   WHERE id = NEW.listing_id;
 
-  SELECT request_id, listing_id, payment_status
-    INTO source_listing_id, source_listing_id, obligation_status
+  SELECT payment_status
+    INTO obligation_status
   FROM payment_orders
   WHERE id = NEW.payment_order_id
   FOR UPDATE;
@@ -301,9 +301,9 @@ BEGIN
     END IF;
   END IF;
 
-  IF NEW.ends_at IS NULL THEN
-    NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
-  END IF;
+  -- Derive the initial end from the selected duration; callers cannot
+  -- shorten or extend a paid period by supplying a different end timestamp.
+  NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
 
   IF NEW.period_status <> 'active' THEN
     RAISE EXCEPTION 'A new publication period must start as active.';
