@@ -207,6 +207,45 @@ BEGIN
     RAISE EXCEPTION 'The first publication timestamp is permanent.';
   END IF;
 
+  IF OLD.first_published_at IS NULL
+     AND NEW.first_published_at IS NOT NULL
+     AND NOT EXISTS (
+       SELECT 1 FROM listing_periods lp
+       WHERE lp.listing_id = NEW.id
+         AND lp.period_status = 'active'
+     ) THEN
+    RAISE EXCEPTION 'The first publication timestamp can be set only by an active paid period.';
+  END IF;
+
+  IF NEW.last_published_at IS DISTINCT FROM OLD.last_published_at
+     AND NOT EXISTS (
+       SELECT 1 FROM listing_periods lp
+       WHERE lp.listing_id = NEW.id
+         AND lp.period_status = 'active'
+     ) THEN
+    RAISE EXCEPTION 'The latest publication timestamp can change only while a paid period is active.';
+  END IF;
+
+  IF OLD.last_published_at IS NOT NULL
+     AND NEW.last_published_at < OLD.last_published_at THEN
+    RAISE EXCEPTION 'The latest publication timestamp cannot move backwards.';
+  END IF;
+
+  IF NEW.expires_at IS DISTINCT FROM OLD.expires_at
+     AND NOT EXISTS (
+       SELECT 1 FROM listing_periods lp
+       WHERE lp.listing_id = NEW.id
+         AND lp.period_number = (
+           SELECT MAX(latest.period_number)
+           FROM listing_periods latest
+           WHERE latest.listing_id = NEW.id
+         )
+         AND lp.ends_at IS NOT DISTINCT FROM NEW.expires_at
+         AND lp.period_status IN ('active', 'paused', 'completed')
+     ) THEN
+    RAISE EXCEPTION 'The listing expiry timestamp must match its latest publication period.';
+  END IF;
+
   IF OLD.listing_status IN ('sold', 'rented', 'withdrawn')
      AND NEW.listing_status IS DISTINCT FROM OLD.listing_status THEN
     RAISE EXCEPTION 'A final listing status cannot be reversed or changed.';
@@ -591,6 +630,10 @@ DECLARE
 BEGIN
   IF OLD.period_status = NEW.period_status THEN
     RETURN NEW;
+  END IF;
+
+  IF OLD.period_status IN ('completed', 'terminated') THEN
+    RAISE EXCEPTION 'A completed or terminated publication period is final and cannot be changed.';
   END IF;
 
   IF OLD.period_status = 'active' AND NEW.period_status = 'paused' THEN
