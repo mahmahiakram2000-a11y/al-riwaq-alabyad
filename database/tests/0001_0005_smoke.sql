@@ -1,0 +1,513 @@
+-- Isolated integration smoke tests for migrations 0001 through 0005.
+-- Run only against a disposable PostgreSQL test database.
+BEGIN;
+
+DO $$
+DECLARE
+  v_group_id UUID;
+  v_section_id UUID;
+  v_group_name VARCHAR(180);
+  v_section_name VARCHAR(180);
+  v_code VARCHAR(2);
+  v_applicant_id UUID;
+  v_other_applicant_id UUID;
+  v_blocked_applicant_id UUID;
+  v_request_id UUID;
+  v_other_request_id UUID;
+  v_payment_order_id UUID;
+  v_payment_id UUID;
+  v_listing_id UUID;
+  v_listing_number VARCHAR(20);
+  v_period_id UUID;
+  v_renewal_order_id UUID;
+  v_renewal_payment_id UUID;
+  v_scheduled_period_id UUID;
+  v_attachment_id UUID;
+  v_revision_id UUID;
+  v_count INTEGER;
+  v_status VARCHAR(30);
+  v_visibility VARCHAR(20);
+  v_start TIMESTAMPTZ;
+  v_end TIMESTAMPTZ;
+  v_rejected BOOLEAN;
+BEGIN
+  SELECT parent.id, section.id, parent.name, section.name, section.code
+    INTO v_group_id, v_section_id, v_group_name, v_section_name, v_code
+  FROM categories section
+  JOIN categories parent ON parent.id = section.parent_id
+  WHERE section.type = 'section'
+    AND section.code = 'LU'
+    AND parent.type = 'group';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The seeded LU section and its parent group are missing.';
+  END IF;
+
+  INSERT INTO applicants (full_name, phone_number)
+  VALUES ('PostgreSQL Test Applicant', '+213000000001')
+  RETURNING id INTO v_applicant_id;
+
+  INSERT INTO requests (
+    applicant_id, category_id,
+    applicant_name_snapshot, applicant_phone_snapshot, applicant_role,
+    group_name_snapshot, category_name_snapshot, category_code_snapshot,
+    request_status
+  )
+  VALUES (
+    v_applicant_id, v_section_id,
+    'PostgreSQL Test Applicant', '+213000000001', 'owner',
+    v_group_name, v_section_name, v_code,
+    'approved'
+  )
+  RETURNING id INTO v_request_id;
+
+  INSERT INTO request_details (request_id, details)
+  VALUES (
+    v_request_id,
+    '{"common":{"area_m2":500},"specific":{"frontage_m":20}}'::JSONB
+  );
+
+  UPDATE request_details
+  SET details = '{"common":{"area_m2":520},"specific":{"frontage_m":21}}'::JSONB,
+      revision_actor_type = 'admin',
+      revision_change_note = 'Integration test revision'
+  WHERE request_id = v_request_id;
+
+  SELECT count(*) INTO v_count
+  FROM request_revisions
+  WHERE request_id = v_request_id;
+
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Expected two immutable request revisions, found %.', v_count;
+  END IF;
+
+  SELECT id INTO v_revision_id
+  FROM request_revisions
+  WHERE request_id = v_request_id
+    AND revision_number = 1;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE request_revisions
+    SET change_note = 'Attempted mutation'
+    WHERE id = v_revision_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The revision history accepted an update.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE requests
+    SET applicant_phone_snapshot = '+213000000099'
+    WHERE id = v_request_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The original request snapshot accepted an update.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE categories
+    SET code = 'ZZ'
+    WHERE id = v_section_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A section code changed after assignment.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE categories
+    SET type = 'section'
+    WHERE id = v_group_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A group containing sections was converted into a section.';
+  END IF;
+
+  UPDATE categories
+  SET is_active = FALSE
+  WHERE id = v_section_id;
+
+  INSERT INTO applicants (full_name, phone_number)
+  VALUES ('Blocked Test Applicant', '+213000000002')
+  RETURNING id INTO v_blocked_applicant_id;
+
+  v_rejected := FALSE;
+  BEGIN
+    INSERT INTO requests (
+      applicant_id, category_id,
+      applicant_name_snapshot, applicant_phone_snapshot, applicant_role,
+      group_name_snapshot, category_name_snapshot, category_code_snapshot
+    )
+    VALUES (
+      v_blocked_applicant_id, v_section_id,
+      'Blocked Test Applicant', '+213000000002', 'owner',
+      v_group_name, v_section_name, v_code
+    );
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A new request was accepted for an inactive section.';
+  END IF;
+
+  UPDATE categories
+  SET is_active = TRUE
+  WHERE id = v_section_id;
+
+  INSERT INTO payment_orders (
+    request_id, duration_months, base_amount_dzd,
+    discount_amount_dzd, total_amount_dzd
+  )
+  VALUES (v_request_id, 6, 1000, 0, 1000)
+  RETURNING id INTO v_payment_order_id;
+
+  INSERT INTO payments (
+    payment_order_id, amount_claimed_dzd, payment_method,
+    payment_status, proof_submitted_at
+  )
+  VALUES (
+    v_payment_order_id, 1000, 'bank_transfer',
+    'awaiting_verification', NOW()
+  )
+  RETURNING id INTO v_payment_id;
+
+  UPDATE payments
+  SET payment_status = 'verified',
+      verified_amount_dzd = 1000,
+      verified_at = NOW(),
+      verified_by = gen_random_uuid()
+  WHERE id = v_payment_id;
+
+  SELECT payment_status INTO v_status
+  FROM payment_orders
+  WHERE id = v_payment_order_id;
+
+  IF v_status <> 'paid' THEN
+    RAISE EXCEPTION 'The payment obligation did not become paid after full verification.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE payments
+    SET payment_status = 'awaiting_verification',
+        verified_amount_dzd = 0,
+        verified_at = NULL,
+        verified_by = NULL
+    WHERE id = v_payment_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A verified transfer amount was reversed.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE payment_orders
+    SET payment_status = 'cancelled'
+    WHERE id = v_payment_order_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A fully paid obligation was cancelled.';
+  END IF;
+
+  INSERT INTO listings (
+    request_id, category_id,
+    group_name_snapshot, category_name_snapshot, category_code_snapshot,
+    title, description
+  )
+  VALUES (
+    v_request_id, v_section_id,
+    v_group_name, v_section_name, v_code,
+    'PostgreSQL integration test listing',
+    'Temporary listing created only inside a rolled-back test transaction.'
+  )
+  RETURNING id, listing_number INTO v_listing_id, v_listing_number;
+
+  IF v_listing_number <> 'LU-00001' THEN
+    RAISE EXCEPTION 'Unexpected first listing number: %.', v_listing_number;
+  END IF;
+
+  INSERT INTO listing_periods (
+    listing_id, period_number, payment_order_id, duration_months,
+    last_actor_type, last_change_note
+  )
+  VALUES (
+    v_listing_id, 1, v_payment_order_id, 6,
+    'system', 'Initial integration test period'
+  )
+  RETURNING id INTO v_period_id;
+
+  SELECT listing_status INTO v_status
+  FROM listings
+  WHERE id = v_listing_id;
+
+  IF v_status <> 'published' THEN
+    RAISE EXCEPTION 'A paid initial period did not publish its listing.';
+  END IF;
+
+  INSERT INTO attachments (
+    request_id, listing_id, attachment_type, visibility,
+    file_name, storage_path, mime_type, file_size_bytes, is_primary
+  )
+  VALUES (
+    v_request_id, v_listing_id, 'listing_image', 'public',
+    'test-image.jpg', 'integration-tests/listing-image.jpg',
+    'image/jpeg', 1024, TRUE
+  )
+  RETURNING id INTO v_attachment_id;
+
+  INSERT INTO applicants (full_name, phone_number)
+  VALUES ('Other Test Applicant', '+213000000003')
+  RETURNING id INTO v_other_applicant_id;
+
+  INSERT INTO requests (
+    applicant_id, category_id,
+    applicant_name_snapshot, applicant_phone_snapshot, applicant_role,
+    group_name_snapshot, category_name_snapshot, category_code_snapshot
+  )
+  VALUES (
+    v_other_applicant_id, v_section_id,
+    'Other Test Applicant', '+213000000003', 'owner',
+    v_group_name, v_section_name, v_code
+  )
+  RETURNING id INTO v_other_request_id;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE attachments
+    SET request_id = v_other_request_id
+    WHERE id = v_attachment_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'An image was linked to a request different from its listing source.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    INSERT INTO attachments (
+      payment_id, attachment_type, visibility,
+      file_name, storage_path, mime_type, file_size_bytes
+    )
+    VALUES (
+      v_payment_id, 'payment_proof', 'public',
+      'proof.pdf', 'integration-tests/public-proof.pdf',
+      'application/pdf', 1024
+    );
+  EXCEPTION WHEN check_violation THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A payment proof was allowed to become public.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    INSERT INTO attachments (
+      request_id, listing_id, attachment_type, visibility,
+      file_name, storage_path, mime_type, file_size_bytes, is_primary
+    )
+    VALUES (
+      v_request_id, v_listing_id, 'listing_image', 'public',
+      'duplicate-primary.jpg', 'integration-tests/duplicate-primary.jpg',
+      'image/jpeg', 1024, TRUE
+    );
+  EXCEPTION WHEN unique_violation THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A second primary image was allowed for the same listing/request.';
+  END IF;
+
+  UPDATE listing_periods
+  SET period_status = 'paused',
+      last_actor_type = 'admin',
+      last_change_note = 'Pause integration test'
+  WHERE id = v_period_id;
+
+  SELECT listing_status INTO v_status
+  FROM listings
+  WHERE id = v_listing_id;
+
+  SELECT visibility INTO v_visibility
+  FROM attachments
+  WHERE id = v_attachment_id;
+
+  IF v_status <> 'paused' OR v_visibility <> 'private' THEN
+    RAISE EXCEPTION 'Pausing did not pause the listing and privatize its image.';
+  END IF;
+
+  UPDATE listing_periods
+  SET period_status = 'active',
+      last_actor_type = 'admin',
+      last_change_note = 'Resume integration test'
+  WHERE id = v_period_id;
+
+  SELECT listing_status INTO v_status
+  FROM listings
+  WHERE id = v_listing_id;
+
+  SELECT visibility INTO v_visibility
+  FROM attachments
+  WHERE id = v_attachment_id;
+
+  IF v_status <> 'published' OR v_visibility <> 'public' THEN
+    RAISE EXCEPTION 'Resuming did not republish the listing and its approved image.';
+  END IF;
+
+  INSERT INTO payment_orders (
+    listing_id, duration_months, base_amount_dzd,
+    discount_amount_dzd, total_amount_dzd
+  )
+  VALUES (v_listing_id, 12, 2000, 0, 2000)
+  RETURNING id INTO v_renewal_order_id;
+
+  INSERT INTO payments (
+    payment_order_id, amount_claimed_dzd, payment_method,
+    payment_status, proof_submitted_at
+  )
+  VALUES (
+    v_renewal_order_id, 2000, 'postal_transfer',
+    'awaiting_verification', NOW()
+  )
+  RETURNING id INTO v_renewal_payment_id;
+
+  UPDATE payments
+  SET payment_status = 'verified',
+      verified_amount_dzd = 2000,
+      verified_at = NOW(),
+      verified_by = gen_random_uuid()
+  WHERE id = v_renewal_payment_id;
+
+  INSERT INTO listing_periods (
+    listing_id, period_number, payment_order_id, duration_months,
+    period_status, last_actor_type, last_change_note
+  )
+  VALUES (
+    v_listing_id, 2, v_renewal_order_id, 12,
+    'scheduled', 'system', 'Scheduled renewal integration test'
+  )
+  RETURNING id INTO v_scheduled_period_id;
+
+  SELECT starts_at INTO v_start
+  FROM listing_periods
+  WHERE id = v_scheduled_period_id;
+
+  SELECT ends_at INTO v_end
+  FROM listing_periods
+  WHERE id = v_period_id;
+
+  IF v_start IS DISTINCT FROM v_end THEN
+    RAISE EXCEPTION 'The early renewal was not scheduled at the end of the current period.';
+  END IF;
+
+  UPDATE listing_periods
+  SET period_status = 'paused',
+      last_actor_type = 'admin',
+      last_change_note = 'Pause with scheduled renewal'
+  WHERE id = v_period_id;
+
+  UPDATE listing_periods
+  SET period_status = 'active',
+      last_actor_type = 'admin',
+      last_change_note = 'Resume and reschedule renewal'
+  WHERE id = v_period_id;
+
+  SELECT starts_at INTO v_start
+  FROM listing_periods
+  WHERE id = v_scheduled_period_id;
+
+  SELECT ends_at INTO v_end
+  FROM listing_periods
+  WHERE id = v_period_id;
+
+  IF v_start IS DISTINCT FROM v_end THEN
+    RAISE EXCEPTION 'The scheduled renewal was not shifted after resuming the paused listing.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE listing_periods
+    SET period_status = 'active'
+    WHERE id = v_scheduled_period_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A scheduled renewal activated before its start and predecessor completion.';
+  END IF;
+
+  UPDATE listings
+  SET listing_status = 'sold'
+  WHERE id = v_listing_id;
+
+  SELECT count(*) INTO v_count
+  FROM listing_periods
+  WHERE listing_id = v_listing_id
+    AND period_status = 'terminated';
+
+  SELECT visibility INTO v_visibility
+  FROM attachments
+  WHERE id = v_attachment_id;
+
+  IF v_count <> 2 OR v_visibility <> 'private' THEN
+    RAISE EXCEPTION 'Final listing status did not terminate both periods and privatize the image.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE listings
+    SET listing_status = 'published'
+    WHERE id = v_listing_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A final listing status was reversed.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE listing_periods
+    SET period_status = 'active'
+    WHERE id = v_period_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A terminated publication period was reactivated.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE listing_period_events
+    SET note = 'Attempted event mutation'
+    WHERE listing_period_id = v_period_id
+    LIMIT 1;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The listing period event history accepted an update.';
+  END IF;
+END;
+$$;
+
+-- Force deferred constraints to run before the test transaction is rolled back.
+SET CONSTRAINTS ALL IMMEDIATE;
+ROLLBACK;
