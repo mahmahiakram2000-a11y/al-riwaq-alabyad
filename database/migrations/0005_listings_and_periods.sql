@@ -716,6 +716,21 @@ BEGIN
     GET DIAGNOSTICS changed_count = ROW_COUNT;
     completed_count := completed_count + changed_count;
 
+    -- A listing marked sold, rented, or withdrawn must never be
+    -- republished by an already scheduled renewal.
+    UPDATE listing_periods
+    SET period_status = 'terminated',
+        last_actor_type = 'system',
+        last_actor_id = NULL,
+        last_change_note = 'Scheduled renewal cancelled because the listing is no longer available.'
+    WHERE listing_id = affected_listing.listing_id
+      AND period_status = 'scheduled'
+      AND EXISTS (
+        SELECT 1 FROM listings l
+        WHERE l.id = affected_listing.listing_id
+          AND l.listing_status IN ('sold', 'rented', 'withdrawn')
+      );
+
     UPDATE listing_periods
     SET period_status = 'active',
         last_actor_type = 'system',
@@ -723,7 +738,12 @@ BEGIN
         last_change_note = 'Scheduled renewal period activated automatically.'
     WHERE listing_id = affected_listing.listing_id
       AND period_status = 'scheduled'
-      AND starts_at <= NOW();
+      AND starts_at <= NOW()
+      AND EXISTS (
+        SELECT 1 FROM listings l
+        WHERE l.id = affected_listing.listing_id
+          AND l.listing_status NOT IN ('sold', 'rented', 'withdrawn')
+      );
   END LOOP;
   RETURN completed_count;
 END;
