@@ -289,6 +289,16 @@ BEGIN
     WHERE listing_id = NEW.id
       AND attachment_type = 'listing_image'
       AND visibility = 'public';
+
+  ELSIF OLD.listing_status <> 'published'
+        AND NEW.listing_status = 'published' THEN
+    -- A newly published or reactivated listing makes its approved listing
+    -- images public again. Payment proofs are a different attachment type.
+    UPDATE attachments
+    SET visibility = 'public'
+    WHERE listing_id = NEW.id
+      AND attachment_type = 'listing_image'
+      AND visibility = 'private';
   END IF;
 
   RETURN NEW;
