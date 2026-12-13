@@ -125,9 +125,16 @@ AS $$
 DECLARE
   request_category_id UUID;
   request_status_value VARCHAR(40);
+  request_group_name VARCHAR(180);
+  request_category_name VARCHAR(180);
+  request_category_code VARCHAR(2);
 BEGIN
-  SELECT r.category_id, r.request_status
-    INTO request_category_id, request_status_value
+  SELECT r.category_id, r.request_status,
+         r.group_name_snapshot, r.category_name_snapshot,
+         r.category_code_snapshot
+    INTO request_category_id, request_status_value,
+         request_group_name, request_category_name,
+         request_category_code
   FROM requests r
   WHERE r.id = NEW.request_id;
 
@@ -143,14 +150,80 @@ BEGIN
     RAISE EXCEPTION 'Only an approved request can create a listing.';
   END IF;
 
+  IF NEW.group_name_snapshot IS DISTINCT FROM request_group_name
+     OR NEW.category_name_snapshot IS DISTINCT FROM request_category_name
+     OR NEW.category_code_snapshot IS DISTINCT FROM request_category_code THEN
+    RAISE EXCEPTION 'Listing category snapshots must match the approved source request.';
+  END IF;
+
   RETURN NEW;
 END;
-$$;
+$;
 
 CREATE TRIGGER listings_validate_request
 BEFORE INSERT ON listings
 FOR EACH ROW
 EXECUTE FUNCTION validate_listing_request();
+
+CREATE FUNCTION protect_listing_integrity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.request_id IS DISTINCT FROM OLD.request_id
+     OR NEW.category_id IS DISTINCT FROM OLD.category_id
+     OR NEW.listing_number IS DISTINCT FROM OLD.listing_number
+     OR NEW.group_name_snapshot IS DISTINCT FROM OLD.group_name_snapshot
+     OR NEW.category_name_snapshot IS DISTINCT FROM OLD.category_name_snapshot
+     OR NEW.category_code_snapshot IS DISTINCT FROM OLD.category_code_snapshot THEN
+    RAISE EXCEPTION 'A listing identity, number, source request, and category snapshots are permanent.';
+  END IF;
+
+  IF OLD.first_published_at IS NOT NULL
+     AND NEW.first_published_at IS DISTINCT FROM OLD.first_published_at THEN
+    RAISE EXCEPTION 'The first publication timestamp is permanent.';
+  END IF;
+
+  IF OLD.listing_status IN ('sold', 'rented', 'withdrawn')
+     AND NEW.listing_status IS DISTINCT FROM OLD.listing_status THEN
+    RAISE EXCEPTION 'A final listing status cannot be reversed or changed.';
+  END IF;
+
+  IF NEW.listing_status = 'published'
+     AND NOT EXISTS (
+       SELECT 1 FROM listing_periods lp
+       WHERE lp.listing_id = NEW.id
+         AND lp.period_status = 'active'
+     ) THEN
+    RAISE EXCEPTION 'A listing can be published only while it has an active paid period.';
+  END IF;
+
+  IF NEW.listing_status = 'paused'
+     AND NOT EXISTS (
+       SELECT 1 FROM listing_periods lp
+       WHERE lp.listing_id = NEW.id
+         AND lp.period_status = 'paused'
+     ) THEN
+    RAISE EXCEPTION 'A listing can be paused only while its publication period is paused.';
+  END IF;
+
+  IF NEW.listing_status = 'expired'
+     AND EXISTS (
+       SELECT 1 FROM listing_periods lp
+       WHERE lp.listing_id = NEW.id
+         AND lp.period_status IN ('active', 'paused')
+     ) THEN
+    RAISE EXCEPTION 'A listing with an active or paused period cannot be marked expired.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER listings_protect_integrity
+BEFORE UPDATE ON listings
+FOR EACH ROW
+EXECUTE FUNCTION protect_listing_integrity();
 
 CREATE TABLE listing_periods (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -245,10 +318,47 @@ ALTER TABLE attachments
   FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE RESTRICT;
 
 -- A listing image may be public only while its listing is actually published.
+CREATE FUNCTION validate_attachment_listing_request()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  listing_request_id UUID;
+BEGIN
+  IF NEW.listing_id IS NOT NULL THEN
+    IF NEW.attachment_type <> 'listing_image' THEN
+      RAISE EXCEPTION 'Only listing images may be linked to a listing.';
+    END IF;
+
+    SELECT request_id
+      INTO listing_request_id
+    FROM listings
+    WHERE id = NEW.listing_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'The linked listing does not exist.';
+    END IF;
+
+    IF NEW.request_id IS NOT NULL
+       AND NEW.request_id IS DISTINCT FROM listing_request_id THEN
+      RAISE EXCEPTION 'An attachment request must match the source request of its linked listing.';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER attachments_validate_listing_request
+BEFORE INSERT OR UPDATE OF request_id, listing_id, attachment_type
+ON attachments
+FOR EACH ROW
+EXECUTE FUNCTION validate_attachment_listing_request();
+
 CREATE FUNCTION validate_public_listing_attachment()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $$
+AS $
 DECLARE
   current_status VARCHAR(30);
 BEGIN
@@ -365,6 +475,15 @@ BEGIN
     RAISE EXCEPTION 'The next period number for this listing must be %.', expected_period_number;
   END IF;
 
+  IF NEW.period_number > 1
+     AND EXISTS (
+       SELECT 1 FROM listing_periods
+       WHERE listing_id = NEW.listing_id
+         AND period_status = 'scheduled'
+     ) THEN
+    RAISE EXCEPTION 'This listing already has a scheduled renewal period.';
+  END IF;
+
   -- Period one must use the initial request obligation. Later periods must
   -- use renewal obligations tied to this listing.
   IF NEW.period_number = 1 THEN
@@ -437,21 +556,22 @@ EXECUTE FUNCTION prepare_listing_period();
 CREATE FUNCTION manage_listing_period_pause()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $$
+AS $
 DECLARE
   pause_duration BIGINT;
+  current_listing_status VARCHAR(30);
 BEGIN
   IF OLD.period_status = NEW.period_status THEN
     RETURN NEW;
   END IF;
 
   IF OLD.period_status = 'active' AND NEW.period_status = 'paused' THEN
-    NEW.paused_at := COALESCE(NEW.paused_at, NOW());
+    NEW.paused_at := NOW();
     NEW.remaining_seconds :=
       GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (OLD.ends_at - NEW.paused_at)))::BIGINT);
 
     IF NEW.remaining_seconds <= 0 THEN
-      RAISE EXCEPTION 'An expired period cannot be paused or reactivated; it must be renewed.';
+      RAISE EXCEPTION 'An expired period cannot be paused; it must be renewed.';
     END IF;
 
   ELSIF OLD.period_status = 'paused' AND NEW.period_status = 'active' THEN
@@ -462,20 +582,58 @@ BEGIN
     pause_duration :=
       GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (NOW() - OLD.paused_at)))::BIGINT);
 
-    NEW.ends_at :=
-      NOW() + make_interval(secs => OLD.remaining_seconds);
-    NEW.total_paused_seconds :=
-      OLD.total_paused_seconds + pause_duration;
+    NEW.ends_at := NOW() + make_interval(secs => OLD.remaining_seconds);
+    NEW.total_paused_seconds := OLD.total_paused_seconds + pause_duration;
     NEW.paused_at := NULL;
     NEW.remaining_seconds := NULL;
 
   ELSIF OLD.period_status = 'scheduled' AND NEW.period_status = 'active' THEN
+    SELECT listing_status
+      INTO current_listing_status
+    FROM listings
+    WHERE id = NEW.listing_id
+    FOR UPDATE;
+
+    IF current_listing_status IN ('sold', 'rented', 'withdrawn') THEN
+      RAISE EXCEPTION 'A final listing cannot activate a scheduled renewal.';
+    END IF;
+
+    IF NEW.starts_at > NOW() THEN
+      RAISE EXCEPTION 'A scheduled renewal cannot activate before its start time.';
+    END IF;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM listing_periods previous_period
+      WHERE previous_period.listing_id = NEW.listing_id
+        AND previous_period.period_number < NEW.period_number
+        AND previous_period.period_status = 'completed'
+        AND previous_period.ends_at <= NOW()
+    ) THEN
+      RAISE EXCEPTION 'A scheduled renewal can activate only after the previous period has completed.';
+    END IF;
+
     NEW.starts_at := NOW();
     NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
     NEW.paused_at := NULL;
     NEW.remaining_seconds := NULL;
 
-  ELSIF NEW.period_status IN ('completed', 'terminated') THEN
+  ELSIF NEW.period_status = 'completed' THEN
+    IF OLD.period_status <> 'active' OR OLD.ends_at > NOW() THEN
+      RAISE EXCEPTION 'Only an active period that has reached its end can be completed.';
+    END IF;
+    NEW.paused_at := NULL;
+    NEW.remaining_seconds := NULL;
+
+  ELSIF NEW.period_status = 'terminated' THEN
+    SELECT listing_status
+      INTO current_listing_status
+    FROM listings
+    WHERE id = NEW.listing_id
+    FOR UPDATE;
+
+    IF current_listing_status NOT IN ('sold', 'rented', 'withdrawn') THEN
+      RAISE EXCEPTION 'A publication period can be terminated only after the listing becomes sold, rented, or withdrawn.';
+    END IF;
     NEW.paused_at := NULL;
     NEW.remaining_seconds := NULL;
 
@@ -486,12 +644,78 @@ BEGIN
 
   RETURN NEW;
 END;
-$$;
+$;
 
 CREATE TRIGGER listing_periods_manage_pause
 BEFORE UPDATE OF period_status ON listing_periods
 FOR EACH ROW
 EXECUTE FUNCTION manage_listing_period_pause();
+
+CREATE FUNCTION protect_listing_period_integrity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.listing_id IS DISTINCT FROM OLD.listing_id
+     OR NEW.period_number IS DISTINCT FROM OLD.period_number
+     OR NEW.payment_order_id IS DISTINCT FROM OLD.payment_order_id
+     OR NEW.duration_months IS DISTINCT FROM OLD.duration_months THEN
+    RAISE EXCEPTION 'A publication period identity, payment obligation, and duration are permanent.';
+  END IF;
+
+  IF NEW.starts_at IS DISTINCT FROM OLD.starts_at
+     OR NEW.ends_at IS DISTINCT FROM OLD.ends_at THEN
+    IF NOT (
+      (OLD.period_status = 'paused' AND NEW.period_status = 'active')
+      OR
+      (OLD.period_status = 'scheduled' AND NEW.period_status = 'active')
+      OR
+      (
+        OLD.period_status = 'scheduled'
+        AND NEW.period_status = 'scheduled'
+        AND EXISTS (
+          SELECT 1 FROM listing_periods active_period
+          WHERE active_period.listing_id = NEW.listing_id
+            AND active_period.period_status = 'active'
+            AND active_period.ends_at = NEW.starts_at
+        )
+      )
+    ) THEN
+      RAISE EXCEPTION 'Publication period dates can change only during a valid reactivation or renewal reschedule.';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER listing_periods_protect_integrity
+BEFORE UPDATE ON listing_periods
+FOR EACH ROW
+EXECUTE FUNCTION protect_listing_period_integrity();
+
+CREATE FUNCTION reschedule_listing_renewal_after_resume()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF OLD.period_status = 'paused' AND NEW.period_status = 'active' THEN
+    UPDATE listing_periods
+    SET starts_at = NEW.ends_at,
+        ends_at = NEW.ends_at + make_interval(months => duration_months)
+    WHERE listing_id = NEW.listing_id
+      AND period_status = 'scheduled';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER listing_periods_reschedule_renewal_after_resume
+AFTER UPDATE OF period_status ON listing_periods
+FOR EACH ROW
+WHEN (OLD.period_status = 'paused' AND NEW.period_status = 'active')
+EXECUTE FUNCTION reschedule_listing_renewal_after_resume();
 
 CREATE TABLE listing_period_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -604,10 +828,32 @@ FOR EACH ROW
 EXECUTE FUNCTION record_listing_period_event();
 
 -- Event rows are append-only: the audit trail cannot be edited or deleted.
+CREATE FUNCTION validate_listing_period_event_owner()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM listing_periods lp
+    WHERE lp.id = NEW.listing_period_id
+      AND lp.listing_id = NEW.listing_id
+  ) THEN
+    RAISE EXCEPTION 'A period event must reference the listing that owns its period.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER listing_period_events_validate_owner
+BEFORE INSERT ON listing_period_events
+FOR EACH ROW
+EXECUTE FUNCTION validate_listing_period_event_owner();
+
 CREATE FUNCTION prevent_listing_period_event_mutation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $$
+AS $
 BEGIN
   RAISE EXCEPTION 'Listing period events are immutable and cannot be updated or deleted.';
 END;
@@ -749,6 +995,35 @@ BEGIN
 END;
 $$;
 
+CREATE FUNCTION terminate_listing_periods_when_final()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.listing_status IN ('sold', 'rented', 'withdrawn')
+     AND OLD.listing_status IS DISTINCT FROM NEW.listing_status THEN
+    UPDATE listing_periods
+    SET period_status = 'terminated',
+        last_actor_type = 'system',
+        last_actor_id = NULL,
+        last_change_note = 'Publication period terminated because the listing reached a final status.'
+    WHERE listing_id = NEW.id
+      AND period_status IN ('active', 'paused', 'scheduled');
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER listings_terminate_periods_when_final
+AFTER UPDATE OF listing_status ON listings
+FOR EACH ROW
+WHEN (
+  OLD.listing_status IS DISTINCT FROM NEW.listing_status
+  AND NEW.listing_status IN ('sold', 'rented', 'withdrawn')
+)
+EXECUTE FUNCTION terminate_listing_periods_when_final();
+
 CREATE TRIGGER listings_set_updated_at
 BEFORE UPDATE ON listings
 FOR EACH ROW
@@ -758,6 +1033,29 @@ CREATE TRIGGER listing_periods_set_updated_at
 BEFORE UPDATE ON listing_periods
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at();
+
+CREATE FUNCTION ensure_listing_has_initial_period()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM listing_periods lp
+    WHERE lp.listing_id = NEW.id
+      AND lp.period_number = 1
+  ) THEN
+    RAISE EXCEPTION 'A listing must be created together with its first paid publication period in the same transaction.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE CONSTRAINT TRIGGER listings_require_initial_period
+AFTER INSERT ON listings
+DEFERRABLE INITIALLY DEFERRED
+FOR EACH ROW
+EXECUTE FUNCTION ensure_listing_has_initial_period();
 
 COMMENT ON TABLE listings IS
   'One permanent published-listing record per accepted request. Renewals retain the same listing number and record.';
