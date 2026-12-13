@@ -803,7 +803,7 @@ CREATE FUNCTION pause_listing_period(
 )
 RETURNS VOID
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   target_listing_id UUID;
 BEGIN
@@ -838,7 +838,7 @@ BEGIN
     RAISE EXCEPTION 'Only the active publication period can be paused.';
   END IF;
 END;
-$;
+$$;
 
 CREATE FUNCTION resume_listing_period(
   p_period_id UUID,
@@ -848,7 +848,7 @@ CREATE FUNCTION resume_listing_period(
 )
 RETURNS VOID
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   target_listing_id UUID;
 BEGIN
@@ -883,7 +883,7 @@ BEGIN
     RAISE EXCEPTION 'Only a paused publication period can be resumed.';
   END IF;
 END;
-$;
+$$;
 
 COMMENT ON FUNCTION pause_listing_period(UUID, VARCHAR, UUID, TEXT) IS
   'Pauses an active period after locking its listing first to preserve global row-lock order.';
