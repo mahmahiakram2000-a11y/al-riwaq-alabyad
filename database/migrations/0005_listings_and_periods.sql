@@ -791,6 +791,106 @@ FOR EACH ROW
 WHEN (OLD.period_status = 'paused' AND NEW.period_status = 'active')
 EXECUTE FUNCTION reschedule_listing_renewal_after_resume();
 
+-- Administrative pause/resume operations must acquire locks in the same order
+-- as the scheduler and renewal preparation: listing first, period second.
+-- Application roles should execute these functions rather than updating
+-- listing_periods.period_status directly.
+CREATE FUNCTION pause_listing_period(
+  p_period_id UUID,
+  p_actor_type VARCHAR(20) DEFAULT 'admin',
+  p_actor_id UUID DEFAULT NULL,
+  p_note TEXT DEFAULT NULL
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS $
+DECLARE
+  target_listing_id UUID;
+BEGIN
+  SELECT listing_id
+    INTO target_listing_id
+  FROM listing_periods
+  WHERE id = p_period_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The publication period does not exist.';
+  END IF;
+
+  PERFORM 1
+  FROM listings
+  WHERE id = target_listing_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The listing for this publication period does not exist.';
+  END IF;
+
+  UPDATE listing_periods
+  SET period_status = 'paused',
+      last_actor_type = p_actor_type,
+      last_actor_id = p_actor_id,
+      last_change_note = p_note
+  WHERE id = p_period_id
+    AND listing_id = target_listing_id
+    AND period_status = 'active';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Only the active publication period can be paused.';
+  END IF;
+END;
+$;
+
+CREATE FUNCTION resume_listing_period(
+  p_period_id UUID,
+  p_actor_type VARCHAR(20) DEFAULT 'admin',
+  p_actor_id UUID DEFAULT NULL,
+  p_note TEXT DEFAULT NULL
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS $
+DECLARE
+  target_listing_id UUID;
+BEGIN
+  SELECT listing_id
+    INTO target_listing_id
+  FROM listing_periods
+  WHERE id = p_period_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The publication period does not exist.';
+  END IF;
+
+  PERFORM 1
+  FROM listings
+  WHERE id = target_listing_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The listing for this publication period does not exist.';
+  END IF;
+
+  UPDATE listing_periods
+  SET period_status = 'active',
+      last_actor_type = p_actor_type,
+      last_actor_id = p_actor_id,
+      last_change_note = p_note
+  WHERE id = p_period_id
+    AND listing_id = target_listing_id
+    AND period_status = 'paused';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Only a paused publication period can be resumed.';
+  END IF;
+END;
+$;
+
+COMMENT ON FUNCTION pause_listing_period(UUID, VARCHAR, UUID, TEXT) IS
+  'Pauses an active period after locking its listing first to preserve global row-lock order.';
+
+COMMENT ON FUNCTION resume_listing_period(UUID, VARCHAR, UUID, TEXT) IS
+  'Resumes a paused period after locking its listing first and shifts any scheduled renewal to the resumed period end.';
+
 CREATE TABLE listing_period_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   listing_id UUID NOT NULL
