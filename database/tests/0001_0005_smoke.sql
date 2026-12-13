@@ -8,6 +8,11 @@ DECLARE
   v_section_id UUID;
   v_group_name VARCHAR(180);
   v_section_name VARCHAR(180);
+  v_snapshot_applicant VARCHAR(180);
+  v_snapshot_phone VARCHAR(40);
+  v_snapshot_group VARCHAR(180);
+  v_snapshot_section VARCHAR(180);
+  v_snapshot_code VARCHAR(2);
   v_code VARCHAR(2);
   v_applicant_id UUID;
   v_other_applicant_id UUID;
@@ -56,11 +61,26 @@ BEGIN
   )
   VALUES (
     v_applicant_id, v_section_id,
-    'PostgreSQL Test Applicant', '+213000000001', 'owner',
-    v_group_name, v_section_name, v_code,
+    'Incorrect client snapshot', '+213000000099', 'owner',
+    'Incorrect group snapshot', 'Incorrect section snapshot', 'ZZ',
     'approved'
   )
   RETURNING id INTO v_request_id;
+
+  SELECT applicant_name_snapshot, applicant_phone_snapshot,
+         group_name_snapshot, category_name_snapshot, category_code_snapshot
+    INTO v_snapshot_applicant, v_snapshot_phone,
+         v_snapshot_group, v_snapshot_section, v_snapshot_code
+  FROM requests
+  WHERE id = v_request_id;
+
+  IF v_snapshot_applicant <> 'PostgreSQL Test Applicant'
+     OR v_snapshot_phone <> '+213000000001'
+     OR v_snapshot_group <> v_group_name
+     OR v_snapshot_section <> v_section_name
+     OR v_snapshot_code <> v_code THEN
+    RAISE EXCEPTION 'Request snapshots were not populated from their canonical source records.';
+  END IF;
 
   INSERT INTO request_details (request_id, details)
   VALUES (
