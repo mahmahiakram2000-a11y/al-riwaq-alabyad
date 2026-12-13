@@ -38,7 +38,7 @@ CREATE TABLE listings (
   schema_version INTEGER NOT NULL DEFAULT 1
     CHECK (schema_version > 0),
 
-  listing_status VARCHAR(30) NOT NULL DEFAULT 'published'
+  listing_status VARCHAR(30) NOT NULL DEFAULT 'expired'
     CHECK (listing_status IN (
       'published',
       'paused',
@@ -176,6 +176,7 @@ CREATE TABLE listing_periods (
     CHECK (period_status IN (
       'active',
       'paused',
+      'scheduled',
       'completed',
       'terminated'
     )),
@@ -218,10 +219,14 @@ CREATE TABLE listing_periods (
     CHECK (ends_at > starts_at)
 );
 
--- A listing can have only one current period, whether active or paused.
+-- One current period and at most one early-renewal period may coexist.
 CREATE UNIQUE INDEX listing_periods_one_current_per_listing_idx
   ON listing_periods (listing_id)
   WHERE period_status IN ('active', 'paused');
+
+CREATE UNIQUE INDEX listing_periods_one_scheduled_per_listing_idx
+  ON listing_periods (listing_id)
+  WHERE period_status = 'scheduled';
 
 CREATE INDEX listing_periods_listing_history_idx
   ON listing_periods (listing_id, period_number DESC);
@@ -302,7 +307,9 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
   source_request_id UUID;
-  source_listing_id UUID;
+  source_listing_status VARCHAR(30);
+  current_period_status VARCHAR(20);
+  current_period_end TIMESTAMPTZ;
   obligation_status VARCHAR(30);
   expected_period_number INTEGER;
 BEGIN
@@ -316,10 +323,14 @@ BEGIN
     RAISE EXCEPTION 'The listing does not exist.';
   END IF;
 
-  SELECT request_id
-    INTO source_request_id
+  SELECT request_id, listing_status
+    INTO source_request_id, source_listing_status
   FROM listings
   WHERE id = NEW.listing_id;
+
+  IF source_listing_status IN ('sold', 'rented', 'withdrawn') THEN
+    RAISE EXCEPTION 'A sold, rented, or withdrawn listing cannot receive a new publication period.';
+  END IF;
 
   SELECT payment_status
     INTO obligation_status
@@ -368,12 +379,40 @@ BEGIN
     END IF;
   END IF;
 
-  -- Derive the initial end from the selected duration; callers cannot
-  -- shorten or extend a paid period by supplying a different end timestamp.
-  NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
+  -- First publication begins immediately. A paid early renewal is scheduled
+  -- at the exact end of the current active period; a post-expiry renewal
+  -- starts immediately. Paused periods must be reactivated before scheduling.
+  IF NEW.period_number = 1 THEN
+    IF NEW.period_status <> 'active' THEN
+      RAISE EXCEPTION 'The initial publication period must start as active.';
+    END IF;
+    NEW.starts_at := NOW();
+    NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
+  ELSE
+    SELECT period_status, ends_at
+      INTO current_period_status, current_period_end
+    FROM listing_periods
+    WHERE listing_id = NEW.listing_id
+      AND period_status IN ('active', 'paused')
+    ORDER BY period_number DESC
+    LIMIT 1
+    FOR UPDATE;
 
-  IF NEW.period_status <> 'active' THEN
-    RAISE EXCEPTION 'A new publication period must start as active.';
+    IF NEW.period_status = 'scheduled' THEN
+      IF current_period_status IS DISTINCT FROM 'active' THEN
+        RAISE EXCEPTION 'Early renewal can only be scheduled while the current period is active; reactivate a paused listing first.';
+      END IF;
+      NEW.starts_at := current_period_end;
+      NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
+    ELSIF NEW.period_status = 'active' THEN
+      IF current_period_status IS NOT NULL THEN
+        RAISE EXCEPTION 'A new immediate period cannot start while another period is active or paused.';
+      END IF;
+      NEW.starts_at := NOW();
+      NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
+    ELSE
+      RAISE EXCEPTION 'A renewal period must be active after expiry or scheduled before expiry.';
+    END IF;
   END IF;
 
   RETURN NEW;
@@ -420,6 +459,12 @@ BEGIN
     NEW.paused_at := NULL;
     NEW.remaining_seconds := NULL;
 
+  ELSIF OLD.period_status = 'scheduled' AND NEW.period_status = 'active' THEN
+    NEW.starts_at := NOW();
+    NEW.ends_at := NEW.starts_at + make_interval(months => NEW.duration_months);
+    NEW.paused_at := NULL;
+    NEW.remaining_seconds := NULL;
+
   ELSIF NEW.period_status IN ('completed', 'terminated') THEN
     NEW.paused_at := NULL;
     NEW.remaining_seconds := NULL;
@@ -448,6 +493,7 @@ CREATE TABLE listing_period_events (
   event_type VARCHAR(30) NOT NULL
     CHECK (event_type IN (
       'period_started',
+      'renewal_scheduled',
       'renewal_started',
       'paused',
       'resumed',
@@ -480,11 +526,11 @@ DECLARE
   recorded_event_type VARCHAR(30);
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    recorded_event_type :=
-      CASE WHEN NEW.period_number = 1
-        THEN 'period_started'
-        ELSE 'renewal_started'
-      END;
+    recorded_event_type := CASE
+      WHEN NEW.period_number = 1 THEN 'period_started'
+      WHEN NEW.period_status = 'scheduled' THEN 'renewal_scheduled'
+      ELSE 'renewal_started'
+    END;
 
     INSERT INTO listing_period_events (
       listing_id, listing_period_id, event_type,
@@ -507,11 +553,12 @@ BEGIN
 
   IF OLD.period_status IS DISTINCT FROM NEW.period_status THEN
     recorded_event_type :=
-      CASE NEW.period_status
-        WHEN 'paused' THEN 'paused'
-        WHEN 'active' THEN 'resumed'
-        WHEN 'completed' THEN 'completed'
-        WHEN 'terminated' THEN 'terminated'
+      CASE
+        WHEN OLD.period_status = 'scheduled' AND NEW.period_status = 'active' THEN 'renewal_started'
+        WHEN OLD.period_status = 'paused' AND NEW.period_status = 'active' THEN 'resumed'
+        WHEN NEW.period_status = 'paused' THEN 'paused'
+        WHEN NEW.period_status = 'completed' THEN 'completed'
+        WHEN NEW.period_status = 'terminated' THEN 'terminated'
       END;
 
     INSERT INTO listing_period_events (
@@ -630,17 +677,44 @@ RETURNS INTEGER
 LANGUAGE plpgsql
 AS $$
 DECLARE
-  completed_count INTEGER;
+  completed_count INTEGER := 0;
+  changed_count INTEGER := 0;
+  affected_listing RECORD;
 BEGIN
-  UPDATE listing_periods
-  SET period_status = 'completed',
-      last_actor_type = 'system',
-      last_actor_id = NULL,
-      last_change_note = 'Publication period reached its scheduled end.'
-  WHERE period_status = 'active'
-    AND ends_at <= NOW();
+  -- Complete the current period and activate its scheduled successor in
+  -- the same transaction. Locking the listing serializes this with renewal.
+  FOR affected_listing IN
+    SELECT l.id AS listing_id
+    FROM listings l
+    WHERE EXISTS (
+      SELECT 1 FROM listing_periods lp
+      WHERE lp.listing_id = l.id
+        AND lp.period_status = 'active'
+        AND lp.ends_at <= NOW()
+    )
+    ORDER BY l.id
+    FOR UPDATE OF l
+  LOOP
+    UPDATE listing_periods
+    SET period_status = 'completed',
+        last_actor_type = 'system',
+        last_actor_id = NULL,
+        last_change_note = 'Publication period reached its scheduled end.'
+    WHERE listing_id = affected_listing.listing_id
+      AND period_status = 'active'
+      AND ends_at <= NOW();
+    GET DIAGNOSTICS changed_count = ROW_COUNT;
+    completed_count := completed_count + changed_count;
 
-  GET DIAGNOSTICS completed_count = ROW_COUNT;
+    UPDATE listing_periods
+    SET period_status = 'active',
+        last_actor_type = 'system',
+        last_actor_id = NULL,
+        last_change_note = 'Scheduled renewal period activated automatically.'
+    WHERE listing_id = affected_listing.listing_id
+      AND period_status = 'scheduled'
+      AND starts_at <= NOW();
+  END LOOP;
   RETURN completed_count;
 END;
 $$;
@@ -671,13 +745,13 @@ COMMENT ON TABLE listing_sequences IS
   'Atomic per-category listing number counters. Numbers are never reused, including after withdrawal or expiry.';
 
 COMMENT ON TABLE listing_periods IS
-  'One row per paid publication period. Pauses freeze remaining time; reactivation resumes that same period.';
+  'One row per paid publication period. Pauses freeze remaining time; early renewals are scheduled after the current active period and activated automatically.';
 
 COMMENT ON COLUMN listing_periods.payment_order_id IS
   'The fully paid financial obligation for this exact initial or renewal publication period.';
 
 COMMENT ON TABLE listing_period_events IS
-  'Append-only audit events for publication period start, renewal, pause, reactivation, completion, and termination.';
+  'Append-only audit events for period start, scheduled and activated renewal, pause, reactivation, completion, and termination.';
 
 COMMENT ON FUNCTION complete_expired_listing_periods() IS
   'Must be invoked periodically by a trusted scheduler or application worker to complete active periods whose end time has passed.';
