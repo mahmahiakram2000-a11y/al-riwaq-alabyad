@@ -13,10 +13,12 @@ CREATE TABLE request_details (
     CHECK (schema_version > 0),
 
   -- Shared and section-specific answers are kept separate.
-  -- Each must be a JSON object, even when it is currently empty.
+  -- Both keys must exist and each value must be a JSON object.
   details JSONB NOT NULL
     CHECK (
       jsonb_typeof(details) = 'object'
+      AND details ? 'common'
+      AND details ? 'specific'
       AND jsonb_typeof(details -> 'common') = 'object'
       AND jsonb_typeof(details -> 'specific') = 'object'
     ),
@@ -42,6 +44,8 @@ CREATE TABLE request_revisions (
   details_snapshot JSONB NOT NULL
     CHECK (
       jsonb_typeof(details_snapshot) = 'object'
+      AND details_snapshot ? 'common'
+      AND details_snapshot ? 'specific'
       AND jsonb_typeof(details_snapshot -> 'common') = 'object'
       AND jsonb_typeof(details_snapshot -> 'specific') = 'object'
     ),
