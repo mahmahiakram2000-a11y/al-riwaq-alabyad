@@ -68,6 +68,44 @@ ON categories
 FOR EACH ROW
 EXECUTE FUNCTION validate_category_parent();
 
+-- Preserve category identity and prevent invalid structural changes.
+CREATE FUNCTION protect_category_integrity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF OLD.type = 'group'
+     AND NEW.type = 'section'
+     AND EXISTS (
+       SELECT 1 FROM categories child
+       WHERE child.parent_id = OLD.id
+     ) THEN
+    RAISE EXCEPTION 'A group containing sections cannot be converted into a section.';
+  END IF;
+
+  IF OLD.type IS DISTINCT FROM NEW.type
+     AND EXISTS (
+       SELECT 1 FROM requests r
+       WHERE r.category_id = OLD.id
+     ) THEN
+    RAISE EXCEPTION 'A category type cannot change after requests reference it.';
+  END IF;
+
+  IF OLD.code IS DISTINCT FROM NEW.code
+     AND OLD.code IS NOT NULL THEN
+    RAISE EXCEPTION 'A section code is permanent once assigned.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER categories_protect_integrity
+BEFORE UPDATE OF type, code
+ON categories
+FOR EACH ROW
+EXECUTE FUNCTION protect_category_integrity();
+
 CREATE TABLE applicants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name VARCHAR(180) NOT NULL,
@@ -132,27 +170,72 @@ CREATE INDEX requests_status_submitted_idx
 CREATE FUNCTION validate_request_category()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $$
+AS $
 DECLARE
   category_type VARCHAR(20);
+  category_active BOOLEAN;
+  parent_active BOOLEAN;
 BEGIN
-  SELECT type INTO category_type
-  FROM categories
-  WHERE id = NEW.category_id;
+  -- Existing requests remain editable for administrative review when a
+  -- category is later deactivated. Revalidate only new requests or a
+  -- deliberate change to their category.
+  IF TG_OP = 'UPDATE'
+     AND NEW.category_id IS NOT DISTINCT FROM OLD.category_id THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT c.type, c.is_active, p.is_active
+    INTO category_type, category_active, parent_active
+  FROM categories c
+  LEFT JOIN categories p ON p.id = c.parent_id
+  WHERE c.id = NEW.category_id;
 
   IF category_type IS DISTINCT FROM 'section' THEN
     RAISE EXCEPTION 'A request must reference a section, not a group.';
   END IF;
 
+  IF category_active IS DISTINCT FROM TRUE
+     OR parent_active IS DISTINCT FROM TRUE THEN
+    RAISE EXCEPTION 'New requests are not accepted for an inactive section or its inactive group.';
+  END IF;
+
   RETURN NEW;
 END;
-$$;
+$;
 
 CREATE TRIGGER requests_validate_category
 BEFORE INSERT OR UPDATE OF category_id
 ON requests
 FOR EACH ROW
 EXECUTE FUNCTION validate_request_category();
+
+-- Request identifiers and submitted snapshots describe the original
+-- submission and must not be rewritten during later administrative work.
+CREATE FUNCTION protect_request_submission_snapshot()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.request_number IS DISTINCT FROM OLD.request_number
+     OR NEW.category_id IS DISTINCT FROM OLD.category_id
+     OR NEW.applicant_name_snapshot IS DISTINCT FROM OLD.applicant_name_snapshot
+     OR NEW.applicant_phone_snapshot IS DISTINCT FROM OLD.applicant_phone_snapshot
+     OR NEW.applicant_role IS DISTINCT FROM OLD.applicant_role
+     OR NEW.group_name_snapshot IS DISTINCT FROM OLD.group_name_snapshot
+     OR NEW.category_name_snapshot IS DISTINCT FROM OLD.category_name_snapshot
+     OR NEW.category_code_snapshot IS DISTINCT FROM OLD.category_code_snapshot
+     OR NEW.submitted_at IS DISTINCT FROM OLD.submitted_at THEN
+    RAISE EXCEPTION 'The request number and original submission snapshots are immutable.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER requests_protect_submission_snapshot
+BEFORE UPDATE ON requests
+FOR EACH ROW
+EXECUTE FUNCTION protect_request_submission_snapshot();
 
 CREATE FUNCTION set_updated_at()
 RETURNS TRIGGER
