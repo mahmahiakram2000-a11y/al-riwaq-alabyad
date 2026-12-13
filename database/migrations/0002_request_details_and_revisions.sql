@@ -66,7 +66,7 @@ CREATE INDEX request_revisions_request_created_idx
 CREATE FUNCTION protect_request_details_identity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Current request details cannot be deleted; retain the request and its revision history.';
@@ -79,7 +79,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER request_details_protect_identity
 BEFORE UPDATE OR DELETE ON request_details
