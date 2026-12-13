@@ -24,6 +24,7 @@ DECLARE
   v_scheduled_period_id UUID;
   v_attachment_id UUID;
   v_revision_id UUID;
+  v_event_id UUID;
   v_count INTEGER;
   v_status VARCHAR(30);
   v_visibility VARCHAR(20);
@@ -309,7 +310,7 @@ BEGIN
       'proof.pdf', 'integration-tests/public-proof.pdf',
       'application/pdf', 1024
     );
-  EXCEPTION WHEN check_violation THEN
+  EXCEPTION WHEN raise_exception THEN
     v_rejected := TRUE;
   END;
   IF NOT v_rejected THEN
@@ -493,12 +494,17 @@ BEGIN
     RAISE EXCEPTION 'A terminated publication period was reactivated.';
   END IF;
 
+  SELECT id INTO v_event_id
+  FROM listing_period_events
+  WHERE listing_period_id = v_period_id
+  ORDER BY occurred_at
+  LIMIT 1;
+
   v_rejected := FALSE;
   BEGIN
     UPDATE listing_period_events
     SET note = 'Attempted event mutation'
-    WHERE listing_period_id = v_period_id
-    LIMIT 1;
+    WHERE id = v_event_id;
   EXCEPTION WHEN raise_exception THEN
     v_rejected := TRUE;
   END;
