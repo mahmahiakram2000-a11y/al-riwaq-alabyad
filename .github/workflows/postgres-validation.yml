@@ -78,6 +78,9 @@ jobs:
       - name: Apply listings and publication periods
         run: psql --set ON_ERROR_STOP=1 --file database/migrations/0005_listings_and_periods.sql
 
+      - name: Run transactional integration smoke tests
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0005_smoke.sql
+
       - name: Verify migrated schema and seeded categories
         run: |
           psql --set ON_ERROR_STOP=1 <<'SQL'
