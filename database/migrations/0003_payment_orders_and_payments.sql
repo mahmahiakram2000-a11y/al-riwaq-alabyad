@@ -132,7 +132,7 @@ CREATE INDEX payments_status_created_idx
 CREATE FUNCTION lock_payment_order_before_payment_write()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   current_order_status VARCHAR(30);
 BEGIN
@@ -152,7 +152,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER payments_lock_order_before_write
 BEFORE INSERT OR UPDATE ON payments
@@ -236,7 +236,7 @@ EXECUTE FUNCTION refresh_payment_order_status();
 CREATE FUNCTION protect_payment_record_identity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Payment records cannot be deleted; cancel or reject the record instead.';
@@ -248,7 +248,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER payments_protect_identity
 BEFORE UPDATE OR DELETE ON payments
