@@ -132,15 +132,29 @@ export async function runCompletionWorker(
     let completedCount = 0;
     let sweepError: unknown;
 
-    try {
-      const sweep = await database.query(COMPLETE_EXPIRED_SQL);
-      completedCount = Number(sweep.rows[0]?.completed_count ?? 0);
-      if (!Number.isFinite(completedCount) || completedCount < 0) {
-        throw new Error("The expiration sweep returned an invalid completed_count.");
+    // Do not begin a potentially expensive global sweep when the lease is
+    // already expired or has less than five seconds of safety margin.
+    const leaseDeadlines = jobs.map((job) =>
+      new Date(job.claimed_lease_expires_at).getTime(),
+    );
+    if (leaseDeadlines.some((deadline) => !Number.isFinite(deadline))) {
+      throw new Error("The queue returned an invalid lease deadline.");
+    }
+    if (Math.min(...leaseDeadlines) <= Date.now() + 5_000) {
+      sweepError = new Error(
+        "The worker skipped this batch because its lease deadline was too close.",
+      );
+    } else {
+      try {
+        const sweep = await database.query(COMPLETE_EXPIRED_SQL);
+        completedCount = Number(sweep.rows[0]?.completed_count ?? 0);
+        if (!Number.isFinite(completedCount) || completedCount < 0) {
+          throw new Error("The expiration sweep returned an invalid completed_count.");
+        }
+        result.completedPeriods += completedCount;
+      } catch (error) {
+        sweepError = error;
       }
-      result.completedPeriods += completedCount;
-    } catch (error) {
-      sweepError = error;
     }
 
     // A successful sweep can complete several periods at once. Each claimed
