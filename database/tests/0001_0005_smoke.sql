@@ -149,17 +149,6 @@ BEGIN
     RAISE EXCEPTION 'The revision history accepted an update.';
   END IF;
 
-  v_rejected := FALSE;
-  BEGIN
-    UPDATE scheduled_job_attempts
-    SET error_message = 'Attempted mutation'
-    WHERE id = v_attempt_id;
-  EXCEPTION WHEN raise_exception THEN
-    v_rejected := TRUE;
-  END;
-  IF NOT v_rejected THEN
-    RAISE EXCEPTION 'A finished scheduled job attempt accepted mutation.';
-  END IF;
 
   v_rejected := FALSE;
   BEGIN
@@ -392,6 +381,18 @@ BEGIN
   IF v_status <> 'succeeded' THEN
     RAISE EXCEPTION 'The successful job attempt was not recorded.';
   END IF;
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE scheduled_job_attempts
+    SET error_message = 'Attempted mutation'
+    WHERE id = v_attempt_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A finished scheduled job attempt accepted mutation.';
+  END IF;
+
 
   INSERT INTO attachments (
     request_id, listing_id, attachment_type, visibility,
