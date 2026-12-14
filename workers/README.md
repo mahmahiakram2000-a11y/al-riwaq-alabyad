@@ -10,7 +10,7 @@ Install the project dependencies, then provide a trusted PostgreSQL connection s
 DATABASE_URL='postgresql://...' npm run worker:complete-periods
 ```
 
-Do not commit a real connection string or place it in source code. The database must already have migrations 0001–0010 applied.
+Do not commit a real connection string or place it in source code. The database must already have migrations 0001–0011 applied.
 
 ## Optional environment settings
 
