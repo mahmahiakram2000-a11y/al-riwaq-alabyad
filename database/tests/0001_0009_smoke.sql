@@ -388,7 +388,7 @@ BEGIN
 
   SELECT d.ready, d.decision, d.recipient_phone
     INTO v_dispatch_ready, v_dispatch_decision, v_recipient_phone
-  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'integration-worker', 300) d;
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'integration-worker') d;
 
   IF v_dispatch_ready IS DISTINCT FROM TRUE OR v_dispatch_decision <> 'ready'
      OR v_recipient_phone <> '+213000000001' THEN
@@ -396,7 +396,7 @@ BEGIN
   END IF;
 
   SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
-  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'integration-worker', 300) d;
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'integration-worker') d;
   IF v_dispatch_ready OR v_dispatch_decision <> 'already_prepared' THEN
     RAISE EXCEPTION 'A repeated prepare call authorized duplicate dispatch.';
   END IF;
@@ -577,7 +577,7 @@ BEGIN
   END IF;
   PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Pause before dispatch preparation');
   SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
-  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'pause-race-worker', 300) d;
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'pause-race-worker') d;
   IF v_dispatch_ready OR v_dispatch_decision <> 'publication_inactive' THEN
     RAISE EXCEPTION 'A paused listing was allowed to dispatch a reminder.';
   END IF;
@@ -601,7 +601,7 @@ BEGIN
   UPDATE listing_periods SET remaining_seconds = 2592002 WHERE id = v_period_id;
   PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Change reminder schedule after claim');
   SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
-  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'reschedule-race-worker', 300) d;
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'reschedule-race-worker') d;
   IF v_dispatch_ready OR v_dispatch_decision <> 'rescheduled' THEN
     RAISE EXCEPTION 'A stale reminder schedule was not reconciled (decision=%).', v_dispatch_decision;
   END IF;
@@ -627,11 +627,11 @@ BEGIN
     RAISE EXCEPTION 'The 7-day reminder could not be claimed for the dispatch-expiry test.';
   END IF;
   SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
-  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'dispatch-worker', 300) d;
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'dispatch-worker') d;
   IF NOT v_dispatch_ready OR v_dispatch_decision <> 'ready' THEN
     RAISE EXCEPTION 'The due 7-day reminder was not prepared for the lease-expiry test.';
   END IF;
-  UPDATE scheduled_jobs SET locked_at = NOW() - INTERVAL '10 minutes' WHERE id = v_job_id;
+  UPDATE scheduled_jobs SET lease_expires_at = NOW() - INTERVAL '10 minutes' WHERE id = v_job_id;
   SELECT count(*) INTO v_dispatch_count FROM claim_scheduled_jobs('recovery-worker', 10, 300);
   IF v_dispatch_count <> 0 THEN
     RAISE EXCEPTION 'An expired authorized notification was claimed for a duplicate send.';
