@@ -598,6 +598,7 @@ BEGIN
   FROM claim_scheduled_jobs('reschedule-race-worker', 10, 300)
   WHERE claimed_job_type = 'send_notification' LIMIT 1;
   PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Change reminder schedule after claim');
+  UPDATE listing_periods SET remaining_seconds = 2592002 WHERE id = v_period_id;
   PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Change reminder schedule after claim');
   SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
   FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'reschedule-race-worker', 300) d;
