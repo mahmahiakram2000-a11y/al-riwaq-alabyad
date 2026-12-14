@@ -33,7 +33,7 @@ class FakeDatabase implements WorkerDatabase {
 
     if (sql.includes("complete_expired_listing_periods")) {
       if (this.sweepResult instanceof Error) throw this.sweepResult;
-      return { rows: [{ completed_count: this.sweepResult }] as T[] };
+      return { rows: [{ completed_count: this.sweepResult }] as unknown as T[] };
     }
 
     if (sql.includes("finish_scheduled_job")) {
