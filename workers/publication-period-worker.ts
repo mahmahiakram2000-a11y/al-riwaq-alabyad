@@ -131,6 +131,7 @@ export async function runCompletionWorker(
 
     let completedCount = 0;
     let sweepError: unknown;
+    let sweepErrorCode = "period_completion_failed";
 
     // Do not begin a potentially expensive global sweep when the lease is
     // already expired or has less than five seconds of safety margin.
@@ -141,6 +142,7 @@ export async function runCompletionWorker(
       throw new Error("The queue returned an invalid lease deadline.");
     }
     if (Math.min(...leaseDeadlines) <= Date.now() + 5_000) {
+      sweepErrorCode = "worker_lease_too_close";
       sweepError = new Error(
         "The worker skipped this batch because its lease deadline was too close.",
       );
@@ -166,7 +168,7 @@ export async function runCompletionWorker(
             job.claimed_job_id,
             job.attempt_id,
             false,
-            "period_completion_failed",
+            sweepErrorCode,
             errorMessage(sweepError),
             JSON.stringify({ batch_job_count: jobs.length }),
             retryDelaySeconds,
