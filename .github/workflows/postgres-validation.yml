@@ -153,7 +153,12 @@ jobs:
               WHERE table_schema = 'public'
                 AND table_name = 'notification_outbox'
                 AND column_name = 'dispatch_attempt_id'
-            ) OR to_regprocedure('prepare_notification_dispatch(uuid,uuid,character varying,integer)') IS NULL THEN
+            ) OR NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public'
+                AND table_name = 'scheduled_jobs'
+                AND column_name = 'lease_expires_at'
+            ) OR to_regprocedure('prepare_notification_dispatch(uuid,uuid,character varying)') IS NULL THEN
               RAISE EXCEPTION 'The notification dispatch preparation contract is missing.';
             END IF;
           END;
