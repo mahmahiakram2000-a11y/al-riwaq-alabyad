@@ -424,7 +424,7 @@ BEGIN
   SET payment_status = 'verified',
       verified_amount_dzd = 2000,
       verified_at = NOW(),
-      verified_by = gen_random_uuid()
+      verified_by = v_admin_id
   WHERE id = v_renewal_payment_id;
 
   INSERT INTO listing_periods (
