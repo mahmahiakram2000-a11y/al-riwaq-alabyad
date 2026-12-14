@@ -649,6 +649,18 @@ BEGIN
     RAISE EXCEPTION 'Expected two site-setting history entries, found %.', v_configuration_count;
   END IF;
 
+
+  v_rejected := FALSE;
+  BEGIN
+    DELETE FROM site_settings
+    WHERE setting_key = 'test.integration_flag';
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A site setting was deleted without preserving its configuration history.';
+  END IF;
+
   INSERT INTO price_promotions (
     price_setting_id, discount_type, discount_value,
     starts_at, ends_at, created_by
@@ -658,6 +670,24 @@ BEGIN
     NOW() - INTERVAL '1 hour', NOW() + INTERVAL '1 day', v_admin_id
   )
   RETURNING id INTO v_promotion_id;
+
+
+  v_rejected := FALSE;
+  BEGIN
+    INSERT INTO price_promotions (
+      price_setting_id, discount_type, discount_value,
+      starts_at, ends_at, created_by
+    )
+    VALUES (
+      v_price_setting_id, 'percentage', 100,
+      NOW(), NOW() + INTERVAL '1 day', v_admin_id
+    );
+  EXCEPTION WHEN check_violation THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A 100 percent promotion was accepted and could create a zero-value obligation.';
+  END IF;
 
   v_rejected := FALSE;
   BEGIN
@@ -697,6 +727,20 @@ BEGIN
   END;
   IF NOT v_rejected THEN
     RAISE EXCEPTION 'A payment obligation price snapshot reference was changed.';
+  END IF;
+
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE payment_orders
+    SET base_amount_dzd = 1100,
+        total_amount_dzd = 1000
+    WHERE id = v_price_order_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A payment obligation amount snapshot changed before any transfer was submitted.';
   END IF;
 
   v_rejected := FALSE;
