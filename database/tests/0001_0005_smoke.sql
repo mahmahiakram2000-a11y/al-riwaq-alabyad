@@ -38,6 +38,10 @@ DECLARE
   v_rejected BOOLEAN;
   v_admin_id UUID;
   v_owner_role_id UUID;
+  v_price_setting_id UUID;
+  v_promotion_id UUID;
+  v_price_order_id UUID;
+  v_configuration_count INTEGER;
 BEGIN
   INSERT INTO admin_users (email, display_name, auth_provider, auth_subject)
   VALUES ('owner-test@example.invalid', 'Integration Test Owner', 'other', 'test-owner-subject')
@@ -575,8 +579,189 @@ BEGIN
   IF NOT v_rejected THEN
     RAISE EXCEPTION 'The listing period event history accepted an update.';
   END IF;
+
+
+  -- Migration 0007: initial configuration and prices.
+  SELECT count(*) INTO v_count FROM price_settings;
+  IF v_count <> 12 THEN
+    RAISE EXCEPTION 'Expected 12 initial price versions, found %.', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count FROM publication_duration_options;
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Expected two publication duration options, found %.', v_count;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM admin_role_permissions rp
+    JOIN admin_roles r ON r.id = rp.admin_role_id
+    JOIN admin_permissions p ON p.id = rp.admin_permission_id
+    WHERE r.role_key = 'owner'
+      AND p.permission_key = 'settings.manage'
+  ) THEN
+    RAISE EXCEPTION 'The owner role did not receive settings.manage.';
+  END IF;
+
+  SELECT ps.id INTO v_price_setting_id
+  FROM price_settings ps
+  JOIN categories c ON c.id = ps.category_id
+  WHERE c.slug = 'lands-for-sale'
+    AND ps.duration_months = 6
+    AND ps.base_amount_dzd = 1000;
+
+  IF v_price_setting_id IS NULL THEN
+    RAISE EXCEPTION 'The initial six-month land group price is missing.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM price_settings ps
+    JOIN categories c ON c.id = ps.category_id
+    WHERE c.slug = 'wedding-halls-for-rent'
+      AND ps.duration_months = 6
+      AND ps.base_amount_dzd = 2500
+  ) THEN
+    RAISE EXCEPTION 'The wedding halls section-specific price was not seeded.';
+  END IF;
+
+  INSERT INTO site_settings (
+    setting_key, setting_value, description, is_public, updated_by
+  )
+  VALUES (
+    'test.integration_flag', 'true'::JSONB,
+    'Temporary integration test setting.', FALSE, v_admin_id
+  );
+
+  UPDATE site_settings
+  SET setting_value = 'false'::JSONB,
+      updated_by = v_admin_id
+  WHERE setting_key = 'test.integration_flag';
+
+  SELECT count(*) INTO v_configuration_count
+  FROM configuration_history
+  WHERE configuration_type = 'site_setting'
+    AND configuration_id = (
+      SELECT id FROM site_settings WHERE setting_key = 'test.integration_flag'
+    );
+
+  IF v_configuration_count <> 2 THEN
+    RAISE EXCEPTION 'Expected two site-setting history entries, found %.', v_configuration_count;
+  END IF;
+
+  INSERT INTO price_promotions (
+    price_setting_id, discount_type, discount_value,
+    starts_at, ends_at, created_by
+  )
+  VALUES (
+    v_price_setting_id, 'percentage', 10,
+    NOW() - INTERVAL '1 hour', NOW() + INTERVAL '1 day', v_admin_id
+  )
+  RETURNING id INTO v_promotion_id;
+
+  v_rejected := FALSE;
+  BEGIN
+    INSERT INTO price_promotions (
+      price_setting_id, discount_type, discount_value,
+      starts_at, ends_at, created_by
+    )
+    VALUES (
+      v_price_setting_id, 'fixed_amount', 50,
+      NOW(), NOW() + INTERVAL '2 days', v_admin_id
+    );
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Overlapping active promotions were accepted for the same price version.';
+  END IF;
+
+  INSERT INTO payment_orders (
+    listing_id, duration_months, base_amount_dzd,
+    discount_amount_dzd, total_amount_dzd,
+    price_setting_id, promotion_id
+  )
+  VALUES (
+    v_listing_id, 6, 1000, 100, 900,
+    v_price_setting_id, v_promotion_id
+  )
+  RETURNING id INTO v_price_order_id;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE payment_orders
+    SET promotion_id = NULL
+    WHERE id = v_price_order_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A payment obligation price snapshot reference was changed.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE price_settings
+    SET base_amount_dzd = 1200
+    WHERE id = v_price_setting_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'An existing price version was modified instead of creating a new version.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE price_promotions
+    SET discount_value = 20
+    WHERE id = v_promotion_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The immutable terms of an existing promotion were modified.';
+  END IF;
+
+  UPDATE price_promotions
+  SET is_active = FALSE
+  WHERE id = v_promotion_id;
+
+  UPDATE publication_duration_options
+  SET is_enabled = FALSE,
+      updated_by = v_admin_id
+  WHERE duration_months = 12;
+
+  IF (SELECT is_enabled FROM publication_duration_options WHERE duration_months = 12) THEN
+    RAISE EXCEPTION 'The twelve-month publication option could not be disabled.';
+  END IF;
+
+  SELECT count(*) INTO v_configuration_count
+  FROM configuration_history
+  WHERE configuration_type = 'price_promotion'
+    AND configuration_id = v_promotion_id;
+
+  IF v_configuration_count <> 2 THEN
+    RAISE EXCEPTION 'Expected promotion creation and deactivation history entries, found %.', v_configuration_count;
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE configuration_history
+    SET reason = 'Attempted configuration history mutation'
+    WHERE configuration_type = 'site_setting'
+      AND configuration_id = (
+        SELECT id FROM site_settings WHERE setting_key = 'test.integration_flag'
+      );
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Configuration history accepted an update.';
+  END IF;
+
 END;
-$$;
+$;
 
 -- Force deferred constraints to run before the test transaction is rolled back.
 SET CONSTRAINTS ALL IMMEDIATE;
