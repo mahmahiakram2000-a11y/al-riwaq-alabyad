@@ -545,7 +545,7 @@ EXECUTE FUNCTION record_entity_status_change('payment', 'payment_status', 'payme
 CREATE FUNCTION protect_owner_role_permissions()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   owner_role_id UUID;
 BEGIN
@@ -559,7 +559,7 @@ BEGIN
 
   RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
 END;
-$;
+$$;
 
 CREATE TRIGGER admin_role_permissions_protect_owner
 BEFORE UPDATE OR DELETE ON admin_role_permissions
@@ -569,7 +569,7 @@ EXECUTE FUNCTION protect_owner_role_permissions();
 CREATE FUNCTION grant_new_permission_to_owner()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   INSERT INTO admin_role_permissions (admin_role_id, admin_permission_id)
   SELECT r.id, NEW.id
@@ -579,7 +579,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER admin_permissions_grant_to_owner
 AFTER INSERT ON admin_permissions
@@ -589,11 +589,11 @@ EXECUTE FUNCTION grant_new_permission_to_owner();
 CREATE FUNCTION prevent_admin_user_deletion()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   RAISE EXCEPTION 'Administrative accounts cannot be deleted; deactivate the account instead.';
 END;
-$;
+$$;
 
 CREATE TRIGGER admin_users_no_delete
 BEFORE DELETE ON admin_users
