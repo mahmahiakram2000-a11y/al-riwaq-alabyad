@@ -21,23 +21,23 @@ class FakeDatabase implements WorkerDatabase {
     this.claimBatches = [...claimBatches];
   }
 
-  async query(
+  async query<T extends Record<string, unknown> = Record<string, unknown>>(
     sql: string,
     values?: unknown[],
-  ): Promise<{ rows: Record<string, unknown>[] }> {
+  ): Promise<{ rows: T[] }> {
     this.calls.push({ sql, values });
 
     if (sql.includes("claim_scheduled_jobs")) {
-      return { rows: this.claimBatches.shift() ?? [] };
+      return { rows: (this.claimBatches.shift() ?? []) as T[] };
     }
 
     if (sql.includes("complete_expired_listing_periods")) {
       if (this.sweepResult instanceof Error) throw this.sweepResult;
-      return { rows: [{ completed_count: this.sweepResult }] };
+      return { rows: [{ completed_count: this.sweepResult }] as T[] };
     }
 
     if (sql.includes("finish_scheduled_job")) {
-      return { rows: [] };
+      return { rows: [] as T[] };
     }
 
     throw new Error(`Unexpected SQL in test: ${sql}`);
