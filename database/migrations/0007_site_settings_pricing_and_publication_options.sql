@@ -111,7 +111,9 @@ CREATE TABLE price_promotions (
     REFERENCES admin_users(id) ON DELETE RESTRICT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT price_promotions_valid_window_check
-    CHECK (ends_at > starts_at)
+    CHECK (ends_at > starts_at),
+  CONSTRAINT price_promotions_fixed_discount_integer_check
+    CHECK (discount_type <> 'fixed_amount' OR discount_value = TRUNC(discount_value))
 );
 
 CREATE INDEX price_promotions_active_window_idx
@@ -524,6 +526,27 @@ CREATE TRIGGER payment_orders_validate_price_reference
 BEFORE INSERT ON payment_orders
 FOR EACH ROW
 EXECUTE FUNCTION validate_payment_order_price_reference();
+
+
+
+CREATE FUNCTION protect_payment_order_price_snapshot()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.price_setting_id IS DISTINCT FROM OLD.price_setting_id
+     OR NEW.promotion_id IS DISTINCT FROM OLD.promotion_id THEN
+    RAISE EXCEPTION 'A payment obligation price and promotion reference are immutable snapshots.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER payment_orders_protect_price_snapshot
+BEFORE UPDATE ON payment_orders
+FOR EACH ROW
+EXECUTE FUNCTION protect_payment_order_price_snapshot();
 
 -- ---------------------------------------------------------------------------
 -- 8. Initial settings, prices, promotions, and duration choices
