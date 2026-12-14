@@ -21,7 +21,7 @@ WHERE job_status = 'processing';
 CREATE FUNCTION maintain_scheduled_job_lease_expiry()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $lease$
 BEGIN
   IF NEW.job_status = 'processing' THEN
     IF NEW.locked_at IS NULL OR NEW.locked_by IS NULL THEN
@@ -35,7 +35,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$lease$;
 
 CREATE TRIGGER scheduled_jobs_maintain_lease_expiry
 BEFORE INSERT OR UPDATE ON scheduled_jobs
