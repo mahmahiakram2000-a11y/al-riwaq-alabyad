@@ -44,12 +44,15 @@ class FakeDatabase implements WorkerDatabase {
   }
 }
 
-function job(id: string): Record<string, unknown> {
+function job(
+  id: string,
+  leaseDeadline = new Date(Date.now() + 300_000),
+): Record<string, unknown> {
   return {
     claimed_job_id: id,
     attempt_id: `attempt-${id}`,
     claimed_job_type: "complete_period",
-    claimed_lease_expires_at: new Date(Date.now() + 300_000).toISOString(),
+    claimed_lease_expires_at: leaseDeadline.toISOString(),
   };
 }
 
@@ -147,4 +150,27 @@ test("rejects an invalid worker configuration before touching the database", asy
     /leaseSeconds must be an integer/,
   );
   assert.equal(database.calls.length, 0);
+});
+
+test("defers a batch when its lease deadline is too close", async () => {
+  const database = new FakeDatabase(
+    [[job("job-expiring", new Date(Date.now() - 1_000))], []],
+    9,
+  );
+
+  const result = await runCompletionWorker(database, { workerId: "test-worker" });
+
+  assert.equal(result.jobsFinished, 1);
+  assert.equal(result.jobsFailed, 1);
+  assert.equal(result.completedPeriods, 0);
+  assert.equal(
+    database.calls.some((call) => call.sql.includes("complete_expired_listing_periods")),
+    false,
+  );
+
+  const finishCall = database.calls.find((call) =>
+    call.sql.includes("finish_scheduled_job"),
+  );
+  assert.equal(finishCall?.values?.[2], false);
+  assert.equal(finishCall?.values?.[3], "worker_lease_too_close");
 });
