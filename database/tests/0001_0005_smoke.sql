@@ -682,7 +682,7 @@ BEGIN
       v_price_setting_id, 'percentage', 100,
       NOW(), NOW() + INTERVAL '1 day', v_admin_id
     );
-  EXCEPTION WHEN check_violation THEN
+  EXCEPTION WHEN raise_exception OR check_violation THEN
     v_rejected := TRUE;
   END;
   IF NOT v_rejected THEN
