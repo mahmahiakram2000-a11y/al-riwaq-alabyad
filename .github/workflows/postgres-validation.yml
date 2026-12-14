@@ -109,7 +109,9 @@ jobs:
                 'request_details', 'request_revisions',
                 'payment_orders', 'payments', 'attachments',
                 'listing_sequences', 'listings',
-                'listing_periods', 'listing_period_events'
+                'listing_periods', 'listing_period_events',
+                'admin_users', 'admin_roles', 'admin_permissions',
+                'admin_user_roles', 'admin_role_permissions', 'status_history'
               );
 
             IF group_count <> 5 THEN
