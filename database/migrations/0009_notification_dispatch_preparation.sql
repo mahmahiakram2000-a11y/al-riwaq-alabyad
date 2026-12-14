@@ -49,6 +49,71 @@ ALTER TABLE scheduled_jobs
     OR (job_status <> 'processing' AND lease_expires_at IS NULL)
   );
 
+CREATE INDEX scheduled_jobs_lease_expiry_idx
+  ON scheduled_jobs (lease_expires_at)
+  WHERE job_status = 'processing';
+
+ALTER TABLE notification_outbox
+  ADD CONSTRAINT notification_outbox_dispatch_state_check
+  CHECK (
+    delivery_status <> 'processing'
+    OR (dispatch_attempt_id IS NOT NULL AND dispatch_started_at IS NOT NULL)
+  );
+
+-- Preserve the authorization metadata and terminal outcome. A prepared
+-- dispatch may finish as sent, failed, or unknown, but its attempt identity
+-- and schedule cannot be rewritten while the provider call is in flight.
+CREATE OR REPLACE FUNCTION protect_notification_outbox_identity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $protect$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Notification outbox records cannot be deleted.';
+  END IF;
+
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.scheduled_job_id IS DISTINCT FROM OLD.scheduled_job_id
+     OR NEW.listing_id IS DISTINCT FROM OLD.listing_id
+     OR NEW.listing_period_id IS DISTINCT FROM OLD.listing_period_id
+     OR NEW.notification_type IS DISTINCT FROM OLD.notification_type
+     OR NEW.days_before IS DISTINCT FROM OLD.days_before
+     OR NEW.channel IS DISTINCT FROM OLD.channel THEN
+    RAISE EXCEPTION 'Notification identity, channel, and linked job are permanent.';
+  END IF;
+
+  IF OLD.delivery_status IN ('sent', 'unknown')
+     AND (
+       NEW.delivery_status IS DISTINCT FROM OLD.delivery_status
+       OR NEW.scheduled_for IS DISTINCT FROM OLD.scheduled_for
+       OR NEW.template_key IS DISTINCT FROM OLD.template_key
+       OR NEW.payload_snapshot IS DISTINCT FROM OLD.payload_snapshot
+       OR NEW.provider_message_id IS DISTINCT FROM OLD.provider_message_id
+       OR NEW.sent_at IS DISTINCT FROM OLD.sent_at
+       OR NEW.attempt_count IS DISTINCT FROM OLD.attempt_count
+       OR NEW.dispatch_attempt_id IS DISTINCT FROM OLD.dispatch_attempt_id
+       OR NEW.dispatch_started_at IS DISTINCT FROM OLD.dispatch_started_at
+       OR NEW.last_error IS DISTINCT FROM OLD.last_error
+     ) THEN
+    RAISE EXCEPTION 'A sent or unknown notification outcome is immutable.';
+  END IF;
+
+  IF OLD.delivery_status = 'processing'
+     AND (
+       NEW.delivery_status NOT IN ('processing', 'sent', 'failed', 'unknown')
+       OR NEW.scheduled_for IS DISTINCT FROM OLD.scheduled_for
+       OR NEW.template_key IS DISTINCT FROM OLD.template_key
+       OR NEW.payload_snapshot IS DISTINCT FROM OLD.payload_snapshot
+       OR NEW.dispatch_attempt_id IS DISTINCT FROM OLD.dispatch_attempt_id
+       OR NEW.dispatch_started_at IS DISTINCT FROM OLD.dispatch_started_at
+     ) THEN
+    RAISE EXCEPTION 'An authorized dispatch cannot be cancelled or have its authorization metadata changed.';
+  END IF;
+
+  RETURN NEW;
+END;
+$protect$;
+
 COMMENT ON COLUMN notification_outbox.dispatch_attempt_id IS
   'The worker attempt that crossed the dispatch authorization boundary. A later expired lease is treated as unknown, never resent.';
 COMMENT ON COLUMN notification_outbox.dispatch_started_at IS
