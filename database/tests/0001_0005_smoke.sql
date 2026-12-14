@@ -42,6 +42,12 @@ DECLARE
   v_promotion_id UUID;
   v_price_order_id UUID;
   v_configuration_count INTEGER;
+  v_job_count INTEGER;
+  v_outbox_count INTEGER;
+  v_job_id UUID;
+  v_attempt_id UUID;
+  v_delivery_status VARCHAR(20);
+  v_job_status VARCHAR(20);
 BEGIN
   INSERT INTO admin_users (email, display_name, auth_provider, auth_subject)
   VALUES ('owner-test@example.invalid', 'Integration Test Owner', 'other', 'test-owner-subject')
@@ -141,6 +147,18 @@ BEGIN
   END;
   IF NOT v_rejected THEN
     RAISE EXCEPTION 'The revision history accepted an update.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE scheduled_job_attempts
+    SET error_message = 'Attempted mutation'
+    WHERE id = v_attempt_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A finished scheduled job attempt accepted mutation.';
   END IF;
 
   v_rejected := FALSE;
@@ -304,6 +322,77 @@ BEGIN
     RAISE EXCEPTION 'A paid initial period did not publish its listing.';
   END IF;
 
+  -- Migration 0008: active periods enqueue one completion task and two reminders.
+  SELECT count(*) INTO v_job_count
+  FROM scheduled_jobs WHERE listing_period_id = v_period_id;
+  SELECT count(*) INTO v_outbox_count
+  FROM notification_outbox WHERE listing_period_id = v_period_id;
+  IF v_job_count <> 3 OR v_outbox_count <> 2 THEN
+    RAISE EXCEPTION 'Expected one completion job and two reminder jobs/outbox rows; got % jobs and % notifications.',
+      v_job_count, v_outbox_count;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM scheduled_jobs
+    WHERE listing_period_id = v_period_id AND job_type = 'complete_period'
+      AND scheduled_for = (SELECT ends_at FROM listing_periods WHERE id = v_period_id)
+  ) THEN
+    RAISE EXCEPTION 'The period completion task does not match the authoritative period end.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM notification_outbox
+    WHERE listing_period_id = v_period_id AND days_before = 30
+      AND scheduled_for = (SELECT ends_at - INTERVAL '30 days' FROM listing_periods WHERE id = v_period_id)
+  ) OR NOT EXISTS (
+    SELECT 1 FROM notification_outbox
+    WHERE listing_period_id = v_period_id AND days_before = 7
+      AND scheduled_for = (SELECT ends_at - INTERVAL '7 days' FROM listing_periods WHERE id = v_period_id)
+  ) THEN
+    RAISE EXCEPTION 'The 30-day and 7-day reminder dates were not calculated correctly.';
+  END IF;
+
+  -- Re-running the period synchronization must not duplicate queued work.
+  UPDATE listing_periods SET ends_at = ends_at WHERE id = v_period_id;
+  IF (SELECT count(*) FROM scheduled_jobs WHERE listing_period_id = v_period_id) <> 3
+     OR (SELECT count(*) FROM notification_outbox WHERE listing_period_id = v_period_id) <> 2 THEN
+    RAISE EXCEPTION 'Period synchronization created duplicate jobs or notifications.';
+  END IF;
+
+  -- Claim and finish one reminder to verify the worker lease and outbox handoff.
+  SELECT id INTO v_job_id FROM scheduled_jobs
+  WHERE listing_period_id = v_period_id AND job_type = 'send_notification'
+  ORDER BY scheduled_for DESC LIMIT 1;
+  UPDATE scheduled_jobs SET available_at = NOW() WHERE id = v_job_id;
+
+  SELECT claimed_job_id, attempt_id
+    INTO v_job_id, v_attempt_id
+  FROM claim_scheduled_jobs('integration-worker', 10, 300)
+  WHERE claimed_job_type = 'send_notification'
+  LIMIT 1;
+
+  IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
+    RAISE EXCEPTION 'The due notification job could not be claimed.';
+  END IF;
+
+  PERFORM finish_scheduled_job(
+    v_job_id, v_attempt_id, TRUE,
+    NULL, NULL, '{"provider":"integration-test"}'::JSONB,
+    300, 'sent', 'integration-provider-message-0001'
+  );
+
+  SELECT delivery_status INTO v_delivery_status
+  FROM notification_outbox WHERE scheduled_job_id = v_job_id;
+  IF v_delivery_status <> 'sent' THEN
+    RAISE EXCEPTION 'Successful worker completion did not mark the notification as sent.';
+  END IF;
+
+  SELECT attempt_status INTO v_status
+  FROM scheduled_job_attempts WHERE id = v_attempt_id;
+  IF v_status <> 'succeeded' THEN
+    RAISE EXCEPTION 'The successful job attempt was not recorded.';
+  END IF;
+
   INSERT INTO attachments (
     request_id, listing_id, attachment_type, visibility,
     file_name, storage_path, mime_type, file_size_bytes, is_primary
@@ -393,6 +482,17 @@ BEGIN
     RAISE EXCEPTION 'Pausing did not pause the listing and privatize its image.';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM scheduled_jobs
+    WHERE listing_period_id = v_period_id AND job_type = 'complete_period'
+      AND job_status <> 'cancelled'
+  ) OR EXISTS (
+    SELECT 1 FROM notification_outbox
+    WHERE listing_period_id = v_period_id AND delivery_status NOT IN ('cancelled','sent')
+  ) THEN
+    RAISE EXCEPTION 'Pausing did not cancel all unclaimed future work while preserving sent notifications.';
+  END IF;
+
   PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Resume integration test');
 
   SELECT listing_status INTO v_status
@@ -405,6 +505,24 @@ BEGIN
 
   IF v_status <> 'published' OR v_visibility <> 'public' THEN
     RAISE EXCEPTION 'Resuming did not republish the listing and its approved image.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM scheduled_jobs
+    WHERE listing_period_id = v_period_id AND job_type = 'complete_period'
+      AND job_status = 'pending'
+      AND scheduled_for = (SELECT ends_at FROM listing_periods WHERE id = v_period_id)
+  ) OR NOT EXISTS (
+    SELECT 1 FROM notification_outbox
+    WHERE listing_period_id = v_period_id AND days_before = 30
+      AND delivery_status = 'pending'
+  ) THEN
+    RAISE EXCEPTION 'Resuming did not reschedule the completion task and remaining unsent reminders.';
+  END IF;
+
+  IF (SELECT count(*) FROM notification_outbox
+      WHERE listing_period_id = v_period_id AND delivery_status = 'sent') <> 1 THEN
+    RAISE EXCEPTION 'Resuming incorrectly reset a notification that had already been sent.';
   END IF;
 
   INSERT INTO payment_orders (
