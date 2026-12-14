@@ -1,7 +1,5 @@
--- Require a live lease when a completion worker acknowledges its work.
--- Notification acknowledgements intentionally retain their existing semantics:
--- a provider result may arrive after the lease deadline, and the queue reaper
--- already converts an authorized but unresolved dispatch to an unknown outcome.
+-- Preserve the notification dispatch safeguards introduced in 0009,
+-- while requiring a live lease for completion-job acknowledgements.
 
 CREATE OR REPLACE FUNCTION finish_scheduled_job(
   p_job_id UUID,
@@ -20,6 +18,7 @@ AS $$
 DECLARE
   job_row scheduled_jobs%ROWTYPE;
   attempt_row scheduled_job_attempts%ROWTYPE;
+  outbox_row notification_outbox%ROWTYPE;
   outcome VARCHAR(20);
   period_state VARCHAR(20);
   period_end TIMESTAMPTZ;
@@ -32,8 +31,7 @@ BEGIN
     RAISE EXCEPTION 'Retry delay must be 1..86400 seconds.';
   END IF;
 
-  SELECT *
-  INTO job_row
+  SELECT * INTO job_row
   FROM scheduled_jobs
   WHERE id = p_job_id
   FOR UPDATE;
@@ -42,8 +40,19 @@ BEGIN
     RAISE EXCEPTION 'Job is not processing.';
   END IF;
 
-  SELECT *
-  INTO attempt_row
+  -- Keep lock order job -> outbox -> attempt, matching dispatch preparation.
+  IF job_row.job_type = 'send_notification' THEN
+    SELECT * INTO outbox_row
+    FROM notification_outbox
+    WHERE scheduled_job_id = p_job_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Notification outbox record is missing.';
+    END IF;
+  END IF;
+
+  SELECT * INTO attempt_row
   FROM scheduled_job_attempts
   WHERE id = p_attempt_id
     AND job_id = p_job_id
@@ -56,8 +65,11 @@ BEGIN
     RAISE EXCEPTION 'Attempt does not match the current job lease.';
   END IF;
 
-  -- Completion jobs perform only database work. They must never be allowed
-  -- to acknowledge a lease that has already expired.
+  -- Completion jobs are database-only work: a result from an expired
+  -- lease must never be accepted, even if no replacement worker has claimed it.
+  -- Notification jobs retain their provider-outcome rules: a late provider
+  -- response may still report a real send, while the queue reaper handles
+  -- an unresolved authorized dispatch as unknown.
   IF job_row.job_type = 'complete_period'
      AND (
        job_row.lease_expires_at IS NULL
@@ -66,24 +78,36 @@ BEGIN
     RAISE EXCEPTION 'Completion job lease has expired.';
   END IF;
 
-  outcome := COALESCE(
-    p_delivery_outcome,
-    CASE WHEN p_success THEN 'sent' ELSE 'failed' END
-  );
-
-  IF job_row.job_type = 'send_notification'
-     AND outcome NOT IN ('sent', 'failed', 'unknown', 'cancelled') THEN
-    RAISE EXCEPTION 'Notification outcome must be sent, failed, unknown, or cancelled.';
-  END IF;
-
-  IF job_row.job_type <> 'send_notification'
-     AND p_delivery_outcome IS NOT NULL THEN
-    RAISE EXCEPTION 'Delivery outcome applies only to notification jobs.';
-  END IF;
-
-  complete_result := p_success;
+  outcome := COALESCE(p_delivery_outcome, CASE WHEN p_success THEN 'sent' ELSE 'failed' END);
 
   IF job_row.job_type = 'send_notification' THEN
+    IF outcome NOT IN ('sent', 'failed', 'unknown', 'cancelled') THEN
+      RAISE EXCEPTION 'Notification outcome must be sent, failed, unknown, or cancelled.';
+    END IF;
+
+    IF outcome IN ('sent', 'unknown')
+       AND (
+         outbox_row.delivery_status <> 'processing'
+         OR outbox_row.dispatch_attempt_id IS DISTINCT FROM p_attempt_id
+       ) THEN
+      RAISE EXCEPTION 'A sent or unknown result requires dispatch authorization by this exact attempt.';
+    END IF;
+
+    IF outcome = 'failed'
+       AND outbox_row.delivery_status = 'processing'
+       AND outbox_row.dispatch_attempt_id IS DISTINCT FROM p_attempt_id THEN
+      RAISE EXCEPTION 'A failed dispatch result must belong to the attempt that obtained authorization.';
+    END IF;
+
+    IF outcome = 'cancelled' AND outbox_row.delivery_status = 'processing' THEN
+      RAISE EXCEPTION 'A dispatch already authorized cannot be cancelled; report sent, failed, or unknown.';
+    END IF;
+
+    IF outcome <> 'failed'
+       AND outbox_row.delivery_status NOT IN ('pending', 'processing', 'failed', 'cancelled') THEN
+      RAISE EXCEPTION 'Outbox record is already in a terminal state.';
+    END IF;
+
     complete_result := outcome IN ('sent', 'unknown', 'cancelled');
 
     UPDATE notification_outbox
@@ -96,18 +120,18 @@ BEGIN
           ELSE NULL
         END,
         updated_at = NOW()
-    WHERE scheduled_job_id = p_job_id
-      AND delivery_status IN ('pending', 'processing', 'failed', 'cancelled');
-
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'Outbox record missing or already terminal.';
+    WHERE id = outbox_row.id;
+  ELSE
+    IF p_delivery_outcome IS NOT NULL THEN
+      RAISE EXCEPTION 'Delivery outcome applies only to notification jobs.';
     END IF;
+    complete_result := p_success;
   END IF;
 
   UPDATE scheduled_job_attempts
   SET attempt_status = CASE
-        WHEN outcome = 'unknown' THEN 'unknown'
-        WHEN outcome = 'cancelled' THEN 'cancelled'
+        WHEN job_row.job_type = 'send_notification' AND outcome = 'unknown' THEN 'unknown'
+        WHEN job_row.job_type = 'send_notification' AND outcome = 'cancelled' THEN 'cancelled'
         WHEN complete_result THEN 'succeeded'
         ELSE 'failed'
       END,
@@ -175,4 +199,4 @@ END;
 $$;
 
 COMMENT ON FUNCTION finish_scheduled_job(UUID, UUID, BOOLEAN, VARCHAR, TEXT, JSONB, INTEGER, VARCHAR, VARCHAR) IS
-  'Acknowledges the current attempt; completion jobs require an unexpired lease, while notification results preserve provider-outcome semantics.';
+  'Acknowledges the current attempt; completion jobs require a live lease, and notification results require authorization by the exact dispatch attempt.';
