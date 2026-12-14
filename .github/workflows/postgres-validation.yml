@@ -78,6 +78,9 @@ jobs:
       - name: Apply listings and publication periods
         run: psql --set ON_ERROR_STOP=1 --file database/migrations/0005_listings_and_periods.sql
 
+      - name: Apply administrative users and status history
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0006_status_history_and_admin_users.sql
+
       - name: Run transactional integration smoke tests
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0005_smoke.sql
 
@@ -117,8 +120,8 @@ jobs:
               RAISE EXCEPTION 'Expected 18 sections, found %.', section_count;
             END IF;
 
-            IF expected_tables <> 12 THEN
-              RAISE EXCEPTION 'Expected 12 core tables, found %.', expected_tables;
+            IF expected_tables <> 18 THEN
+              RAISE EXCEPTION 'Expected 18 schema tables, found %.', expected_tables;
             END IF;
           END;
           $$;
