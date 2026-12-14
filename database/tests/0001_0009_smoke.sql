@@ -412,6 +412,18 @@ BEGIN
     RAISE EXCEPTION 'Successful worker completion did not mark the notification as sent.';
   END IF;
 
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE notification_outbox
+    SET dispatch_attempt_id = NULL
+    WHERE scheduled_job_id = v_job_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A sent notification dispatch identity was mutable.';
+  END IF;
+
   SELECT attempt_status INTO v_status
   FROM scheduled_job_attempts WHERE id = v_attempt_id;
   IF v_status <> 'succeeded' THEN
@@ -641,6 +653,18 @@ BEGIN
   SELECT attempt_status INTO v_status FROM scheduled_job_attempts WHERE id = v_attempt_id;
   IF v_delivery_status <> 'unknown' OR v_job_status <> 'completed' OR v_status <> 'unknown' THEN
     RAISE EXCEPTION 'An expired authorized dispatch was not finalized as unknown.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE notification_outbox
+    SET delivery_status = 'pending'
+    WHERE scheduled_job_id = v_job_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'An unknown dispatch outcome was reset and could be resent.';
   END IF;
 
   INSERT INTO payment_orders (
