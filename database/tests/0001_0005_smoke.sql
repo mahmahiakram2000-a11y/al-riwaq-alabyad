@@ -761,7 +761,7 @@ BEGIN
   END IF;
 
 END;
-$;
+$$;
 
 -- Force deferred constraints to run before the test transaction is rolled back.
 SET CONSTRAINTS ALL IMMEDIATE;
