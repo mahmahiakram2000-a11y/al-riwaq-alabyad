@@ -1,10 +1,10 @@
 import type { Pool } from "pg";
 
 export interface WorkerDatabase {
-  query(
+  query<T extends Record<string, unknown> = Record<string, unknown>>(
     sql: string,
     values?: unknown[],
-  ): Promise<{ rows: Record<string, unknown>[] }>;
+  ): Promise<{ rows: T[] }>;
 }
 
 interface ClaimedJob extends Record<string, unknown> {
@@ -194,9 +194,12 @@ export async function runCompletionWorker(
 
 export function createWorkerDatabase(pool: Pool): WorkerDatabase {
   return {
-    query: async (sql, values) => {
+    query: async <T extends Record<string, unknown>>(
+      sql: string,
+      values?: unknown[],
+    ): Promise<{ rows: T[] }> => {
       const response = await pool.query(sql, values as never[] | undefined);
-      return { rows: response.rows as Record<string, unknown>[] };
+      return { rows: response.rows as T[] };
     },
   };
 }
