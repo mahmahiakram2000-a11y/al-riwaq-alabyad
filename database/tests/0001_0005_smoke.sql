@@ -1,4 +1,4 @@
--- Isolated integration smoke tests for migrations 0001 through 0005.
+-- Isolated integration smoke tests for migrations 0001 through 0006.
 -- Run only against a disposable PostgreSQL test database.
 BEGIN;
 
@@ -36,7 +36,27 @@ DECLARE
   v_start TIMESTAMPTZ;
   v_end TIMESTAMPTZ;
   v_rejected BOOLEAN;
+  v_admin_id UUID;
+  v_owner_role_id UUID;
 BEGIN
+  INSERT INTO admin_users (email, display_name, auth_provider, auth_subject)
+  VALUES ('owner-test@example.invalid', 'Integration Test Owner', 'other', 'test-owner-subject')
+  RETURNING id INTO v_admin_id;
+
+  SELECT id INTO v_owner_role_id
+  FROM admin_roles
+  WHERE role_key = 'owner';
+
+  INSERT INTO admin_user_roles (admin_user_id, admin_role_id)
+  VALUES (v_admin_id, v_owner_role_id);
+
+  PERFORM set_config('app.admin_user_id', v_admin_id::TEXT, TRUE);
+  PERFORM set_config('app.status_change_reason', 'PostgreSQL integration test', TRUE);
+
+  IF (SELECT count(*) FROM admin_role_permissions WHERE admin_role_id = v_owner_role_id)
+     <> (SELECT count(*) FROM admin_permissions) THEN
+    RAISE EXCEPTION 'The owner role does not have every defined permission.';
+  END IF;
   SELECT parent.id, section.id, parent.name, section.name, section.code
     INTO v_group_id, v_section_id, v_group_name, v_section_name, v_code
   FROM categories section
@@ -207,7 +227,7 @@ BEGIN
   SET payment_status = 'verified',
       verified_amount_dzd = 1000,
       verified_at = NOW(),
-      verified_by = gen_random_uuid()
+      verified_by = v_admin_id
   WHERE id = v_payment_id;
 
   SELECT payment_status INTO v_status
@@ -496,6 +516,46 @@ BEGIN
   END;
   IF NOT v_rejected THEN
     RAISE EXCEPTION 'A terminated publication period was reactivated.';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM status_history
+  WHERE request_id = v_request_id;
+
+  IF v_count < 1 THEN
+    RAISE EXCEPTION 'Request status changes were not recorded in status_history.';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM status_history
+  WHERE payment_id IN (v_payment_id, v_renewal_payment_id)
+    AND actor_type = 'admin'
+    AND admin_user_id = v_admin_id;
+
+  IF v_count < 2 THEN
+    RAISE EXCEPTION 'Administrative payment status changes were not attributed to the owner account.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE status_history
+    SET reason = 'Attempted mutation'
+    WHERE request_id = v_request_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The unified status history accepted an update.';
+  END IF;
+
+  v_rejected := FALSE;
+  BEGIN
+    UPDATE admin_users SET is_active = FALSE WHERE id = v_admin_id;
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The last active owner account was deactivated.';
   END IF;
 
   SELECT id INTO v_event_id
