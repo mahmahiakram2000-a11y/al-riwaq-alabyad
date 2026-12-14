@@ -100,6 +100,9 @@ jobs:
       - name: Apply notification dispatch preparation
         run: psql --set ON_ERROR_STOP=1 --file database/migrations/0009_notification_dispatch_preparation.sql
 
+      - name: Apply worker-facing queue contract
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0010_worker_queue_contract.sql
+
       - name: Run transactional integration smoke tests
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0009_smoke.sql
 
@@ -158,7 +161,8 @@ jobs:
               WHERE table_schema = 'public'
                 AND table_name = 'scheduled_jobs'
                 AND column_name = 'lease_expires_at'
-            ) OR to_regprocedure('prepare_notification_dispatch(uuid,uuid,character varying)') IS NULL THEN
+            ) OR to_regprocedure('prepare_notification_dispatch(uuid,uuid,character varying)') IS NULL
+              OR to_regprocedure('claim_scheduled_jobs(character varying,integer,integer,character varying)') IS NULL THEN
               RAISE EXCEPTION 'The notification dispatch preparation contract is missing.';
             END IF;
           END;

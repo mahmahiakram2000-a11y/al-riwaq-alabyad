@@ -1,4 +1,4 @@
--- Isolated integration smoke tests for migrations 0001 through 0009.
+-- Isolated integration smoke tests for migrations 0001 through 0010.
 -- Run only against a disposable PostgreSQL test database.
 BEGIN;
 
@@ -52,6 +52,8 @@ DECLARE
   v_dispatch_decision VARCHAR(40);
   v_recipient_phone VARCHAR(40);
   v_dispatch_count INTEGER;
+  v_lease_expires_at TIMESTAMPTZ;
+  v_claimed_type VARCHAR(40);
 BEGIN
   INSERT INTO admin_users (email, display_name, auth_provider, auth_subject)
   VALUES ('owner-test@example.invalid', 'Integration Test Owner', 'other', 'test-owner-subject')
@@ -365,12 +367,24 @@ BEGIN
     AND j.job_type = 'send_notification' AND n.days_before = 30;
   UPDATE scheduled_jobs SET available_at = NOW() WHERE id = v_job_id;
 
-  SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
-  FROM claim_scheduled_jobs('integration-worker', 10, 300)
+  SELECT claimed_job_id, attempt_id, claimed_lease_expires_at INTO v_job_id, v_attempt_id, v_lease_expires_at
+  FROM claim_scheduled_jobs('integration-worker', 10, 300, 'send_notification')
   WHERE claimed_job_type = 'send_notification' LIMIT 1;
 
   IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
     RAISE EXCEPTION 'The due notification job could not be claimed.';
+  END IF;
+  IF v_lease_expires_at IS NULL OR v_lease_expires_at <= NOW()
+     OR v_lease_expires_at > NOW() + INTERVAL '5 minutes' THEN
+    RAISE EXCEPTION 'The claim did not return the correct bounded lease deadline.';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM scheduled_jobs
+    WHERE job_status = 'processing'
+      AND locked_by = 'integration-worker'
+      AND job_type <> 'send_notification'
+  ) THEN
+    RAISE EXCEPTION 'The notification-only claim processed another job type.';
   END IF;
 
   v_rejected := FALSE;
@@ -428,6 +442,26 @@ BEGIN
   FROM scheduled_job_attempts WHERE id = v_attempt_id;
   IF v_status <> 'succeeded' THEN
     RAISE EXCEPTION 'The successful job attempt was not recorded.';
+  END IF;
+
+  -- The worker can independently claim only period-completion work.
+  UPDATE scheduled_jobs
+  SET available_at = NOW()
+  WHERE listing_period_id = v_period_id AND job_type = 'complete_period';
+  SELECT claimed_job_id, attempt_id, claimed_job_type, claimed_lease_expires_at
+    INTO v_job_id, v_attempt_id, v_claimed_type, v_lease_expires_at
+  FROM claim_scheduled_jobs('completion-only-worker', 10, 300, 'complete_period')
+  LIMIT 1;
+  IF v_job_id IS NULL OR v_claimed_type <> 'complete_period'
+     OR v_lease_expires_at IS NULL OR v_lease_expires_at <= NOW() THEN
+    RAISE EXCEPTION 'The completion-only claim did not return a valid completion job and lease.';
+  END IF;
+  PERFORM finish_scheduled_job(
+    v_job_id, v_attempt_id, TRUE, NULL, NULL,
+    '{"sweep":"integration-test"}'::JSONB
+  );
+  IF (SELECT job_status FROM scheduled_jobs WHERE id = v_job_id) <> 'pending' THEN
+    RAISE EXCEPTION 'A future active period completion job was not safely requeued.';
   END IF;
 
   v_rejected := FALSE;
@@ -582,7 +616,7 @@ BEGIN
     AND n.days_before = 7;
   UPDATE scheduled_jobs SET available_at = NOW() WHERE id = v_job_id;
   SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
-  FROM claim_scheduled_jobs('pause-race-worker', 10, 300)
+  FROM claim_scheduled_jobs('pause-race-worker', 10, 300, 'send_notification')
   WHERE claimed_job_type = 'send_notification' LIMIT 1;
   IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
     RAISE EXCEPTION 'The 7-day reminder could not be claimed for the pause-race test.';
@@ -607,7 +641,7 @@ BEGIN
     WHERE j.listing_period_id = v_period_id AND j.job_type = 'send_notification' AND n.days_before = 7
   );
   SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
-  FROM claim_scheduled_jobs('reschedule-race-worker', 10, 300)
+  FROM claim_scheduled_jobs('reschedule-race-worker', 10, 300, 'send_notification')
   WHERE claimed_job_type = 'send_notification' LIMIT 1;
   PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Change reminder schedule after claim');
   UPDATE listing_periods SET remaining_seconds = 2592002 WHERE id = v_period_id;
@@ -633,7 +667,7 @@ BEGIN
     WHERE j.listing_period_id = v_period_id AND j.job_type = 'send_notification' AND n.days_before = 7
   );
   SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
-  FROM claim_scheduled_jobs('dispatch-worker', 10, 300)
+  FROM claim_scheduled_jobs('dispatch-worker', 10, 300, 'send_notification')
   WHERE claimed_job_type = 'send_notification' LIMIT 1;
   IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
     RAISE EXCEPTION 'The 7-day reminder could not be claimed for the dispatch-expiry test.';
@@ -644,7 +678,7 @@ BEGIN
     RAISE EXCEPTION 'The due 7-day reminder was not prepared for the lease-expiry test.';
   END IF;
   UPDATE scheduled_jobs SET lease_expires_at = NOW() - INTERVAL '10 minutes' WHERE id = v_job_id;
-  SELECT count(*) INTO v_dispatch_count FROM claim_scheduled_jobs('recovery-worker', 10, 300);
+  SELECT count(*) INTO v_dispatch_count FROM claim_scheduled_jobs('recovery-worker', 10, 300, 'send_notification');
   IF v_dispatch_count <> 0 THEN
     RAISE EXCEPTION 'An expired authorized notification was claimed for a duplicate send.';
   END IF;
