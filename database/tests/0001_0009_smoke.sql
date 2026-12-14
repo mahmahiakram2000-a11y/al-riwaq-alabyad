@@ -481,7 +481,7 @@ BEGIN
   END IF;
 
   UPDATE scheduled_jobs
-  SET lease_expires_at = clock_timestamp() - INTERVAL '1 second'
+  SET lease_expires_at = NOW() - INTERVAL '1 second'
   WHERE id = v_job_id;
 
   v_rejected := FALSE;
