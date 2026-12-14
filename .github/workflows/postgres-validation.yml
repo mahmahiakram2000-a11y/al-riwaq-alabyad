@@ -1,0 +1,140 @@
+name: PostgreSQL migration validation
+
+on:
+  push:
+    branches:
+      - main
+      - integrate-0008-main-20261214
+    paths:
+      - "database/migrations/**"
+      - "database/seeds/**"
+      - "database/tests/**"
+      - ".github/workflows/postgres-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply migrations on isolated PostgreSQL 16
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: riwaq_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d riwaq_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: riwaq_test
+
+    steps:
+      - name: Check out repository revision
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Wait for PostgreSQL
+        run: |
+          for attempt in $(seq 1 30); do
+            if pg_isready; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "PostgreSQL did not become ready."
+          exit 1
+
+      - name: Apply core schema
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0001_core_tables.sql
+
+      - name: Seed the five groups and eighteen sections
+        run: psql --set ON_ERROR_STOP=1 --file database/seeds/0001_initial_categories.sql
+
+      - name: Apply request details and revisions
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0002_request_details_and_revisions.sql
+
+      - name: Apply payment obligations and transfers
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0003_payment_orders_and_payments.sql
+
+      - name: Apply attachment metadata
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0004_attachments.sql
+
+      - name: Apply listings and publication periods
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0005_listings_and_periods.sql
+
+      - name: Apply administrative users and status history
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0006_status_history_and_admin_users.sql
+
+      - name: Apply site settings, pricing, and publication options
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0007_site_settings_pricing_and_publication_options.sql
+
+      - name: Apply scheduled jobs and notification outbox
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0008_scheduled_jobs_and_notifications.sql
+
+      - name: Run transactional integration smoke tests
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0008_smoke.sql
+
+      - name: Verify migrated schema and seeded categories
+        run: |
+          psql --set ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+            group_count integer;
+            section_count integer;
+            expected_tables integer;
+          BEGIN
+            SELECT count(*) INTO group_count
+            FROM categories
+            WHERE type = 'group';
+
+            SELECT count(*) INTO section_count
+            FROM categories
+            WHERE type = 'section';
+
+            SELECT count(*) INTO expected_tables
+            FROM information_schema.tables
+            WHERE table_schema = 'public'
+              AND table_name IN (
+                'categories', 'applicants', 'requests',
+                'request_details', 'request_revisions',
+                'payment_orders', 'payments', 'attachments',
+                'listing_sequences', 'listings',
+                'listing_periods', 'listing_period_events',
+                'admin_users', 'admin_roles', 'admin_permissions',
+                'admin_user_roles', 'admin_role_permissions', 'status_history',
+                'site_settings', 'price_settings', 'price_promotions',
+                'publication_duration_options', 'configuration_history',
+                'scheduled_jobs', 'notification_outbox', 'scheduled_job_attempts'
+              );
+
+            IF group_count <> 5 THEN
+              RAISE EXCEPTION 'Expected 5 groups, found %.', group_count;
+            END IF;
+
+            IF section_count <> 18 THEN
+              RAISE EXCEPTION 'Expected 18 sections, found %.', section_count;
+            END IF;
+
+            IF expected_tables <> 26 THEN
+              RAISE EXCEPTION 'Expected 26 schema tables, found %.', expected_tables;
+            END IF;
+          END;
+          $$;
+          SQL
