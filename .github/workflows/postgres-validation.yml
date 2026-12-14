@@ -6,6 +6,7 @@ on:
       - main
       - integrate-0008-main-20261214
       - database-0009-notification-dispatch-20261214
+      - worker-complete-period-20261214
     paths:
       - "database/migrations/**"
       - "database/seeds/**"
@@ -14,6 +15,7 @@ on:
   pull_request:
     branches:
       - main
+      - database-0009-notification-dispatch-20261214
     paths:
       - "database/migrations/**"
       - "database/seeds/**"
@@ -103,6 +105,9 @@ jobs:
       - name: Apply worker-facing queue contract
         run: psql --set ON_ERROR_STOP=1 --file database/migrations/0010_worker_queue_contract.sql
 
+      - name: Enforce completion worker lease acknowledgements
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0011_completion_lease_enforcement.sql
+
       - name: Run transactional integration smoke tests
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0009_smoke.sql
 
@@ -151,7 +156,12 @@ jobs:
               RAISE EXCEPTION 'Expected 26 schema tables, found %.', expected_tables;
             END IF;
 
-            IF NOT EXISTS (
+            IF position(
+              'Completion job lease has expired.'
+              IN pg_get_functiondef(
+                'finish_scheduled_job(uuid,uuid,boolean,character varying,text,jsonb,integer,character varying,character varying)'::regprocedure
+              )
+            ) = 0 OR NOT EXISTS (
               SELECT 1 FROM information_schema.columns
               WHERE table_schema = 'public'
                 AND table_name = 'notification_outbox'
