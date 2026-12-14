@@ -385,11 +385,11 @@ EXECUTE FUNCTION protect_site_setting_identity();
 CREATE FUNCTION prevent_site_setting_delete()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   RAISE EXCEPTION 'Site settings cannot be deleted; change or deactivate the setting instead.';
 END;
-$;
+$$;
 
 CREATE TRIGGER site_settings_prevent_delete
 BEFORE DELETE ON site_settings
