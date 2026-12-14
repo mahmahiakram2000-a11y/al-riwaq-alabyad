@@ -113,7 +113,9 @@ CREATE TABLE price_promotions (
   CONSTRAINT price_promotions_valid_window_check
     CHECK (ends_at > starts_at),
   CONSTRAINT price_promotions_fixed_discount_integer_check
-    CHECK (discount_type <> 'fixed_amount' OR discount_value = TRUNC(discount_value))
+    CHECK (discount_type <> 'fixed_amount' OR discount_value = TRUNC(discount_value)),
+  CONSTRAINT price_promotions_percentage_limit_check
+    CHECK (discount_type <> 'percentage' OR discount_value < 100)
 );
 
 CREATE INDEX price_promotions_active_window_idx
@@ -145,8 +147,8 @@ BEGIN
   END IF;
 
   IF NEW.discount_type = 'percentage'
-     AND NEW.discount_value > 100 THEN
-    RAISE EXCEPTION 'A percentage promotion cannot exceed 100 percent.';
+     AND NEW.discount_value >= 100 THEN
+    RAISE EXCEPTION 'A percentage promotion must be lower than 100 percent.';
   END IF;
 
   IF NEW.is_active THEN
@@ -380,6 +382,20 @@ BEFORE UPDATE ON site_settings
 FOR EACH ROW
 EXECUTE FUNCTION protect_site_setting_identity();
 
+CREATE FUNCTION prevent_site_setting_delete()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  RAISE EXCEPTION 'Site settings cannot be deleted; change or deactivate the setting instead.';
+END;
+$;
+
+CREATE TRIGGER site_settings_prevent_delete
+BEFORE DELETE ON site_settings
+FOR EACH ROW
+EXECUTE FUNCTION prevent_site_setting_delete();
+
 CREATE FUNCTION protect_publication_duration_identity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -535,8 +551,12 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
   IF NEW.price_setting_id IS DISTINCT FROM OLD.price_setting_id
-     OR NEW.promotion_id IS DISTINCT FROM OLD.promotion_id THEN
-    RAISE EXCEPTION 'A payment obligation price and promotion reference are immutable snapshots.';
+     OR NEW.promotion_id IS DISTINCT FROM OLD.promotion_id
+     OR NEW.duration_months IS DISTINCT FROM OLD.duration_months
+     OR NEW.base_amount_dzd IS DISTINCT FROM OLD.base_amount_dzd
+     OR NEW.discount_amount_dzd IS DISTINCT FROM OLD.discount_amount_dzd
+     OR NEW.total_amount_dzd IS DISTINCT FROM OLD.total_amount_dzd THEN
+    RAISE EXCEPTION 'A payment obligation price, duration, discount, and promotion are immutable snapshots.';
   END IF;
 
   RETURN NEW;
