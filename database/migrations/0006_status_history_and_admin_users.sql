@@ -478,7 +478,11 @@ BEGIN
   actor_id := current_admin_user_id();
 
   IF actor_id IS NOT NULL THEN
-    PERFORM require_admin_permission(permission_key);
+    IF TG_ARGV[0] = 'request' AND new_status IN ('approved', 'rejected') THEN
+      PERFORM require_admin_permission('requests.decide');
+    ELSE
+      PERFORM require_admin_permission(permission_key);
+    END IF;
     actor_type_value := 'admin';
   ELSE
     actor_type_value := 'system';
@@ -528,12 +532,73 @@ EXECUTE FUNCTION record_entity_status_change('listing', 'listing_status', 'listi
 CREATE TRIGGER payment_orders_record_status_history
 AFTER INSERT OR UPDATE OF payment_status ON payment_orders
 FOR EACH ROW
-EXECUTE FUNCTION record_entity_status_change('payment_order', 'payment_status', 'payment_orders.manage');
+EXECUTE FUNCTION record_entity_status_change('payment_order', 'payment_status', 'payments.verify');
 
 CREATE TRIGGER payments_record_status_history
 AFTER INSERT OR UPDATE OF payment_status ON payments
 FOR EACH ROW
 EXECUTE FUNCTION record_entity_status_change('payment', 'payment_status', 'payments.verify');
+
+
+-- The owner role always retains every permission, including permissions added
+-- by later migrations. Other roles remain explicitly configurable.
+CREATE FUNCTION protect_owner_role_permissions()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  owner_role_id UUID;
+BEGIN
+  SELECT id INTO owner_role_id
+  FROM admin_roles
+  WHERE role_key = 'owner';
+
+  IF OLD.admin_role_id = owner_role_id THEN
+    RAISE EXCEPTION 'Permissions cannot be removed or changed for the system owner role.';
+  END IF;
+
+  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+END;
+$;
+
+CREATE TRIGGER admin_role_permissions_protect_owner
+BEFORE UPDATE OR DELETE ON admin_role_permissions
+FOR EACH ROW
+EXECUTE FUNCTION protect_owner_role_permissions();
+
+CREATE FUNCTION grant_new_permission_to_owner()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  INSERT INTO admin_role_permissions (admin_role_id, admin_permission_id)
+  SELECT r.id, NEW.id
+  FROM admin_roles r
+  WHERE r.role_key = 'owner'
+  ON CONFLICT (admin_role_id, admin_permission_id) DO NOTHING;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER admin_permissions_grant_to_owner
+AFTER INSERT ON admin_permissions
+FOR EACH ROW
+EXECUTE FUNCTION grant_new_permission_to_owner();
+
+CREATE FUNCTION prevent_admin_user_deletion()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  RAISE EXCEPTION 'Administrative accounts cannot be deleted; deactivate the account instead.';
+END;
+$;
+
+CREATE TRIGGER admin_users_no_delete
+BEFORE DELETE ON admin_users
+FOR EACH ROW
+EXECUTE FUNCTION prevent_admin_user_deletion();
 
 -- ---------------------------------------------------------------------------
 -- 7. Administrative operation notes and future integration boundaries
