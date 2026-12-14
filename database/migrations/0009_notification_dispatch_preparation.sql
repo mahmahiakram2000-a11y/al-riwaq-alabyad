@@ -86,6 +86,9 @@ BEGIN
   IF p_limit < 1 OR p_limit > 100 THEN
     RAISE EXCEPTION 'Claim limit must be between 1 and 100.';
   END IF;
+  IF p_lease_seconds < 30 OR p_lease_seconds > 3600 THEN
+    RAISE EXCEPTION 'Lease must be between 30 and 3600 seconds.';
+  END IF;
   -- Reap expired leases in the same lock order used by preparation/finish:
   -- job -> outbox -> attempt. This avoids a job/outbox lock inversion.
   FOR expired_job IN
@@ -312,10 +315,6 @@ BEGIN
   IF p_worker_id IS NULL OR btrim(p_worker_id) = '' THEN
     RAISE EXCEPTION 'Worker identifier is required.';
   END IF;
-  IF p_lease_seconds < 30 OR p_lease_seconds > 3600 THEN
-    RAISE EXCEPTION 'Lease must be between 30 and 3600 seconds.';
-  END IF;
-
   -- Read immutable job links first, without taking a job lock.
   SELECT j.listing_id, j.listing_period_id
   INTO v_listing_id, v_period_id
