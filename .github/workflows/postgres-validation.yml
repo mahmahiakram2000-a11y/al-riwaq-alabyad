@@ -11,6 +11,14 @@ on:
       - "database/seeds/**"
       - "database/tests/**"
       - ".github/workflows/postgres-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "database/migrations/**"
+      - "database/seeds/**"
+      - "database/tests/**"
+      - ".github/workflows/postgres-validation.yml"
   workflow_dispatch:
 
 permissions:
