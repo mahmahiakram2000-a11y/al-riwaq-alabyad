@@ -9,6 +9,46 @@ ALTER TABLE notification_outbox
     REFERENCES scheduled_job_attempts(id) ON DELETE RESTRICT,
   ADD COLUMN dispatch_started_at TIMESTAMPTZ NULL;
 
+-- Persist the exact lease deadline chosen by claim_scheduled_jobs. Preparation
+-- must not rely on the backend repeating the same lease duration correctly.
+ALTER TABLE scheduled_jobs
+  ADD COLUMN lease_expires_at TIMESTAMPTZ NULL;
+
+UPDATE scheduled_jobs
+SET lease_expires_at = locked_at + INTERVAL '300 seconds'
+WHERE job_status = 'processing';
+
+CREATE FUNCTION maintain_scheduled_job_lease_expiry()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.job_status = 'processing' THEN
+    IF NEW.locked_at IS NULL OR NEW.locked_by IS NULL THEN
+      RAISE EXCEPTION 'A processing job requires an active worker lock.';
+    END IF;
+    IF NEW.lease_expires_at IS NULL THEN
+      NEW.lease_expires_at := NEW.locked_at + INTERVAL '300 seconds';
+    END IF;
+  ELSE
+    NEW.lease_expires_at := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER scheduled_jobs_maintain_lease_expiry
+BEFORE INSERT OR UPDATE ON scheduled_jobs
+FOR EACH ROW
+EXECUTE FUNCTION maintain_scheduled_job_lease_expiry();
+
+ALTER TABLE scheduled_jobs
+  ADD CONSTRAINT scheduled_jobs_lease_expiry_state_check
+  CHECK (
+    (job_status = 'processing' AND lease_expires_at IS NOT NULL)
+    OR (job_status <> 'processing' AND lease_expires_at IS NULL)
+  );
+
 COMMENT ON COLUMN notification_outbox.dispatch_attempt_id IS
   'The worker attempt that crossed the dispatch authorization boundary. A later expired lease is treated as unknown, never resent.';
 COMMENT ON COLUMN notification_outbox.dispatch_started_at IS
@@ -46,17 +86,13 @@ BEGIN
   IF p_limit < 1 OR p_limit > 100 THEN
     RAISE EXCEPTION 'Claim limit must be between 1 and 100.';
   END IF;
-  IF p_lease_seconds < 30 OR p_lease_seconds > 3600 THEN
-    RAISE EXCEPTION 'Lease must be between 30 and 3600 seconds.';
-  END IF;
-
   -- Reap expired leases in the same lock order used by preparation/finish:
   -- job -> outbox -> attempt. This avoids a job/outbox lock inversion.
   FOR expired_job IN
     SELECT j.id, j.job_type, j.attempt_count, j.max_attempts
     FROM scheduled_jobs j
     WHERE j.job_status = 'processing'
-      AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
+      AND j.lease_expires_at <= NOW()
     ORDER BY j.id
     FOR UPDATE OF j SKIP LOCKED
   LOOP
@@ -171,7 +207,7 @@ BEGIN
         AND j.attempt_count < j.max_attempts)
       OR
       (j.job_status = 'processing'
-        AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
+        AND j.lease_expires_at <= NOW()
         AND j.attempt_count < j.max_attempts)
     )
     AND (
@@ -204,6 +240,7 @@ BEGIN
         attempt_count = next_attempt,
         locked_at = NOW(),
         locked_by = p_worker_id,
+        lease_expires_at = NOW() + make_interval(secs => p_lease_seconds),
         updated_at = NOW()
     WHERE id = candidate.id;
 
@@ -231,8 +268,7 @@ $$;
 CREATE OR REPLACE FUNCTION prepare_notification_dispatch(
   p_job_id UUID,
   p_attempt_id UUID,
-  p_worker_id VARCHAR(120),
-  p_lease_seconds INTEGER DEFAULT 300
+  p_worker_id VARCHAR(120)
 )
 RETURNS TABLE(
   ready BOOLEAN,
@@ -361,8 +397,8 @@ BEGIN
     RETURN;
   END IF;
 
-  IF v_job.locked_at IS NULL
-     OR v_job.locked_at + make_interval(secs => p_lease_seconds) <= clock_timestamp() THEN
+  IF v_job.lease_expires_at IS NULL
+     OR v_job.lease_expires_at <= clock_timestamp() THEN
     UPDATE scheduled_job_attempts
     SET attempt_status = 'abandoned',
         finished_at = NOW(),
@@ -804,7 +840,7 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION prepare_notification_dispatch(UUID, UUID, VARCHAR, INTEGER) IS
+COMMENT ON FUNCTION prepare_notification_dispatch(UUID, UUID, VARCHAR) IS
   'Atomically validates a claimed reminder and marks its outbox row processing. A ready result is the dispatch boundary; commit before contacting the provider.';
 COMMENT ON FUNCTION claim_scheduled_jobs(VARCHAR, INTEGER, INTEGER) IS
   'Claims due jobs atomically. Expired leases after notification dispatch authorization become unknown and are never automatically resent.';
