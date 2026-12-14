@@ -171,8 +171,10 @@ BEGIN
     WHERE scheduled_jobs.job_status IN ('pending','failed','cancelled');
 
     FOR days_before IN
-      SELECT value::INTEGER FROM site_settings s,LATERAL jsonb_array_elements_text(s.setting_value)
-      WHERE s.setting_key='publication.reminder_days' AND jsonb_typeof(s.setting_value)='array'
+      SELECT value::INTEGER FROM site_settings s,LATERAL jsonb_array_elements_text(
+        CASE WHEN jsonb_typeof(s.setting_value)='array' THEN s.setting_value ELSE '[]'::JSONB END
+      )
+      WHERE s.setting_key='publication.reminder_days'
     LOOP
       IF days_before NOT IN (7,30) THEN
         RAISE EXCEPTION 'Only the approved 30-day and 7-day reminder offsets are supported.';
@@ -257,7 +259,7 @@ BEGIN
        OR (j.job_status='processing' AND j.locked_at<=NOW()-make_interval(secs=>p_lease_seconds)
               AND j.attempt_count<j.max_attempts))
     ORDER BY j.available_at,j.scheduled_for,j.created_at,j.id
-    FOR UPDATE SKIP LOCKED LIMIT p_limit
+    LIMIT p_limit FOR UPDATE SKIP LOCKED
   LOOP
     IF candidate.job_status='processing' THEN
       UPDATE scheduled_job_attempts SET attempt_status='abandoned',finished_at=NOW(),
