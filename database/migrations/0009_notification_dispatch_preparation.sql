@@ -34,6 +34,8 @@ RETURNS TABLE(
 LANGUAGE plpgsql
 AS $$
 DECLARE
+  expired_job RECORD;
+  expired_outbox notification_outbox%ROWTYPE;
   candidate RECORD;
   next_attempt INTEGER;
   new_attempt_id UUID;
@@ -48,98 +50,117 @@ BEGIN
     RAISE EXCEPTION 'Lease must be between 30 and 3600 seconds.';
   END IF;
 
-  -- A notification whose dispatch was authorized is never automatically
-  -- retried after its worker lease expires: provider acceptance may be unknown.
-  UPDATE notification_outbox n
-  SET delivery_status = 'unknown',
-      last_error = 'Worker lease expired after dispatch authorization; provider outcome is unknown.',
-      updated_at = NOW()
-  FROM scheduled_jobs j
-  WHERE j.id = n.scheduled_job_id
-    AND j.job_type = 'send_notification'
-    AND j.job_status = 'processing'
-    AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
-    AND n.delivery_status = 'processing';
+  -- Reap expired leases in the same lock order used by preparation/finish:
+  -- job -> outbox -> attempt. This avoids a job/outbox lock inversion.
+  FOR expired_job IN
+    SELECT j.id, j.job_type, j.attempt_count, j.max_attempts
+    FROM scheduled_jobs j
+    WHERE j.job_status = 'processing'
+      AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
+    ORDER BY j.id
+    FOR UPDATE OF j SKIP LOCKED
+  LOOP
+    IF expired_job.job_type = 'send_notification' THEN
+      SELECT n.* INTO expired_outbox
+      FROM notification_outbox n
+      WHERE n.scheduled_job_id = expired_job.id
+      FOR UPDATE;
 
-  UPDATE scheduled_job_attempts a
-  SET attempt_status = CASE
-        WHEN EXISTS (
-          SELECT 1
-          FROM notification_outbox n
-          WHERE n.scheduled_job_id = a.job_id
-            AND n.delivery_status = 'unknown'
-            AND n.dispatch_attempt_id = a.id
-        ) THEN 'unknown'
-        ELSE 'abandoned'
-      END,
-      finished_at = NOW(),
-      error_code = CASE
-        WHEN EXISTS (
-          SELECT 1
-          FROM notification_outbox n
-          WHERE n.scheduled_job_id = a.job_id
-            AND n.delivery_status = 'unknown'
-            AND n.dispatch_attempt_id = a.id
-        ) THEN 'dispatch_outcome_unknown'
-        ELSE 'lease_expired'
-      END,
-      error_message = CASE
-        WHEN EXISTS (
-          SELECT 1
-          FROM notification_outbox n
-          WHERE n.scheduled_job_id = a.job_id
-            AND n.delivery_status = 'unknown'
-            AND n.dispatch_attempt_id = a.id
-        ) THEN 'Dispatch had been authorized; automatic resend was prevented.'
-        ELSE 'Previous worker lease expired.'
-      END
-  FROM scheduled_jobs j
-  WHERE j.id = a.job_id
-    AND j.job_status = 'processing'
-    AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
-    AND a.attempt_number = j.attempt_count
-    AND a.attempt_status = 'started';
+      IF FOUND AND expired_outbox.delivery_status = 'processing' THEN
+        UPDATE notification_outbox
+        SET delivery_status = 'unknown',
+            last_error = 'Worker lease expired after dispatch authorization; provider outcome is unknown.',
+            updated_at = NOW()
+        WHERE id = expired_outbox.id;
 
-  UPDATE scheduled_jobs j
-  SET job_status = 'completed',
-      completed_at = NOW(),
-      locked_at = NULL,
-      locked_by = NULL,
-      last_error = 'Notification dispatch outcome is unknown; automatic resend was prevented.',
-      updated_at = NOW()
-  WHERE j.job_type = 'send_notification'
-    AND j.job_status = 'processing'
-    AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
-    AND EXISTS (
-      SELECT 1 FROM notification_outbox n
-      WHERE n.scheduled_job_id = j.id
-        AND n.delivery_status = 'unknown'
-    );
+        UPDATE scheduled_job_attempts
+        SET attempt_status = 'unknown',
+            finished_at = NOW(),
+            error_code = 'dispatch_outcome_unknown',
+            error_message = 'Dispatch had been authorized; automatic resend was prevented.'
+        WHERE job_id = expired_job.id
+          AND attempt_number = expired_job.attempt_count
+          AND attempt_status = 'started';
 
-  -- Jobs that exhausted their attempts without crossing the dispatch boundary
-  -- become failed. Any open attempt is closed as abandoned.
-  UPDATE scheduled_job_attempts a
-  SET attempt_status = 'abandoned',
-      finished_at = NOW(),
-      error_code = 'max_attempts_reached',
-      error_message = 'Worker lease expired after the maximum number of attempts.'
-  FROM scheduled_jobs j
-  WHERE j.id = a.job_id
-    AND j.job_status = 'processing'
-    AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
-    AND j.attempt_count >= j.max_attempts
-    AND a.attempt_number = j.attempt_count
-    AND a.attempt_status = 'started';
+        UPDATE scheduled_jobs
+        SET job_status = 'completed',
+            completed_at = NOW(),
+            locked_at = NULL,
+            locked_by = NULL,
+            last_error = 'Notification dispatch outcome is unknown; automatic resend was prevented.',
+            updated_at = NOW()
+        WHERE id = expired_job.id;
+        CONTINUE;
+      ELSIF FOUND AND expired_outbox.delivery_status IN ('sent', 'unknown') THEN
+        UPDATE scheduled_job_attempts
+        SET attempt_status = CASE
+              WHEN expired_outbox.delivery_status = 'sent' THEN 'succeeded'
+              ELSE 'unknown'
+            END,
+            finished_at = NOW(),
+            error_code = 'outbox_already_terminal',
+            error_message = 'The outbox record was already terminal when the lease expired.'
+        WHERE job_id = expired_job.id
+          AND attempt_number = expired_job.attempt_count
+          AND attempt_status = 'started';
 
-  UPDATE scheduled_jobs j
-  SET job_status = 'failed',
-      locked_at = NULL,
-      locked_by = NULL,
-      last_error = COALESCE(j.last_error, 'Worker lease expired after maximum attempts.'),
-      updated_at = NOW()
-  WHERE j.job_status = 'processing'
-    AND j.locked_at <= NOW() - make_interval(secs => p_lease_seconds)
-    AND j.attempt_count >= j.max_attempts;
+        UPDATE scheduled_jobs
+        SET job_status = 'completed',
+            completed_at = NOW(),
+            locked_at = NULL,
+            locked_by = NULL,
+            updated_at = NOW()
+        WHERE id = expired_job.id;
+        CONTINUE;
+      ELSIF FOUND AND expired_outbox.delivery_status IN ('cancelled', 'skipped') THEN
+        UPDATE scheduled_job_attempts
+        SET attempt_status = 'cancelled',
+            finished_at = NOW(),
+            error_code = 'outbox_terminal',
+            error_message = 'The notification was already cancelled or skipped.'
+        WHERE job_id = expired_job.id
+          AND attempt_number = expired_job.attempt_count
+          AND attempt_status = 'started';
+
+        UPDATE scheduled_jobs
+        SET job_status = 'cancelled',
+            completed_at = NULL,
+            locked_at = NULL,
+            locked_by = NULL,
+            updated_at = NOW()
+        WHERE id = expired_job.id;
+        CONTINUE;
+      END IF;
+    END IF;
+
+    IF expired_job.attempt_count >= expired_job.max_attempts THEN
+      UPDATE scheduled_job_attempts
+      SET attempt_status = 'abandoned',
+          finished_at = NOW(),
+          error_code = 'max_attempts_reached',
+          error_message = 'Worker lease expired after the maximum number of attempts.'
+      WHERE job_id = expired_job.id
+        AND attempt_number = expired_job.attempt_count
+        AND attempt_status = 'started';
+
+      UPDATE scheduled_jobs
+      SET job_status = 'failed',
+          locked_at = NULL,
+          locked_by = NULL,
+          last_error = COALESCE(last_error, 'Worker lease expired after maximum attempts.'),
+          updated_at = NOW()
+      WHERE id = expired_job.id;
+    ELSE
+      UPDATE scheduled_job_attempts
+      SET attempt_status = 'abandoned',
+          finished_at = NOW(),
+          error_code = 'lease_expired',
+          error_message = 'Previous worker lease expired before dispatch authorization.'
+      WHERE job_id = expired_job.id
+        AND attempt_number = expired_job.attempt_count
+        AND attempt_status = 'started';
+    END IF;
+  END LOOP;
 
   FOR candidate IN
     SELECT j.*
