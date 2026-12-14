@@ -532,7 +532,7 @@ EXECUTE FUNCTION validate_payment_order_price_reference();
 CREATE FUNCTION protect_payment_order_price_snapshot()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW.price_setting_id IS DISTINCT FROM OLD.price_setting_id
      OR NEW.promotion_id IS DISTINCT FROM OLD.promotion_id THEN
@@ -541,7 +541,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER payment_orders_protect_price_snapshot
 BEFORE UPDATE ON payment_orders
