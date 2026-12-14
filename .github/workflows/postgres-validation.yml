@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - integrate-0008-main-20261214
+      - database-0009-notification-dispatch-20261214
     paths:
       - "database/migrations/**"
       - "database/seeds/**"
@@ -88,10 +89,13 @@ jobs:
       - name: Apply scheduled jobs and notification outbox
         run: psql --set ON_ERROR_STOP=1 --file database/migrations/0008_scheduled_jobs_and_notifications.sql
 
-      - name: Run transactional integration smoke tests
-        run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0008_smoke.sql
+      - name: Apply notification dispatch preparation
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0009_notification_dispatch_preparation.sql
 
-      - name: Verify migrated schema and seeded categories
+      - name: Run transactional integration smoke tests
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0009_smoke.sql
+
+      - name: Verify migrated schema, dispatch contract, and seeded categories
         run: |
           psql --set ON_ERROR_STOP=1 <<'SQL'
           DO $$
@@ -134,6 +138,15 @@ jobs:
 
             IF expected_tables <> 26 THEN
               RAISE EXCEPTION 'Expected 26 schema tables, found %.', expected_tables;
+            END IF;
+
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public'
+                AND table_name = 'notification_outbox'
+                AND column_name = 'dispatch_attempt_id'
+            ) OR to_regprocedure('prepare_notification_dispatch(uuid,uuid,character varying,integer)') IS NULL THEN
+              RAISE EXCEPTION 'The notification dispatch preparation contract is missing.';
             END IF;
           END;
           $$;

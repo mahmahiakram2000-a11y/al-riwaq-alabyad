@@ -1,4 +1,4 @@
--- Isolated integration smoke tests for migrations 0001 through 0008.
+-- Isolated integration smoke tests for migrations 0001 through 0009.
 -- Run only against a disposable PostgreSQL test database.
 BEGIN;
 
@@ -48,6 +48,10 @@ DECLARE
   v_attempt_id UUID;
   v_delivery_status VARCHAR(20);
   v_job_status VARCHAR(20);
+  v_dispatch_ready BOOLEAN;
+  v_dispatch_decision VARCHAR(40);
+  v_recipient_phone VARCHAR(40);
+  v_dispatch_count INTEGER;
 BEGIN
   INSERT INTO admin_users (email, display_name, auth_provider, auth_subject)
   VALUES ('owner-test@example.invalid', 'Integration Test Owner', 'other', 'test-owner-subject')
@@ -348,26 +352,58 @@ BEGIN
     RAISE EXCEPTION 'Period synchronization created duplicate jobs or notifications.';
   END IF;
 
-  -- Claim and finish one reminder to verify the worker lease and outbox handoff.
-  SELECT id INTO v_job_id FROM scheduled_jobs
-  WHERE listing_period_id = v_period_id AND job_type = 'send_notification'
-  ORDER BY scheduled_for DESC LIMIT 1;
+  -- Make the 30-day reminder due using the normal pause/resume path.
+  PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Prepare due-reminder test');
+  UPDATE listing_periods SET remaining_seconds = 2592001 WHERE id = v_period_id;
+  PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Prepare due-reminder test');
+  PERFORM pg_sleep(1.1);
+
+  SELECT j.id INTO v_job_id
+  FROM scheduled_jobs j
+  JOIN notification_outbox n ON n.scheduled_job_id = j.id
+  WHERE j.listing_period_id = v_period_id
+    AND j.job_type = 'send_notification' AND n.days_before = 30;
   UPDATE scheduled_jobs SET available_at = NOW() WHERE id = v_job_id;
 
-  SELECT claimed_job_id, attempt_id
-    INTO v_job_id, v_attempt_id
+  SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
   FROM claim_scheduled_jobs('integration-worker', 10, 300)
-  WHERE claimed_job_type = 'send_notification'
-  LIMIT 1;
+  WHERE claimed_job_type = 'send_notification' LIMIT 1;
 
   IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
     RAISE EXCEPTION 'The due notification job could not be claimed.';
   END IF;
 
+  v_rejected := FALSE;
+  BEGIN
+    PERFORM finish_scheduled_job(
+      v_job_id, v_attempt_id, TRUE, NULL, NULL,
+      '{"provider":"integration-test"}'::JSONB, 300, 'sent', 'must-not-be-accepted'
+    );
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'A notification was marked sent without dispatch preparation.';
+  END IF;
+
+  SELECT d.ready, d.decision, d.recipient_phone
+    INTO v_dispatch_ready, v_dispatch_decision, v_recipient_phone
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'integration-worker', 300) d;
+
+  IF v_dispatch_ready IS DISTINCT FROM TRUE OR v_dispatch_decision <> 'ready'
+     OR v_recipient_phone <> '+213000000001' THEN
+    RAISE EXCEPTION 'A due active reminder was not prepared correctly (decision=%).', v_dispatch_decision;
+  END IF;
+
+  SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'integration-worker', 300) d;
+  IF v_dispatch_ready OR v_dispatch_decision <> 'already_prepared' THEN
+    RAISE EXCEPTION 'A repeated prepare call authorized duplicate dispatch.';
+  END IF;
+
   PERFORM finish_scheduled_job(
-    v_job_id, v_attempt_id, TRUE,
-    NULL, NULL, '{"provider":"integration-test"}'::JSONB,
-    300, 'sent', 'integration-provider-message-0001'
+    v_job_id, v_attempt_id, TRUE, NULL, NULL,
+    '{"provider":"integration-test"}'::JSONB, 300, 'sent', 'integration-provider-message-0001'
   );
 
   SELECT delivery_status INTO v_delivery_status
@@ -381,6 +417,7 @@ BEGIN
   IF v_status <> 'succeeded' THEN
     RAISE EXCEPTION 'The successful job attempt was not recorded.';
   END IF;
+
   v_rejected := FALSE;
   BEGIN
     UPDATE scheduled_job_attempts
@@ -515,7 +552,7 @@ BEGIN
       AND scheduled_for = (SELECT ends_at FROM listing_periods WHERE id = v_period_id)
   ) OR NOT EXISTS (
     SELECT 1 FROM notification_outbox
-    WHERE listing_period_id = v_period_id AND days_before = 30
+    WHERE listing_period_id = v_period_id AND days_before = 7
       AND delivery_status = 'pending'
   ) THEN
     RAISE EXCEPTION 'Resuming did not reschedule the completion task and remaining unsent reminders.';
@@ -524,6 +561,85 @@ BEGIN
   IF (SELECT count(*) FROM notification_outbox
       WHERE listing_period_id = v_period_id AND delivery_status = 'sent') <> 1 THEN
     RAISE EXCEPTION 'Resuming incorrectly reset a notification that had already been sent.';
+  END IF;
+
+  -- Paused after claim, before prepare: the dispatch must be cancelled.
+  SELECT j.id INTO v_job_id
+  FROM scheduled_jobs j JOIN notification_outbox n ON n.scheduled_job_id = j.id
+  WHERE j.listing_period_id = v_period_id AND j.job_type = 'send_notification'
+    AND n.days_before = 7;
+  UPDATE scheduled_jobs SET available_at = NOW() WHERE id = v_job_id;
+  SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
+  FROM claim_scheduled_jobs('pause-race-worker', 10, 300)
+  WHERE claimed_job_type = 'send_notification' LIMIT 1;
+  IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
+    RAISE EXCEPTION 'The 7-day reminder could not be claimed for the pause-race test.';
+  END IF;
+  PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Pause before dispatch preparation');
+  SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'pause-race-worker', 300) d;
+  IF v_dispatch_ready OR v_dispatch_decision <> 'publication_inactive' THEN
+    RAISE EXCEPTION 'A paused listing was allowed to dispatch a reminder.';
+  END IF;
+  SELECT delivery_status INTO v_delivery_status FROM notification_outbox WHERE scheduled_job_id = v_job_id;
+  SELECT attempt_status INTO v_status FROM scheduled_job_attempts WHERE id = v_attempt_id;
+  IF v_delivery_status <> 'cancelled' OR v_status <> 'cancelled' THEN
+    RAISE EXCEPTION 'The pre-dispatch pause did not cancel the outbox and attempt.';
+  END IF;
+  PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Resume after pre-dispatch cancellation');
+
+  -- Pause/resume after claim changes the authoritative reminder timestamp.
+  UPDATE scheduled_jobs SET available_at = NOW()
+  WHERE id = (
+    SELECT j.id FROM scheduled_jobs j JOIN notification_outbox n ON n.scheduled_job_id = j.id
+    WHERE j.listing_period_id = v_period_id AND j.job_type = 'send_notification' AND n.days_before = 7
+  );
+  SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
+  FROM claim_scheduled_jobs('reschedule-race-worker', 10, 300)
+  WHERE claimed_job_type = 'send_notification' LIMIT 1;
+  PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Change reminder schedule after claim');
+  PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Change reminder schedule after claim');
+  SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'reschedule-race-worker', 300) d;
+  IF v_dispatch_ready OR v_dispatch_decision <> 'rescheduled' THEN
+    RAISE EXCEPTION 'A stale reminder schedule was not reconciled (decision=%).', v_dispatch_decision;
+  END IF;
+  SELECT job_status INTO v_job_status FROM scheduled_jobs WHERE id = v_job_id;
+  IF v_job_status <> 'pending' THEN
+    RAISE EXCEPTION 'A reminder with a changed schedule was not returned to pending.';
+  END IF;
+
+  -- Once dispatch is authorized, an expired lease becomes unknown and cannot be reclaimed.
+  PERFORM pause_listing_period(v_period_id, 'admin', NULL, 'Prepare unknown-outcome test');
+  UPDATE listing_periods SET remaining_seconds = 604801 WHERE id = v_period_id;
+  PERFORM resume_listing_period(v_period_id, 'admin', NULL, 'Prepare unknown-outcome test');
+  PERFORM pg_sleep(1.1);
+  UPDATE scheduled_jobs SET available_at = NOW()
+  WHERE id = (
+    SELECT j.id FROM scheduled_jobs j JOIN notification_outbox n ON n.scheduled_job_id = j.id
+    WHERE j.listing_period_id = v_period_id AND j.job_type = 'send_notification' AND n.days_before = 7
+  );
+  SELECT claimed_job_id, attempt_id INTO v_job_id, v_attempt_id
+  FROM claim_scheduled_jobs('dispatch-worker', 10, 300)
+  WHERE claimed_job_type = 'send_notification' LIMIT 1;
+  IF v_job_id IS NULL OR v_attempt_id IS NULL THEN
+    RAISE EXCEPTION 'The 7-day reminder could not be claimed for the dispatch-expiry test.';
+  END IF;
+  SELECT d.ready, d.decision INTO v_dispatch_ready, v_dispatch_decision
+  FROM prepare_notification_dispatch(v_job_id, v_attempt_id, 'dispatch-worker', 300) d;
+  IF NOT v_dispatch_ready OR v_dispatch_decision <> 'ready' THEN
+    RAISE EXCEPTION 'The due 7-day reminder was not prepared for the lease-expiry test.';
+  END IF;
+  UPDATE scheduled_jobs SET locked_at = NOW() - INTERVAL '10 minutes' WHERE id = v_job_id;
+  SELECT count(*) INTO v_dispatch_count FROM claim_scheduled_jobs('recovery-worker', 10, 300);
+  IF v_dispatch_count <> 0 THEN
+    RAISE EXCEPTION 'An expired authorized notification was claimed for a duplicate send.';
+  END IF;
+  SELECT delivery_status INTO v_delivery_status FROM notification_outbox WHERE scheduled_job_id = v_job_id;
+  SELECT job_status INTO v_job_status FROM scheduled_jobs WHERE id = v_job_id;
+  SELECT attempt_status INTO v_status FROM scheduled_job_attempts WHERE id = v_attempt_id;
+  IF v_delivery_status <> 'unknown' OR v_job_status <> 'completed' OR v_status <> 'unknown' THEN
+    RAISE EXCEPTION 'An expired authorized dispatch was not finalized as unknown.';
   END IF;
 
   INSERT INTO payment_orders (
