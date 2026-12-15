@@ -182,7 +182,9 @@ async function main(): Promise<void> {
     application_name: "al-riwaq-worker-e2e-test",
   });
 
-  let workerClient: PoolClient | undefined;\n  let workerPool: Pool | undefined;\n  let temporaryLoginRole: string | undefined;
+  let workerClient: PoolClient | undefined;
+  let workerPool: Pool | undefined;
+  let temporaryLoginRole: string | undefined;
   try {
     const setupClient = await pool.connect();
     let fixtures: { due: Fixture; future: Fixture; paused: Fixture };
@@ -516,7 +518,11 @@ async function main(): Promise<void> {
         "completion event and job attempt were recorded exactly once",
         "future and paused periods were preserved",
         "notification jobs were not claimed by the completion worker",
-        "repeated worker execution was idempotent",\n        "worker ran through an independent PostgreSQL LOGIN connection",\n        "login inherited only the worker group with INHERIT and without SET or ADMIN",\n        "login was denied direct sensitive-data access and database/role creation",\n        "login was denied generic queue and notification-dispatch functions",
+        "repeated worker execution was idempotent",
+        "worker ran through an independent PostgreSQL LOGIN connection",
+        "login inherited only the worker group with INHERIT and without SET or ADMIN",
+        "login was denied direct sensitive-data access and database/role creation",
+        "login was denied generic queue and notification-dispatch functions",
       ],
     }, null, 2));
   } finally {
