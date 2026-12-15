@@ -8,7 +8,8 @@ DECLARE
   owner_bypass_rls BOOLEAN;
   worker_bypass_rls BOOLEAN;
   target_table TEXT;
-  function_definition TEXT;
+  function_is_definer BOOLEAN;
+  function_settings TEXT[];
 BEGIN
   SELECT rolcanlogin, rolsuper, rolbypassrls
     INTO owner_login, owner_super, owner_bypass_rls
@@ -76,10 +77,13 @@ BEGIN
     RAISE EXCEPTION 'Worker roles must not inherit or be able to SET ROLE into other roles.';
   END IF;
 
-  SELECT pg_get_functiondef('public.worker_run_completion_sweep(uuid,uuid)'::regprocedure)
-    INTO function_definition;
-  IF position('SECURITY DEFINER' IN function_definition)=0
-     OR position('SET search_path = pg_catalog, public, pg_temp' IN function_definition)=0 THEN
+  SELECT prosecdef, proconfig
+    INTO function_is_definer, function_settings
+  FROM pg_proc
+  WHERE oid = 'public.worker_run_completion_sweep(uuid,uuid)'::regprocedure;
+
+  IF NOT function_is_definer
+     OR NOT ('search_path=pg_catalog, public, pg_temp' = ANY(function_settings)) THEN
     RAISE EXCEPTION 'Sweep wrapper is missing its safe SECURITY DEFINER configuration.';
   END IF;
 END;
