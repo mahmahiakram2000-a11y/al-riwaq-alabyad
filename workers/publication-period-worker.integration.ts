@@ -143,6 +143,14 @@ async function main(): Promise<void> {
         [`worker-e2e-${randomUUID()}@example.invalid`, `worker-e2e-${randomUUID()}`],
       );
       const adminId = String(admin.rows[0].id);
+      const ownerRole = await setupClient.query(
+        "SELECT id FROM admin_roles WHERE role_key = 'owner'",
+      );
+      assert.equal(ownerRole.rows.length, 1, "Seeded owner role must exist.");
+      await setupClient.query(
+        "INSERT INTO admin_user_roles (admin_user_id, admin_role_id) VALUES ($1, $2)",
+        [adminId, ownerRole.rows[0].id],
+      );
       await setupClient.query(
         "SELECT set_config('app.admin_user_id', $1, TRUE)",
         [adminId],
