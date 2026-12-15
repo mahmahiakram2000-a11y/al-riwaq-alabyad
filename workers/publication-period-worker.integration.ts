@@ -527,6 +527,11 @@ async function main(): Promise<void> {
         "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = $1",
         [temporaryLoginRole],
       );
+      const cleanupDatabase = await pool.query("SELECT current_database() AS name");
+      const cleanupDatabaseName = String(cleanupDatabase.rows[0].name).replaceAll('"', '""');
+      await pool.query(
+        `REVOKE CONNECT ON DATABASE "${cleanupDatabaseName}" FROM ${temporaryLoginRole}`,
+      );
       await pool.query(`REVOKE riwaq_period_worker FROM ${temporaryLoginRole}`);
       await pool.query(`DROP ROLE IF EXISTS ${temporaryLoginRole}`);
     }
