@@ -1,0 +1,89 @@
+-- Least-privilege worker permission contract; run after migration 0012.
+DO $$
+DECLARE
+  owner_login BOOLEAN;
+  worker_login BOOLEAN;
+  owner_super BOOLEAN;
+  worker_super BOOLEAN;
+  target_table TEXT;
+  function_definition TEXT;
+BEGIN
+  SELECT rolcanlogin, rolsuper INTO owner_login, owner_super
+  FROM pg_roles WHERE rolname='riwaq_worker_fn_owner';
+  SELECT rolcanlogin, rolsuper INTO worker_login, worker_super
+  FROM pg_roles WHERE rolname='riwaq_period_worker';
+  IF owner_login OR worker_login OR owner_super OR worker_super THEN
+    RAISE EXCEPTION 'Worker roles must be NOLOGIN and non-superuser.';
+  END IF;
+
+  IF NOT has_function_privilege('riwaq_period_worker',
+       'public.worker_claim_completion_jobs(character varying,integer,integer)','EXECUTE')
+     OR NOT has_function_privilege('riwaq_period_worker',
+       'public.worker_run_completion_sweep(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('riwaq_period_worker',
+       'public.worker_finish_completion_job(uuid,uuid,boolean,character varying,text,jsonb,integer)','EXECUTE') THEN
+    RAISE EXCEPTION 'Approved worker wrapper privileges are missing.';
+  END IF;
+
+  IF has_function_privilege('riwaq_period_worker',
+       'public.claim_scheduled_jobs(character varying,integer,integer,character varying)','EXECUTE')
+     OR has_function_privilege('riwaq_period_worker',
+       'public.complete_expired_listing_periods()','EXECUTE')
+     OR has_function_privilege('riwaq_period_worker',
+       'public.finish_scheduled_job(uuid,uuid,boolean,character varying,text,jsonb,integer,character varying,character varying)','EXECUTE') THEN
+    RAISE EXCEPTION 'Worker can execute a generic queue function.';
+  END IF;
+
+  FOREACH target_table IN ARRAY ARRAY[
+    'applicants','requests','payments','payment_orders','admin_users',
+    'admin_roles','status_history','listings','listing_periods',
+    'scheduled_jobs','scheduled_job_attempts','notification_outbox',
+    'attachments','site_settings'
+  ] LOOP
+    IF has_table_privilege('riwaq_period_worker',format('public.%I',target_table),'SELECT')
+       OR has_table_privilege('riwaq_period_worker',format('public.%I',target_table),'INSERT')
+       OR has_table_privilege('riwaq_period_worker',format('public.%I',target_table),'UPDATE')
+       OR has_table_privilege('riwaq_period_worker',format('public.%I',target_table),'DELETE')
+       OR has_any_column_privilege('riwaq_period_worker',format('public.%I',target_table),'SELECT') THEN
+      RAISE EXCEPTION 'Worker has direct table access to public.%',target_table;
+    END IF;
+  END LOOP;
+
+  IF has_schema_privilege('riwaq_period_worker','public','CREATE') THEN
+    RAISE EXCEPTION 'Worker can create objects in public schema.';
+  END IF;
+
+  SELECT pg_get_functiondef('public.worker_run_completion_sweep(uuid,uuid)'::regprocedure)
+    INTO function_definition;
+  IF position('SECURITY DEFINER' IN function_definition)=0
+     OR position('SET search_path = pg_catalog, public, pg_temp' IN function_definition)=0 THEN
+    RAISE EXCEPTION 'Sweep wrapper is missing its safe SECURITY DEFINER configuration.';
+  END IF;
+END;
+$$;
+
+BEGIN;
+SET LOCAL ROLE riwaq_period_worker;
+SELECT count(*) AS claim_api_smoke_test
+FROM public.worker_claim_completion_jobs('least-privilege-ci-test',1,300);
+
+DO $$
+BEGIN
+  BEGIN
+    EXECUTE 'SELECT count(*) FROM public.payments';
+    RAISE EXCEPTION 'Worker unexpectedly read payments.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.claim_scheduled_jobs('least-privilege-ci-test',1,300,'complete_period');
+    RAISE EXCEPTION 'Worker unexpectedly executed generic claim.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.complete_expired_listing_periods();
+    RAISE EXCEPTION 'Worker unexpectedly executed raw expiration sweep.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END;
+$$;
+ROLLBACK;
