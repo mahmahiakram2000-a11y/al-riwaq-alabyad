@@ -10,7 +10,7 @@ Install the project dependencies, then provide a trusted PostgreSQL connection s
 DATABASE_URL='postgresql://...' npm run worker:complete-periods
 ```
 
-Do not commit a real connection string or place it in source code. The database must already have migrations 0001–0012 applied.
+Do not commit a real connection string or place it in source code. The database must already have migrations 0001–0014 applied.
 
 ## Optional environment settings
 
@@ -28,7 +28,7 @@ The process exits when no due completion jobs remain or when it reaches the conf
 
 - The claim call filters explicitly for `complete_period`.
 - The global expiry sweep runs once per claimed batch.
-- The worker uses only `worker_claim_completion_jobs`, `worker_run_completion_sweep`, and `worker_finish_completion_job`; it cannot execute the generic queue functions directly.
+- The worker uses only `worker_claim_completion_jobs`, `worker_run_completion_sweep`, and `worker_finish_completion_job`; it cannot execute the generic queue functions directly.\n- Notification dispatch authorization is revoked from `PUBLIC`; a future notification/backend identity must receive a separate explicit grant.
 - A batch is deferred if its returned lease deadline is already expired or within five seconds.
 - Database calls are separate short operations; the worker does not hold a transaction open between them.
 - WhatsApp dispatch, production credentials, and a scheduler are intentionally out of scope.
