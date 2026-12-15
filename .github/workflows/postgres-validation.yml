@@ -139,6 +139,12 @@ jobs:
       - name: Verify completion status-history privilege boundary
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0013_completion_worker_status_history.sql
 
+      - name: Restrict notification dispatch authorization to explicit backend grants
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0014_restrict_notification_dispatch_execution.sql
+
+      - name: Verify notification dispatch is unavailable to PUBLIC and completion worker
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0014_restrict_notification_dispatch_execution.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
