@@ -7,6 +7,7 @@ on:
       - integrate-0008-main-20261214
       - database-0009-notification-dispatch-20261214
       - worker-complete-period-20261214
+      - worker-db-least-privilege-20261215
     paths:
       - "database/migrations/**"
       - "database/seeds/**"
