@@ -5,14 +5,19 @@ DECLARE
   worker_login BOOLEAN;
   owner_super BOOLEAN;
   worker_super BOOLEAN;
+  owner_bypass_rls BOOLEAN;
+  worker_bypass_rls BOOLEAN;
   target_table TEXT;
   function_definition TEXT;
 BEGIN
-  SELECT rolcanlogin, rolsuper INTO owner_login, owner_super
+  SELECT rolcanlogin, rolsuper, rolbypassrls
+    INTO owner_login, owner_super, owner_bypass_rls
   FROM pg_roles WHERE rolname='riwaq_worker_fn_owner';
-  SELECT rolcanlogin, rolsuper INTO worker_login, worker_super
+  SELECT rolcanlogin, rolsuper, rolbypassrls
+    INTO worker_login, worker_super, worker_bypass_rls
   FROM pg_roles WHERE rolname='riwaq_period_worker';
-  IF owner_login OR worker_login OR owner_super OR worker_super THEN
+  IF owner_login OR worker_login OR owner_super OR worker_super
+     OR owner_bypass_rls OR worker_bypass_rls THEN
     RAISE EXCEPTION 'Worker roles must be NOLOGIN and non-superuser.';
   END IF;
 
@@ -51,6 +56,24 @@ BEGIN
 
   IF has_schema_privilege('riwaq_period_worker','public','CREATE') THEN
     RAISE EXCEPTION 'Worker can create objects in public schema.';
+  END IF;
+
+  IF has_table_privilege('riwaq_worker_fn_owner','public.payments','SELECT')
+     OR has_table_privilege('riwaq_worker_fn_owner','public.payment_orders','SELECT')
+     OR has_table_privilege('riwaq_worker_fn_owner','public.applicants','SELECT')
+     OR has_table_privilege('riwaq_worker_fn_owner','public.requests','SELECT')
+     OR has_table_privilege('riwaq_worker_fn_owner','public.admin_users','SELECT') THEN
+    RAISE EXCEPTION 'SECURITY DEFINER owner has access to financial, applicant, request, or admin data.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_auth_members
+    WHERE member IN (
+      'riwaq_worker_fn_owner'::regrole,
+      'riwaq_period_worker'::regrole
+    )
+  ) THEN
+    RAISE EXCEPTION 'Worker roles must not inherit or be able to SET ROLE into other roles.';
   END IF;
 
   SELECT pg_get_functiondef('public.worker_run_completion_sweep(uuid,uuid)'::regprocedure)
