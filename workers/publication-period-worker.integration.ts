@@ -106,8 +106,8 @@ async function createFixture(
        NOW() - INTERVAL '2 days',
        NOW() + ($3::integer * INTERVAL '1 second'),
        $4,
-       CASE WHEN $4 = 'paused' THEN NOW() ELSE NULL END,
-       CASE WHEN $4 = 'paused' THEN 3600 ELSE NULL END,
+       CASE WHEN $4::varchar = 'paused' THEN NOW() ELSE NULL END,
+       CASE WHEN $4::varchar = 'paused' THEN 3600 ELSE NULL END,
        'system', 'Worker end-to-end integration fixture'
      )
      RETURNING id`,
