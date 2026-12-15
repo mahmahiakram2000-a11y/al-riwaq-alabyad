@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "worker:complete-periods": "tsx workers/run-publication-period-worker.ts",
-    "typecheck:worker": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --esModuleInterop --skipLibCheck workers/publication-period-worker.ts workers/run-publication-period-worker.ts workers/publication-period-worker.test.ts",
-    "test:worker": "node --import tsx --test workers/publication-period-worker.test.ts"
+    "typecheck:worker": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --esModuleInterop --skipLibCheck workers/publication-period-worker.ts workers/run-publication-period-worker.ts workers/publication-period-worker.test.ts workers/publication-period-worker.integration.ts",
+    "test:worker": "node --import tsx --test workers/publication-period-worker.test.ts",
+    "test:worker:integration": "tsx workers/publication-period-worker.integration.ts"
   },
   "dependencies": {
     "next": "^15.5.0",
