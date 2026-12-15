@@ -113,11 +113,14 @@ DECLARE
   job_row public.scheduled_jobs%ROWTYPE;
   attempt_row public.scheduled_job_attempts%ROWTYPE;
 BEGIN
+  -- Validate without locking the queue row. The sweep locks listings before
+  -- periods; taking a job lock here would invert the listing -> period -> job
+  -- order used by administrative renewal/pause paths and could deadlock.
+  -- The finish wrapper revalidates the live lease before acknowledging.
   SELECT *
     INTO job_row
   FROM public.scheduled_jobs
-  WHERE id = p_job_id
-  FOR UPDATE;
+  WHERE id = p_job_id;
 
   IF NOT FOUND
      OR job_row.job_type <> 'complete_period'
@@ -129,8 +132,7 @@ BEGIN
     INTO attempt_row
   FROM public.scheduled_job_attempts
   WHERE id = p_attempt_id
-    AND job_id = p_job_id
-  FOR UPDATE;
+    AND job_id = p_job_id;
 
   IF NOT FOUND
      OR attempt_row.attempt_status <> 'started'
