@@ -1,0 +1,42 @@
+name: Worker validation
+
+on:
+  push:
+    branches:
+      - worker-complete-period-20261214
+    paths:
+      - "workers/**"
+      - "package.json"
+      - ".github/workflows/worker-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "workers/**"
+      - "package.json"
+      - ".github/workflows/worker-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    name: Type-check and test completion worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type-check worker
+        run: npm run typecheck:worker
+
+      - name: Run worker unit tests
+        run: npm run test:worker

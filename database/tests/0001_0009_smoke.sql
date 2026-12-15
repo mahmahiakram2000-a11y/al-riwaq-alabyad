@@ -1,4 +1,4 @@
--- Isolated integration smoke tests for migrations 0001 through 0010.
+-- Isolated integration smoke tests for migrations 0001 through 0011.
 -- Run only against a disposable PostgreSQL test database.
 BEGIN;
 
@@ -46,6 +46,7 @@ DECLARE
   v_outbox_count INTEGER;
   v_job_id UUID;
   v_attempt_id UUID;
+  v_previous_attempt_id UUID;
   v_delivery_status VARCHAR(20);
   v_job_status VARCHAR(20);
   v_dispatch_ready BOOLEAN;
@@ -462,6 +463,67 @@ BEGIN
   );
   IF (SELECT job_status FROM scheduled_jobs WHERE id = v_job_id) <> 'pending' THEN
     RAISE EXCEPTION 'A future active period completion job was not safely requeued.';
+  END IF;
+
+  -- An expired completion lease must not be acknowledged by its former worker.
+  UPDATE scheduled_jobs
+  SET available_at = NOW()
+  WHERE id = v_job_id;
+
+  SELECT claimed_job_id, attempt_id
+    INTO v_job_id, v_previous_attempt_id
+  FROM claim_scheduled_jobs('completion-only-worker', 10, 300, 'complete_period')
+  WHERE claimed_period_id = v_period_id
+  LIMIT 1;
+
+  IF v_job_id IS NULL OR v_previous_attempt_id IS NULL THEN
+    RAISE EXCEPTION 'The completion job could not be reclaimed for the lease-expiry test.';
+  END IF;
+
+  UPDATE scheduled_jobs
+  SET lease_expires_at = NOW() - INTERVAL '1 second'
+  WHERE id = v_job_id;
+
+  v_rejected := FALSE;
+  BEGIN
+    PERFORM finish_scheduled_job(
+      v_job_id, v_previous_attempt_id, TRUE, NULL, NULL,
+      '{"sweep":"late-worker-must-be-rejected"}'::JSONB
+    );
+  EXCEPTION WHEN raise_exception THEN
+    v_rejected := TRUE;
+  END;
+
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'An expired completion lease was incorrectly acknowledged.';
+  END IF;
+
+  SELECT claimed_job_id, attempt_id
+    INTO v_job_id, v_attempt_id
+  FROM claim_scheduled_jobs('completion-recovery-worker', 10, 300, 'complete_period')
+  WHERE claimed_period_id = v_period_id
+  LIMIT 1;
+
+  IF v_job_id IS NULL OR v_attempt_id IS NULL
+     OR v_attempt_id = v_previous_attempt_id THEN
+    RAISE EXCEPTION 'The expired completion lease was not recovered with a new attempt.';
+  END IF;
+
+  SELECT attempt_status INTO v_status
+  FROM scheduled_job_attempts
+  WHERE id = v_previous_attempt_id;
+
+  IF v_status <> 'abandoned' THEN
+    RAISE EXCEPTION 'The expired completion attempt was not marked abandoned.';
+  END IF;
+
+  PERFORM finish_scheduled_job(
+    v_job_id, v_attempt_id, TRUE, NULL, NULL,
+    '{"sweep":"recovered-attempt"}'::JSONB
+  );
+
+  IF (SELECT job_status FROM scheduled_jobs WHERE id = v_job_id) <> 'pending' THEN
+    RAISE EXCEPTION 'A recovered completion job did not return to its future schedule.';
   END IF;
 
   v_rejected := FALSE;
