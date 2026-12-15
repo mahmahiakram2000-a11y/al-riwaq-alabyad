@@ -24,6 +24,9 @@ on:
       - "database/migrations/**"
       - "database/seeds/**"
       - "database/tests/**"
+      - "workers/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/postgres-validation.yml"
   workflow_dispatch:
 
