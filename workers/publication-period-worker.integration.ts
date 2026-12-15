@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import {
-  createWorkerDatabase,
   runCompletionWorker,
 } from "./publication-period-worker.js";
 
