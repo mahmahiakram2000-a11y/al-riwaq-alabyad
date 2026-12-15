@@ -335,7 +335,9 @@ async function main(): Promise<void> {
        LEFT JOIN pg_auth_members m ON m.member = r.oid
        LEFT JOIN pg_roles parent ON parent.oid = m.roleid
        WHERE r.rolname = $1
-       GROUP BY r.oid`,
+       GROUP BY r.oid, r.rolcanlogin, r.rolinherit, r.rolsuper,
+                r.rolcreatedb, r.rolcreaterole, r.rolreplication,
+                r.rolbypassrls, r.rolconnlimit`,
       [temporaryLoginRole],
     );
     const login = loginContract.rows[0];
