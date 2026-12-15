@@ -10,7 +10,7 @@ Install the project dependencies, then provide a trusted PostgreSQL connection s
 DATABASE_URL='postgresql://...' npm run worker:complete-periods
 ```
 
-Do not commit a real connection string or place it in source code. The database must already have migrations 0001–0011 applied.
+Do not commit a real connection string or place it in source code. The database must already have migrations 0001–0012 applied.
 
 ## Optional environment settings
 
@@ -28,7 +28,16 @@ The process exits when no due completion jobs remain or when it reaches the conf
 
 - The claim call filters explicitly for `complete_period`.
 - The global expiry sweep runs once per claimed batch.
-- Each job attempt is acknowledged through `finish_scheduled_job`.
+- The worker uses only `worker_claim_completion_jobs`, `worker_run_completion_sweep`, and `worker_finish_completion_job`; it cannot execute the generic queue functions directly.
 - A batch is deferred if its returned lease deadline is already expired or within five seconds.
 - Database calls are separate short operations; the worker does not hold a transaction open between them.
 - WhatsApp dispatch, production credentials, and a scheduler are intentionally out of scope.
+
+## Database role provisioning
+
+Migration `0012_completion_worker_least_privilege.sql` creates two `NOLOGIN` roles:
+
+- `riwaq_worker_fn_owner`: owns the three restricted `SECURITY DEFINER` wrapper functions and has only the table/column privileges required by the completion path and its database triggers.
+- `riwaq_period_worker`: the execution group granted permission to call those three wrappers. It has no direct table privileges and cannot call the generic claim, sweep, or finish functions.
+
+Neither role is a connection account. When a real database is provisioned, create a separate `LOGIN` role (for example, `riwaq_period_worker_login`) with `INHERIT`, grant it membership in `riwaq_period_worker`, and provision its credential only through the database provider's secret-management interface. Do not put a password or connection string in this repository. Ensure the login role has no other role memberships or direct grants. The migration does not create that login role, set a password, or configure `DATABASE_URL`.

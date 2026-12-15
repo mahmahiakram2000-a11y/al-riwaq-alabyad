@@ -7,6 +7,7 @@ on:
       - integrate-0008-main-20261214
       - database-0009-notification-dispatch-20261214
       - worker-complete-period-20261214
+      - worker-db-least-privilege-20261215
     paths:
       - "database/migrations/**"
       - "database/seeds/**"
@@ -110,6 +111,12 @@ jobs:
 
       - name: Run transactional integration smoke tests
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0001_0009_smoke.sql
+
+      - name: Apply least-privilege completion worker boundary
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0012_completion_worker_least_privilege.sql
+
+      - name: Verify completion worker permissions and restricted API
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0012_worker_least_privilege.sql
 
       - name: Verify migrated schema, dispatch contract, and seeded categories
         run: |

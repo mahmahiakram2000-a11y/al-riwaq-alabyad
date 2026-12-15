@@ -33,15 +33,15 @@ export interface CompletionWorkerResult {
 
 const CLAIM_SQL = `
   SELECT *
-  FROM claim_scheduled_jobs($1, $2, $3, $4)
+  FROM public.worker_claim_completion_jobs($1, $2, $3)
 `;
 
 const COMPLETE_EXPIRED_SQL = `
-  SELECT complete_expired_listing_periods() AS completed_count
+  SELECT public.worker_run_completion_sweep($1, $2) AS completed_count
 `;
 
 const FINISH_SQL = `
-  SELECT finish_scheduled_job($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)
+  SELECT public.worker_finish_completion_job($1, $2, $3, $4, $5, $6::jsonb, $7)
 `;
 
 function readPositiveInteger(
@@ -112,7 +112,7 @@ export async function runCompletionWorker(
   for (let batchNumber = 0; batchNumber < maxBatches; batchNumber += 1) {
     const claim = await database.query<ClaimedJob>(
       CLAIM_SQL,
-      [options.workerId, batchSize, leaseSeconds, "complete_period"],
+      [options.workerId, batchSize, leaseSeconds],
     );
     const jobs = claim.rows as unknown as ClaimedJob[];
 
@@ -148,7 +148,10 @@ export async function runCompletionWorker(
       );
     } else {
       try {
-        const sweep = await database.query(COMPLETE_EXPIRED_SQL);
+        const sweep = await database.query(COMPLETE_EXPIRED_SQL, [
+          jobs[0].claimed_job_id,
+          jobs[0].attempt_id,
+        ]);
         completedCount = Number(sweep.rows[0]?.completed_count ?? 0);
         if (!Number.isFinite(completedCount) || completedCount < 0) {
           throw new Error("The expiration sweep returned an invalid completed_count.");
@@ -172,8 +175,6 @@ export async function runCompletionWorker(
             errorMessage(sweepError),
             JSON.stringify({ batch_job_count: jobs.length }),
             retryDelaySeconds,
-            null,
-            null,
           ]);
           result.jobsFailed += 1;
         } else {
@@ -188,8 +189,6 @@ export async function runCompletionWorker(
               completed_periods: completedCount,
             }),
             retryDelaySeconds,
-            null,
-            null,
           ]);
         }
         result.jobsFinished += 1;

@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - worker-complete-period-20261214
+      - worker-db-least-privilege-20261215
     paths:
       - "workers/**"
       - "package.json"
       - "package-lock.json"
+      - "database/migrations/**"
+      - "database/tests/**"
       - ".github/workflows/worker-validation.yml"
   pull_request:
     branches:
@@ -16,6 +19,8 @@ on:
       - "workers/**"
       - "package.json"
       - "package-lock.json"
+      - "database/migrations/**"
+      - "database/tests/**"
       - ".github/workflows/worker-validation.yml"
 
 permissions:

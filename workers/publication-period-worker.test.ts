@@ -27,16 +27,16 @@ class FakeDatabase implements WorkerDatabase {
   ): Promise<{ rows: T[] }> {
     this.calls.push({ sql, values });
 
-    if (sql.includes("claim_scheduled_jobs")) {
+    if (sql.includes("worker_claim_completion_jobs")) {
       return { rows: (this.claimBatches.shift() ?? []) as T[] };
     }
 
-    if (sql.includes("complete_expired_listing_periods")) {
+    if (sql.includes("worker_run_completion_sweep")) {
       if (this.sweepResult instanceof Error) throw this.sweepResult;
       return { rows: [{ completed_count: this.sweepResult }] as unknown as T[] };
     }
 
-    if (sql.includes("finish_scheduled_job")) {
+    if (sql.includes("worker_finish_completion_job")) {
       return { rows: [] as T[] };
     }
 
@@ -71,18 +71,19 @@ test("claims only completion jobs and runs one global sweep per batch", async ()
   });
 
   const claimCalls = database.calls.filter((call) =>
-    call.sql.includes("claim_scheduled_jobs"),
+    call.sql.includes("worker_claim_completion_jobs"),
   );
   assert.equal(claimCalls.length, 2);
-  assert.deepEqual(claimCalls[0].values, ["test-worker", 10, 300, "complete_period"]);
+  assert.deepEqual(claimCalls[0].values, ["test-worker", 10, 300]);
 
   const sweepCalls = database.calls.filter((call) =>
-    call.sql.includes("complete_expired_listing_periods"),
+    call.sql.includes("worker_run_completion_sweep"),
   );
   assert.equal(sweepCalls.length, 1);
+  assert.deepEqual(sweepCalls[0].values, ["job-1", "attempt-job-1"]);
 
   const finishCalls = database.calls.filter((call) =>
-    call.sql.includes("finish_scheduled_job"),
+    call.sql.includes("worker_finish_completion_job"),
   );
   assert.equal(finishCalls.length, 2);
   assert.equal(finishCalls[0].values?.[2], true);
@@ -107,7 +108,7 @@ test("records a retryable failure for every job when the sweep fails", async () 
   assert.equal(result.jobsFailed, 2);
 
   const finishCalls = database.calls.filter((call) =>
-    call.sql.includes("finish_scheduled_job"),
+    call.sql.includes("worker_finish_completion_job"),
   );
   assert.equal(finishCalls.length, 2);
   for (const call of finishCalls) {
@@ -124,7 +125,7 @@ test("does not run the sweep when no due completion jobs are available", async (
 
   assert.equal(result.jobsClaimed, 0);
   assert.equal(
-    database.calls.some((call) => call.sql.includes("complete_expired_listing_periods")),
+    database.calls.some((call) => call.sql.includes("worker_run_completion_sweep")),
     false,
   );
 });
@@ -164,12 +165,12 @@ test("defers a batch when its lease deadline is too close", async () => {
   assert.equal(result.jobsFailed, 1);
   assert.equal(result.completedPeriods, 0);
   assert.equal(
-    database.calls.some((call) => call.sql.includes("complete_expired_listing_periods")),
+    database.calls.some((call) => call.sql.includes("worker_run_completion_sweep")),
     false,
   );
 
   const finishCall = database.calls.find((call) =>
-    call.sql.includes("finish_scheduled_job"),
+    call.sql.includes("worker_finish_completion_job"),
   );
   assert.equal(finishCall?.values?.[2], false);
   assert.equal(finishCall?.values?.[3], "worker_lease_too_close");
