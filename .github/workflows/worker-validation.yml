@@ -7,6 +7,7 @@ on:
     paths:
       - "workers/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/worker-validation.yml"
   pull_request:
     branches:
@@ -14,6 +15,7 @@ on:
     paths:
       - "workers/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/worker-validation.yml"
 
 permissions:
@@ -21,8 +23,9 @@ permissions:
 
 jobs:
   worker:
-    name: Type-check and test completion worker
+    name: Install, type-check, and test completion worker
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,9 +34,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install locked dependencies
+        run: npm ci
 
       - name: Type-check worker
         run: npm run typecheck:worker
