@@ -12,6 +12,9 @@ on:
       - "database/migrations/**"
       - "database/seeds/**"
       - "database/tests/**"
+      - "workers/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/postgres-validation.yml"
   pull_request:
     branches:
@@ -56,6 +59,15 @@ jobs:
     steps:
       - name: Check out repository revision
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked Node dependencies
+        run: npm ci
 
       - name: Install PostgreSQL client
         run: |
@@ -117,6 +129,11 @@ jobs:
 
       - name: Verify completion worker permissions and restricted API
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0012_worker_least_privilege.sql
+
+      - name: Run the real TypeScript completion worker against PostgreSQL
+        run: npm run test:worker:integration
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/riwaq_test
 
       - name: Verify migrated schema, dispatch contract, and seeded categories
         run: |
