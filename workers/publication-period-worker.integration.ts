@@ -95,25 +95,57 @@ async function createFixture(
   );
   const listingId = String(listing.rows[0].id);
 
+  // The database correctly requires the first period to be inserted as
+  // active and derives its dates from the paid duration. Insert it through
+  // the real trigger path, then shape the disposable fixture's clock state.
   const period = await client.query(
     `INSERT INTO listing_periods (
        listing_id, period_number, payment_order_id, duration_months,
-       starts_at, ends_at, period_status, paused_at, remaining_seconds,
-       last_actor_type, last_change_note
+       period_status, last_actor_type, last_change_note
      )
-     VALUES (
-       $1, 1, $2, 6,
-       NOW() - INTERVAL '2 days',
-       NOW() + ($3::integer * INTERVAL '1 second'),
-       $4,
-       CASE WHEN $4::varchar = 'paused' THEN NOW() ELSE NULL END,
-       CASE WHEN $4::varchar = 'paused' THEN 3600 ELSE NULL END,
-       'system', 'Worker end-to-end integration fixture'
-     )
+     VALUES ($1, 1, $2, 6, 'active', 'system',
+             'Worker end-to-end integration fixture')
      RETURNING id`,
-    [listingId, orderId, secondsUntilEnd, periodStatus],
+    [listingId, orderId],
   );
   const periodId = String(period.rows[0].id);
+
+  if (periodStatus === "paused") {
+    await client.query(
+      `SELECT pause_listing_period(
+         $1, 'system', NULL, 'Paused period integration fixture'
+       )`,
+      [periodId],
+    );
+  } else if (secondsUntilEnd < 0) {
+    // Simulate elapsed time only in this isolated CI database. Disable the
+    // period date-integrity trigger for this one fixture update, then keep
+    // the listing's denormalized expiry synchronized with the period.
+    await client.query(
+      "ALTER TABLE listing_periods DISABLE TRIGGER listing_periods_protect_integrity",
+    );
+    try {
+      await client.query(
+        `UPDATE listing_periods
+         SET starts_at = NOW() - INTERVAL '2 days',
+             ends_at = NOW() + ($2::integer * INTERVAL '1 second')
+         WHERE id = $1`,
+        [periodId, secondsUntilEnd],
+      );
+    } finally {
+      await client.query(
+        "ALTER TABLE listing_periods ENABLE TRIGGER listing_periods_protect_integrity",
+      );
+    }
+    await client.query(
+      `UPDATE listings
+       SET expires_at = (
+         SELECT ends_at FROM listing_periods WHERE id = $1
+       )
+       WHERE id = $2`,
+      [periodId, listingId],
+    );
+  }
 
   return { listingId, periodId, requestId };
 }
