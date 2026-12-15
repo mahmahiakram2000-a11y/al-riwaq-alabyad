@@ -149,6 +149,27 @@ async function createFixture(
   return { listingId, periodId, requestId };
 }
 
+async function expectPermissionDenied(
+  client: PoolClient,
+  sql: string,
+  description: string,
+): Promise<void> {
+  try {
+    await client.query(sql);
+  } catch (error) {
+    if (
+      error !== null &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "42501"
+    ) {
+      return;
+    }
+    throw error;
+  }
+  throw new Error(`The worker login unexpectedly succeeded: ${description}`);
+}
+
 async function main(): Promise<void> {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
@@ -162,6 +183,8 @@ async function main(): Promise<void> {
   });
 
   let workerClient: PoolClient | undefined;
+  let workerPool: Pool | undefined;
+  let temporaryLoginRole: string | undefined;
   try {
     const setupClient = await pool.connect();
     let fixtures: { due: Fixture; future: Fixture; paused: Fixture };
@@ -277,8 +300,103 @@ async function main(): Promise<void> {
       "Fixture must contain two due-to-claim notification jobs.",
     );
 
-    workerClient = await pool.connect();
-    await workerClient.query("SET ROLE riwaq_period_worker");
+    // Provision a disposable LOGIN role exactly as a future production
+    // connection account would be provisioned. The random identifier and
+    // password contain only SQL-safe characters and never leave this process.
+    temporaryLoginRole = `riwaq_period_worker_test_${randomUUID().replaceAll("-", "")}`;
+    const temporaryPassword = randomUUID().replaceAll("-", "");
+    const databaseNameResult = await pool.query("SELECT current_database() AS name");
+    const databaseName = String(databaseNameResult.rows[0].name).replaceAll('"', '""');
+
+    await pool.query(
+      `CREATE ROLE ${temporaryLoginRole}
+       LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE
+       NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 2
+       PASSWORD '${temporaryPassword}'`,
+    );
+    await pool.query(
+      `GRANT CONNECT ON DATABASE "${databaseName}" TO ${temporaryLoginRole}`,
+    );
+    await pool.query(
+      `GRANT riwaq_period_worker TO ${temporaryLoginRole}
+       WITH INHERIT TRUE, SET FALSE, ADMIN FALSE`,
+    );
+
+    const loginContract = await pool.query(
+      `SELECT r.rolcanlogin, r.rolinherit, r.rolsuper, r.rolcreatedb,
+              r.rolcreaterole, r.rolreplication, r.rolbypassrls,
+              r.rolconnlimit,
+              count(m.roleid)::integer AS membership_count,
+              bool_and(parent.rolname = 'riwaq_period_worker') AS only_worker_membership,
+              bool_and(m.inherit_option) AS inherits_worker_role,
+              bool_and(NOT m.set_option) AS cannot_set_worker_role,
+              bool_and(NOT m.admin_option) AS cannot_administer_membership
+       FROM pg_roles r
+       LEFT JOIN pg_auth_members m ON m.member = r.oid
+       LEFT JOIN pg_roles parent ON parent.oid = m.roleid
+       WHERE r.rolname = $1
+       GROUP BY r.oid, r.rolcanlogin, r.rolinherit, r.rolsuper,
+                r.rolcreatedb, r.rolcreaterole, r.rolreplication,
+                r.rolbypassrls, r.rolconnlimit`,
+      [temporaryLoginRole],
+    );
+    const login = loginContract.rows[0];
+    assert.equal(login?.rolcanlogin, true);
+    assert.equal(login?.rolinherit, true);
+    assert.equal(login?.rolsuper, false);
+    assert.equal(login?.rolcreatedb, false);
+    assert.equal(login?.rolcreaterole, false);
+    assert.equal(login?.rolreplication, false);
+    assert.equal(login?.rolbypassrls, false);
+    assert.equal(login?.rolconnlimit, 2);
+    assert.equal(Number(login?.membership_count), 1);
+    assert.equal(login?.only_worker_membership, true);
+    assert.equal(login?.inherits_worker_role, true);
+    assert.equal(login?.cannot_set_worker_role, true);
+    assert.equal(login?.cannot_administer_membership, true);
+
+    const loginUrl = new URL(connectionString);
+    loginUrl.username = temporaryLoginRole;
+    loginUrl.password = temporaryPassword;
+    workerPool = new Pool({
+      connectionString: loginUrl.toString(),
+      max: 1,
+      application_name: "al-riwaq-period-worker-login-e2e",
+    });
+    workerClient = await workerPool.connect();
+
+    const identity = await workerClient.query(
+      "SELECT current_user AS current_user, session_user AS session_user",
+    );
+    assert.equal(identity.rows[0]?.current_user, temporaryLoginRole);
+    assert.equal(identity.rows[0]?.session_user, temporaryLoginRole);
+    const inheritedRole = await workerClient.query(
+      "SELECT pg_has_role(current_user, 'riwaq_period_worker', 'USAGE') AS inherited",
+    );
+    assert.equal(inheritedRole.rows[0]?.inherited, true);
+
+    // The login inherits only the approved wrapper EXECUTE grants. It must
+    // not be able to inspect application data or alter database security.
+    for (const [sql, description] of [
+      ["SELECT * FROM public.applicants LIMIT 1", "read applicants"],
+      ["SELECT * FROM public.requests LIMIT 1", "read requests"],
+      ["SELECT * FROM public.payments LIMIT 1", "read payments"],
+      ["SELECT * FROM public.payment_orders LIMIT 1", "read payment orders"],
+      ["SELECT * FROM public.admin_users LIMIT 1", "read admin users"],
+      ["SELECT * FROM public.status_history LIMIT 1", "read status history"],
+      ["SELECT * FROM public.listings LIMIT 1", "read listings directly"],
+      ["SELECT public.claim_scheduled_jobs('login-test', 1, 300, 'complete_period')", "call generic claim"],
+      ["SELECT public.complete_expired_listing_periods()", "call raw completion sweep"],
+      ["SELECT public.finish_scheduled_job(NULL, NULL, TRUE)", "call generic finish"],
+      ["SELECT public.prepare_notification_dispatch(NULL, NULL, 'login-test')", "authorize notification dispatch"],
+      ["CREATE TABLE public.worker_login_must_not_create(id integer)", "create a table"],
+      ["CREATE ROLE worker_login_must_not_create", "create a role"],
+      ["CREATE DATABASE worker_login_must_not_create", "create a database"],
+      ["SET ROLE riwaq_period_worker", "switch into the worker group role"],
+    ] as const) {
+      await expectPermissionDenied(workerClient, sql, description);
+    }
+
     const workerDatabase = {
       query: async <T extends Record<string, unknown> = Record<string, unknown>>(
         sql: string,
@@ -403,12 +521,27 @@ async function main(): Promise<void> {
         "future and paused periods were preserved",
         "notification jobs were not claimed by the completion worker",
         "repeated worker execution was idempotent",
+        "worker ran through an independent PostgreSQL LOGIN connection",
+        "login inherited only the worker group with INHERIT and without SET or ADMIN",
+        "login was denied direct sensitive-data access and database/role creation",
+        "login was denied generic queue and notification-dispatch functions",
       ],
     }, null, 2));
   } finally {
-    if (workerClient) {
-      try { await workerClient.query("RESET ROLE"); } catch { /* connection is released below */ }
-      workerClient.release();
+    if (workerClient) workerClient.release();
+    if (workerPool) await workerPool.end();
+    if (temporaryLoginRole) {
+      await pool.query(
+        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = $1",
+        [temporaryLoginRole],
+      );
+      const cleanupDatabase = await pool.query("SELECT current_database() AS name");
+      const cleanupDatabaseName = String(cleanupDatabase.rows[0].name).replaceAll('"', '""');
+      await pool.query(
+        `REVOKE CONNECT ON DATABASE "${cleanupDatabaseName}" FROM ${temporaryLoginRole}`,
+      );
+      await pool.query(`REVOKE riwaq_period_worker FROM ${temporaryLoginRole}`);
+      await pool.query(`DROP ROLE IF EXISTS ${temporaryLoginRole}`);
     }
     await pool.end();
   }
