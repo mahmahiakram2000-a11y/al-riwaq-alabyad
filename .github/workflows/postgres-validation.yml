@@ -155,6 +155,12 @@ jobs:
       - name: Verify function execution boundaries and safe default privileges
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0015_restrict_public_function_execution.sql
 
+      - name: Create isolated public and administrative application roles
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0016_application_database_roles.sql
+
+      - name: Verify application roles start with no object access
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0016_application_database_roles.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
