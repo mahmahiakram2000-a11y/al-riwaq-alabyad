@@ -35,11 +35,15 @@ permissions:
 
 jobs:
   migrate:
-    name: Apply migrations on isolated PostgreSQL 16
+    name: Apply migrations and worker integration on PostgreSQL ${{ matrix.postgres-version }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres-version: [16, 18]
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.postgres-version }}
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
