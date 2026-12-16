@@ -34,6 +34,14 @@ BEGIN
     RAISE EXCEPTION 'Expected worker role to retain exactly the three completion wrappers; found %.', wrapper_count;
   END IF;
 
+  IF NOT has_function_privilege(
+    'riwaq_worker_fn_owner',
+    'public.current_admin_user_id()',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Completion function owner cannot execute the trigger identity helper.';
+  END IF;
+
   IF has_function_privilege(
        'riwaq_period_worker',
        'public.claim_scheduled_jobs(character varying,integer,integer,character varying)',
