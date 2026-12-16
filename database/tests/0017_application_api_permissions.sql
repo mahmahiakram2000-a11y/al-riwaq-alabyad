@@ -161,7 +161,7 @@ BEGIN
   END;
 
   BEGIN
-    SELECT * FROM public.attachments;
+    PERFORM 1 FROM public.attachments;
     RAISE EXCEPTION 'Admin application role unexpectedly selected private attachment metadata directly.';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
