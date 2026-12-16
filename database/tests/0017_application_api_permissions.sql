@@ -161,6 +161,13 @@ BEGIN
   END;
 
   BEGIN
+    UPDATE public.listings SET listing_status = 'published';
+    RAISE EXCEPTION 'Admin application role unexpectedly changed listing lifecycle directly.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
     PERFORM 1 FROM public.attachments;
     RAISE EXCEPTION 'Admin application role unexpectedly selected private attachment metadata directly.';
   EXCEPTION WHEN insufficient_privilege THEN
@@ -188,7 +195,8 @@ BEGIN
      OR has_table_privilege('riwaq_public_api_owner', 'public.payments', 'SELECT')
      OR NOT has_table_privilege('riwaq_admin_api_owner', 'public.requests', 'SELECT')
      OR NOT has_table_privilege('riwaq_admin_api_owner', 'public.payments', 'SELECT')
-     OR NOT has_table_privilege('riwaq_admin_api_owner', 'public.status_history', 'INSERT') THEN
+     OR NOT has_table_privilege('riwaq_admin_api_owner', 'public.status_history', 'INSERT')
+     OR has_table_privilege('riwaq_admin_api_owner', 'public.listings', 'UPDATE') THEN
     RAISE EXCEPTION 'Function-owner table privileges do not match their scopes.';
   END IF;
 END;
