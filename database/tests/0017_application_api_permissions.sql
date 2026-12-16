@@ -36,8 +36,11 @@ BEGIN
   IF has_table_privilege('riwaq_app_public', 'public.requests', 'SELECT')
      OR has_table_privilege('riwaq_app_public', 'public.payments', 'SELECT')
      OR has_table_privilege('riwaq_app_public', 'public.attachments', 'SELECT')
+     OR has_table_privilege('riwaq_app_public', 'public.categories', 'SELECT')
+     OR has_table_privilege('riwaq_app_public', 'public.listings', 'SELECT')
      OR has_table_privilege('riwaq_app_admin', 'public.requests', 'SELECT')
      OR has_table_privilege('riwaq_app_admin', 'public.payments', 'SELECT')
+     OR has_table_privilege('riwaq_app_admin', 'public.attachments', 'SELECT')
      OR has_table_privilege('riwaq_app_admin', 'public.status_history', 'INSERT') THEN
     RAISE EXCEPTION 'Application roles must not access protected tables directly.';
   END IF;
@@ -75,6 +78,11 @@ BEGIN
   LOOP
     IF NOT fn.prosecdef THEN
       RAISE EXCEPTION 'API routine % must be SECURITY DEFINER.', fn.signature;
+    END IF;
+    IF pg_get_userbyid(fn.proowner) NOT IN (
+      'riwaq_public_api_owner', 'riwaq_admin_api_owner'
+    ) THEN
+      RAISE EXCEPTION 'API routine % has an unexpected owner.', fn.signature;
     END IF;
     IF NOT EXISTS (
       SELECT 1 FROM unnest(fn.proconfig) AS settings(config)
@@ -148,6 +156,13 @@ BEGIN
   BEGIN
     UPDATE public.requests SET admin_notes = 'forbidden';
     RAISE EXCEPTION 'Admin application role unexpectedly updated requests directly.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    SELECT * FROM public.attachments;
+    RAISE EXCEPTION 'Admin application role unexpectedly selected private attachment metadata directly.';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
