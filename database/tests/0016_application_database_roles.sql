@@ -91,7 +91,7 @@ BEGIN
   -- Existing worker API remains intact and is not transferred to app roles.
   IF NOT has_function_privilege(
     'riwaq_period_worker',
-    'public.worker_claim_completion_jobs(integer,integer,character varying)'::regprocedure,
+    'public.worker_claim_completion_jobs(character varying,integer,integer)'::regprocedure,
     'EXECUTE'
   ) OR NOT has_function_privilege(
     'riwaq_period_worker',
