@@ -15,7 +15,10 @@ BEGIN
   ]
   LOOP
     SELECT * INTO role_row FROM pg_roles WHERE rolname = role_name;
-    IF NOT FOUND OR role_row.rolcanlogin OR role_row.rolsuper
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Required role % does not exist.', role_name;
+    END IF;
+    IF role_row.rolcanlogin OR role_row.rolsuper
        OR role_row.rolcreatedb OR role_row.rolcreaterole
        OR role_row.rolreplication OR role_row.rolbypassrls
        OR role_row.rolinherit THEN
@@ -74,8 +77,8 @@ BEGIN
       RAISE EXCEPTION 'API routine % must be SECURITY DEFINER.', fn.signature;
     END IF;
     IF NOT EXISTS (
-      SELECT 1 FROM unnest(fn.proconfig) cfg
-      WHERE cfg LIKE 'search_path=pg_catalog, public, app_api, pg_temp'
+      SELECT 1 FROM unnest(fn.proconfig) AS settings(config)
+      WHERE settings.config = 'search_path=pg_catalog, public, app_api, pg_temp'
     ) THEN
       RAISE EXCEPTION 'API routine % lacks its fixed search_path.', fn.signature;
     END IF;
