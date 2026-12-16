@@ -39,12 +39,14 @@ CREATE ROLE riwaq_app_admin
 GRANT USAGE ON SCHEMA public TO riwaq_app_public, riwaq_app_admin;
 REVOKE CREATE ON SCHEMA public FROM riwaq_app_public, riwaq_app_admin;
 
--- Make the initial boundary explicit, including any pre-existing object ACLs.
+-- These roles are created above and therefore start without object ACLs.
+-- Keep the boundary explicit for tables and sequences. Function privileges are
+-- not revoked wholesale here because Neon may deny revoking functions owned by
+-- restricted roles (such as the completion worker); the new roles have no
+-- function grants, which is verified by migration tests.
 REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
   FROM riwaq_app_public, riwaq_app_admin;
 REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public
-  FROM riwaq_app_public, riwaq_app_admin;
-REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public
   FROM riwaq_app_public, riwaq_app_admin;
 
 -- These identities must never inherit worker or SECURITY DEFINER owner access.
