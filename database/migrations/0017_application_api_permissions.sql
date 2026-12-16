@@ -58,8 +58,6 @@ GRANT INSERT ON public.status_history TO riwaq_admin_api_owner;
 GRANT UPDATE (
   request_status, reviewed_at, reviewed_by, admin_notes, updated_at
 ) ON public.requests TO riwaq_admin_api_owner;
-GRANT UPDATE (listing_status, updated_at)
-  ON public.listings TO riwaq_admin_api_owner;
 
 -- Existing administrative authorization helpers are deliberately called
 -- from the administrative SECURITY DEFINER routines, never by public callers.
@@ -305,7 +303,7 @@ AS $function$
 DECLARE
   actor_id UUID;
 BEGIN
-  IF p_new_status NOT IN ('new', 'under_review', 'requires_changes', 'approved', 'rejected') THEN
+  IF p_new_status IS NULL OR p_new_status NOT IN ('under_review', 'requires_changes', 'approved', 'rejected') THEN
     RAISE EXCEPTION 'Unsupported request status.';
   END IF;
 
@@ -332,35 +330,6 @@ BEGIN
 END;
 $function$;
 
-CREATE FUNCTION app_api.admin_set_listing_status(
-  p_listing_id UUID,
-  p_new_status VARCHAR(30),
-  p_reason TEXT DEFAULT NULL
-)
-RETURNS BOOLEAN
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = pg_catalog, public, app_api, pg_temp
-AS $function$
-DECLARE
-  actor_id UUID;
-BEGIN
-  IF p_new_status NOT IN ('published', 'paused', 'expired', 'sold', 'rented', 'withdrawn') THEN
-    RAISE EXCEPTION 'Unsupported listing status.';
-  END IF;
-
-  actor_id := public.require_admin_permission('listings.manage');
-  PERFORM set_config('app.admin_user_id', actor_id::TEXT, TRUE);
-  PERFORM set_config('app.status_change_reason', COALESCE(p_reason, ''), TRUE);
-
-  UPDATE public.listings
-  SET listing_status = p_new_status
-  WHERE id = p_listing_id;
-
-  RETURN FOUND;
-END;
-$function$;
-
 -- Transfer each routine to its own non-login owner. The public owner cannot
 -- read applicant/payment tables; the admin owner cannot be invoked by visitors.
 ALTER FUNCTION app_api.public_categories() OWNER TO riwaq_public_api_owner;
@@ -373,7 +342,6 @@ ALTER FUNCTION app_api.admin_list_requests(VARCHAR, INTEGER, INTEGER) OWNER TO r
 ALTER FUNCTION app_api.admin_request_details(UUID) OWNER TO riwaq_admin_api_owner;
 ALTER FUNCTION app_api.admin_payment_records(UUID) OWNER TO riwaq_admin_api_owner;
 ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO riwaq_admin_api_owner;
-ALTER FUNCTION app_api.admin_set_listing_status(UUID, VARCHAR, TEXT) OWNER TO riwaq_admin_api_owner;
 
 -- Revoke all ambient function execution, then grant only the exact API surface.
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app_api FROM PUBLIC;
@@ -389,8 +357,7 @@ GRANT EXECUTE ON FUNCTION
   app_api.admin_list_requests(VARCHAR, INTEGER, INTEGER),
   app_api.admin_request_details(UUID),
   app_api.admin_payment_records(UUID),
-  app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT),
-  app_api.admin_set_listing_status(UUID, VARCHAR, TEXT)
+  app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT)
 TO riwaq_app_admin;
 
 -- Neither API owner may become an application or worker member.
@@ -432,7 +399,5 @@ COMMENT ON FUNCTION app_api.admin_payment_records(UUID) IS
   'Administrative-only payment review endpoint. Returns private proof storage paths; never grant to public role.';
 COMMENT ON FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) IS
   'Permission-checked request state transition; audit identity and reason are transaction-local.';
-COMMENT ON FUNCTION app_api.admin_set_listing_status(UUID, VARCHAR, TEXT) IS
-  'Permission-checked listing state transition; audit identity and reason are transaction-local.';
 
 COMMIT;
