@@ -30,6 +30,11 @@ $migration$;
 ALTER DEFAULT PRIVILEGES
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
+-- The SECURITY DEFINER completion sweep runs triggers as riwaq_worker_fn_owner.
+-- Those triggers call this read-only identity helper when recording status changes.
+GRANT EXECUTE ON FUNCTION public.current_admin_user_id()
+  TO riwaq_worker_fn_owner;
+
 -- The completion worker keeps only its already-audited explicit API grants.
 -- No application/backend role is created or granted access in this migration.
 
