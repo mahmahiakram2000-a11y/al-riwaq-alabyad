@@ -5,9 +5,6 @@ DO $test$
 DECLARE
   role_name TEXT;
   role_oid OID;
-  table_count INTEGER;
-  sequence_count INTEGER;
-  function_count INTEGER;
 BEGIN
   FOREACH role_name IN ARRAY ARRAY[
     'riwaq_app_public',
@@ -37,14 +34,6 @@ BEGIN
        OR has_schema_privilege(role_name, 'public', 'CREATE') THEN
       RAISE EXCEPTION 'Role % has an unexpected public schema privilege.', role_name;
     END IF;
-
-    SELECT count(*) INTO table_count
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public'
-      AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
-      AND has_table_privilege(role_name, c.oid, 'SELECT')
-       OR false;
 
     -- Check each table privilege explicitly; no relation may be readable or writable.
     IF EXISTS (
@@ -110,7 +99,7 @@ BEGIN
     'EXECUTE'
   ) OR NOT has_function_privilege(
     'riwaq_period_worker',
-    'public.worker_finish_completion_job(uuid,uuid,boolean,text,jsonb,integer,character varying,character varying)'::regprocedure,
+    'public.worker_finish_completion_job(uuid,uuid,boolean,character varying,text,jsonb,integer)'::regprocedure,
     'EXECUTE'
   ) THEN
     RAISE EXCEPTION 'The existing completion worker API grants changed unexpectedly.';
