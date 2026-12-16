@@ -14,6 +14,7 @@ BEGIN
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prokind = 'f'
+      AND p.proowner = (SELECT oid FROM pg_roles WHERE rolname = current_user)
     ORDER BY p.oid
   LOOP
     EXECUTE format(
