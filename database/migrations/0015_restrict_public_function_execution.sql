@@ -27,7 +27,7 @@ $migration$;
 
 -- Applies to functions subsequently created by the role executing this migration.
 -- In Neon this is neondb_owner; in CI it is the postgres migration role.
-ALTER DEFAULT PRIVILEGES IN SCHEMA public
+ALTER DEFAULT PRIVILEGES
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 -- The completion worker keeps only its already-audited explicit API grants.
