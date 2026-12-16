@@ -394,7 +394,7 @@ COMMENT ON SCHEMA app_api IS
 COMMENT ON ROLE riwaq_public_api_owner IS
   'NOLOGIN owner of public read API routines; can read only public catalogue, listing, image, and price data.';
 COMMENT ON ROLE riwaq_admin_api_owner IS
-  'NOLOGIN owner of administrative API routines; scoped read access plus narrowly granted request/listing status updates.';
+  'NOLOGIN owner of administrative API routines; scoped administrative reads plus narrowly granted request-status updates.';
 COMMENT ON FUNCTION app_api.admin_payment_records(UUID) IS
   'Administrative-only payment review endpoint. Returns private proof storage paths; never grant to public role.';
 COMMENT ON FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) IS
