@@ -30,7 +30,7 @@ GRANT USAGE, CREATE ON SCHEMA app_api TO riwaq_public_api_owner, riwaq_admin_api
 -- The public API owner can read only the source columns needed to construct
 -- the public catalogue. Payment proofs and applicant/request tables are absent.
 GRANT SELECT ON public.categories, public.listings,
-  public.price_settings, public.price_promotions,
+  public.price_settings,
   public.publication_duration_options
 TO riwaq_public_api_owner;
 
@@ -68,11 +68,8 @@ GRANT EXECUTE ON FUNCTION public.current_admin_user_id(),
   public.require_admin_permission(VARCHAR)
 TO riwaq_admin_api_owner;
 
--- PUBLIC has no default execute rights on functions created by either owner.
-ALTER DEFAULT PRIVILEGES FOR ROLE riwaq_public_api_owner
-  IN SCHEMA app_api REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE riwaq_admin_api_owner
-  IN SCHEMA app_api REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+-- The migration executor's safe default privileges apply to these functions;
+-- explicit PUBLIC revocation is repeated after ownership transfer below.
 
 -- ---------------------------------------------------------------------------
 -- Public read API
