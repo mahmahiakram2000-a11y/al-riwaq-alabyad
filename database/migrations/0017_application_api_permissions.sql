@@ -36,7 +36,7 @@ TO riwaq_public_api_owner;
 
 GRANT SELECT (
   listing_id, attachment_type, visibility, file_name, storage_path,
-  mime_type, file_size_bytes, is_primary, sort_order
+  mime_type, file_size_bytes, is_primary, sort_order, uploaded_at
 ) ON public.attachments TO riwaq_public_api_owner;
 
 -- The administrative API owner can read the review, financial, listing,
