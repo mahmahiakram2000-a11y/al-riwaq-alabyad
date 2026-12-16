@@ -62,7 +62,7 @@ BEGIN
     FROM pg_default_acl d
     CROSS JOIN LATERAL aclexplode(d.defaclacl) a
     WHERE d.defaclrole = (SELECT oid FROM pg_roles WHERE rolname = current_user)
-      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclnamespace = 0
       AND d.defaclobjtype = 'f'
       AND a.grantee = 0
       AND a.privilege_type = 'EXECUTE'
