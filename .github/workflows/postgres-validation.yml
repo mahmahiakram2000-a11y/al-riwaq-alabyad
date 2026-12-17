@@ -81,6 +81,9 @@ jobs:
       - name: Test the Neon 0017 compatibility adapter
         run: node --test scripts/neon/apply-0017.test.mjs
 
+      - name: Test the Neon 0019 compatibility adapter
+        run: npm run test:neon-0019
+
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
