@@ -155,8 +155,13 @@ CROSS JOIN public.admin_roles r
 WHERE u.email = 'migration-0017-owner@example.invalid'
   AND r.role_key = 'owner';
 
+-- Capture the fixture identity before switching to the restricted application role.
+SELECT id AS test_admin_id FROM public.admin_users
+WHERE email = 'migration-0017-owner@example.invalid' \\gset
+
 -- The trusted backend establishes the verified identity in its transaction.
 SET ROLE riwaq_app_admin;
+SELECT set_config('app.admin_user_id', '', FALSE);
 DO $test$
 BEGIN
   BEGIN
@@ -170,15 +175,7 @@ BEGIN
 END;
 $test$;
 
-SELECT set_config(
-  'app.admin_user_id',
-  (
-    SELECT id::TEXT
-    FROM public.admin_users
-    WHERE email = 'migration-0017-owner@example.invalid'
-  ),
-  FALSE
-);
+SELECT set_config('app.admin_user_id', :'test_admin_id', FALSE);
 
 SELECT app_api.admin_get_dashboard_summary();
 SELECT app_api.admin_list_requests(NULL, 10, 0);
