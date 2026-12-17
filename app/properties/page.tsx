@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { filterVisibleGroups } from "@/lib/db/category-visibility";
 import { getPublicCategories } from "@/lib/db/public-categories";
 
 const groups = [
@@ -126,14 +127,7 @@ export default async function PropertiesPage() {
     }
   }
 
-  const visibleGroups = groups
-    .filter((group) => visibleCategorySlugs === undefined || visibleCategorySlugs.has(group.slug))
-    .map((group) => ({
-      ...group,
-      categories: group.categories.filter(
-        (category) => visibleCategorySlugs === undefined || visibleCategorySlugs.has(category.slug),
-      ),
-    }));
+  const visibleGroups = filterVisibleGroups(groups, visibleCategorySlugs);
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
@@ -205,7 +199,7 @@ export default async function PropertiesPage() {
         )}
 
         <div className="space-y-12 pb-12">
-          {groups.map((group, index) => (
+          {visibleGroups.map((group, index) => (
             <section key={group.number} id={`group-${group.number}`} className={`scroll-mt-24 rounded-3xl border border-[#C7D2C9] p-5 shadow-sm md:p-8 ${index % 2 === 0 ? "bg-[#E8EEE9]" : "bg-[#F4F1E8]"}`}>
               <div className="mb-6 h-px w-full bg-[#AAB9AE]" />
               <div className="mb-6 flex items-start gap-4">
