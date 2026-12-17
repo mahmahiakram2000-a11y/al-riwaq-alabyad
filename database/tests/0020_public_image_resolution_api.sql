@@ -193,6 +193,10 @@ BEGIN
     RAISE EXCEPTION 'Resolver owner retained CREATE on app_api.';
   END IF;
 
+  IF pg_has_role(current_user, 'riwaq_public_image_api_owner', 'SET') THEN
+    RAISE EXCEPTION 'Migration executor retained SET membership in the resolver owner role.';
+  END IF;
+
   IF NOT has_function_privilege(
        'riwaq_app_public',
        'app_api.resolve_public_listing_image(character varying,uuid)',
