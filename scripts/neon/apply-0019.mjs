@@ -205,7 +205,7 @@ function assertPostflight(state) {
   ];
   const failed = required.filter((key) => state[key] !== true);
   if (failed.length) {
-    throw new Error(`0019 postflight verification failed: ${failed.join(", ")}. The migration committed; stop and inspect development before proceeding.`);
+    throw new Error(`0019 postflight verification failed: ${failed.join(", ")}. The transaction was rolled back; inspect the reported failure before retrying.`);
   }
 }
 
