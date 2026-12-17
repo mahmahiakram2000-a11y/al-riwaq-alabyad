@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { buildNeon0017Sql } from "./apply-0017.mjs";
+import { assertNeonTarget, buildNeon0017Sql } from "./apply-0017.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationPath = path.resolve(here, "../../database/migrations/0017_application_api_permissions.sql");
@@ -16,11 +16,37 @@ test("Neon adapter replaces unsupported role attribute changes", () => {
   assert.doesNotMatch(sql, /NOSUPERUSER|NOCREATEDB|NOCREATEROLE|NOREPLICATION|NOBYPASSRLS/);
 });
 
-test("Neon adapter grants owner-role membership to the migration executor without exposing it to app roles", () => {
+test("Neon adapter grants SET ROLE without inherited or admin privileges", () => {
   const sql = buildNeon0017Sql(canonicalSql);
-  assert.match(sql, /GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER WITH SET TRUE;/);
-  assert.doesNotMatch(sql, /REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER/);
+  assert.match(sql, /WITH INHERIT FALSE, SET TRUE, ADMIN FALSE;/);
+  assert.doesNotMatch(sql, /WITH SET TRUE;/);
   assert.ok(sql.indexOf("GRANT riwaq_public_api_owner") < sql.indexOf("ALTER FUNCTION app_api.public_categories() OWNER TO"));
+});
+
+test("Neon target verification requires the exact project, branch, and direct endpoint host", () => {
+  const endpoints = [{
+    project_id: "young-base-49737872",
+    branch_id: "br-muddy-unit-bgf5fbtp",
+    host: "ep-example.us-east-2.aws.neon.tech"
+  }];
+  assert.equal(assertNeonTarget({
+    connectionString: "postgresql://user:secret@ep-example.us-east-2.aws.neon.tech/neondb",
+    projectId: "young-base-49737872",
+    branchId: "br-muddy-unit-bgf5fbtp",
+    endpoints
+  }), "ep-example.us-east-2.aws.neon.tech");
+  assert.throws(() => assertNeonTarget({
+    connectionString: "postgresql://user:secret@ep-example.us-east-2.aws.neon.tech/neondb",
+    projectId: "young-base-49737872",
+    branchId: "br-mute-night-bgv6mik7",
+    endpoints
+  }), /does not belong/);
+  assert.throws(() => assertNeonTarget({
+    connectionString: "postgresql://user:secret@ep-example-pooler.us-east-2.aws.neon.tech/neondb",
+    projectId: "young-base-49737872",
+    branchId: "br-muddy-unit-bgf5fbtp",
+    endpoints
+  }), /direct/);
 });
 
 test("Neon adapter preserves canonical API definitions and grants", () => {
