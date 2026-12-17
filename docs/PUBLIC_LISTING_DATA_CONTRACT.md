@@ -167,8 +167,8 @@ No project schema should require or expose a business name unless separately app
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| CR — `reservation-contracts` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `advance_amount_centimes`, `total_price_dzd`, `payment_terms_description`, `expected_delivery_date` | Display of the advance amount is CONFIRMED. Remaining fields PROPOSED; avoid exposing buyer identity or signed contract scans. |
-| VE — `plan-sales` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `total_price_dzd`, `payment_method_description`, `payment_stages`, `expected_delivery_date` | Display of payment method and stages is CONFIRMED. Shape of `payment_stages` and other fields PROPOSED; never expose buyer/payment account data. |
+| CR — `reservation-contracts` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `advance_amount_centimes`, `total_price_centimes`, `payment_terms_description`, `expected_delivery_date` | Display of the advance amount is CONFIRMED. Remaining fields PROPOSED; avoid exposing buyer identity or signed contract scans. |
+| VE — `plan-sales` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `total_price_centimes`, `payment_method_description`, `payment_stages`, `expected_delivery_date` | Display of payment method and stages is CONFIRMED. Shape of `payment_stages` and other fields PROPOSED; never expose buyer/payment account data. |
 
 Proposed `payment_stages` shape, pending approval:
 
