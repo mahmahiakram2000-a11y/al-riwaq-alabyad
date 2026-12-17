@@ -34,8 +34,8 @@ const sampleCategories: PublicCategory[] = [
 test("reads categories only through the curated public API function", async () => {
   let receivedSql = "";
   const database: CatalogueQuery = {
-    async query<T>() {
-      receivedSql = PUBLIC_CATEGORIES_SQL;
+    async query<T>(sql: string) {
+      receivedSql = sql;
       return { rows: sampleCategories as T[] };
     },
   };
@@ -50,7 +50,7 @@ test("reads categories only through the curated public API function", async () =
 
 test("returns an empty catalogue when the public API has no visible categories", async () => {
   const database: CatalogueQuery = {
-    async query<T>() {
+    async query<T>(_sql: string) {
       return { rows: [] as T[] };
     },
   };
@@ -61,7 +61,7 @@ test("returns an empty catalogue when the public API has no visible categories",
 test("propagates database errors without masking them", async () => {
   const expectedError = new Error("permission denied for function public_categories");
   const database: CatalogueQuery = {
-    async query<T>() {
+    async query<T>(_sql: string) {
       throw expectedError;
     },
   };
