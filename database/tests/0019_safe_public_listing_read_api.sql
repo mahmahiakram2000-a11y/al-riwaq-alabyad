@@ -182,8 +182,10 @@ BEGIN
     RAISE EXCEPTION 'One or more 0019 public listing functions are missing.';
   END IF;
 
-  IF NOT has_column_privilege('riwaq_public_api_owner', 'public.attachments', 'id', 'SELECT') THEN
-    RAISE EXCEPTION 'Public API owner lacks the opaque attachment ID read privilege.';
+  IF NOT has_column_privilege('riwaq_public_api_owner', 'public.attachments', 'id', 'SELECT')
+     OR has_column_privilege('riwaq_public_api_owner', 'public.attachments', 'file_name', 'SELECT')
+     OR has_column_privilege('riwaq_public_api_owner', 'public.attachments', 'storage_path', 'SELECT') THEN
+    RAISE EXCEPTION 'Public API owner attachment-column privileges are not least-privilege.';
   END IF;
 
   IF has_schema_privilege('riwaq_public_api_owner', 'app_api', 'CREATE') THEN
