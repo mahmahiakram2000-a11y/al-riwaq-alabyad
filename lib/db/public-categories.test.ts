@@ -3,6 +3,8 @@ import test from "node:test";
 
 import {
   fetchPublicCategories,
+  CURRENT_ROLE_SQL,
+  EXPECTED_DATABASE_ROLE,
   PUBLIC_CATEGORIES_SQL,
   type CatalogueQuery,
   type PublicCategory,
@@ -31,26 +33,48 @@ const sampleCategories: PublicCategory[] = [
   },
 ];
 
-test("reads categories only through the curated public API function", async () => {
-  let receivedSql = "";
+test("verifies the dedicated public role before reading the curated catalogue", async () => {
+  const receivedSql: string[] = [];
   const database: CatalogueQuery = {
     async query<T>(sql: string) {
-      receivedSql = sql;
+      receivedSql.push(sql);
+      if (sql === CURRENT_ROLE_SQL) {
+        return { rows: [{ role: EXPECTED_DATABASE_ROLE }] as T[] };
+      }
       return { rows: sampleCategories as T[] };
     },
   };
 
   const categories = await fetchPublicCategories(database);
 
-  assert.equal(receivedSql, PUBLIC_CATEGORIES_SQL);
-  assert.match(receivedSql, /FROM app_api\.public_categories\(\)/);
-  assert.doesNotMatch(receivedSql, /FROM\s+public\.categories/i);
+  assert.deepEqual(receivedSql, [CURRENT_ROLE_SQL, PUBLIC_CATEGORIES_SQL]);
+  assert.match(PUBLIC_CATEGORIES_SQL, /FROM app_api\.public_categories\(\)/);
+  assert.doesNotMatch(PUBLIC_CATEGORIES_SQL, /FROM\s+public\.categories/i);
   assert.deepEqual(categories, sampleCategories);
+});
+
+test("refuses to read data when the connection uses any other database role", async () => {
+  const receivedSql: string[] = [];
+  const database: CatalogueQuery = {
+    async query<T>(sql: string) {
+      receivedSql.push(sql);
+      return { rows: [{ role: "neondb_owner" }] as T[] };
+    },
+  };
+
+  await assert.rejects(
+    () => fetchPublicCategories(database),
+    /must use riwaq_app_public/,
+  );
+  assert.deepEqual(receivedSql, [CURRENT_ROLE_SQL]);
 });
 
 test("returns an empty catalogue when the public API has no visible categories", async () => {
   const database: CatalogueQuery = {
-    async query<T>(_sql: string) {
+    async query<T>(sql: string) {
+      if (sql === CURRENT_ROLE_SQL) {
+        return { rows: [{ role: EXPECTED_DATABASE_ROLE }] as T[] };
+      }
       return { rows: [] as T[] };
     },
   };
