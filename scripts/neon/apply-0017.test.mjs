@@ -39,5 +39,5 @@ test("Neon adapter preserves canonical API definitions and grants", () => {
 });
 
 test("Neon adapter fails closed if canonical migration structure drifts", () => {
-  assert.throws(() => buildNeon0017Sql(canonicalSql.replace("OWNER TO riwaq_admin_api_owner;", "OWNER TO another_role;")));
+  assert.throws(() => buildNeon0017Sql(canonicalSql.replace("ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO riwaq_admin_api_owner;", "ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO another_role;")));
 });
