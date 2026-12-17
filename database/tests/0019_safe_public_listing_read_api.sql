@@ -182,7 +182,7 @@ BEGIN
     RAISE EXCEPTION 'One or more 0019 public listing functions are missing.';
   END IF;
 
-  IF NOT has_table_privilege('riwaq_public_api_owner', 'public.attachments', 'SELECT (id)') THEN
+  IF NOT has_column_privilege('riwaq_public_api_owner', 'public.attachments', 'id', 'SELECT') THEN
     RAISE EXCEPTION 'Public API owner lacks the opaque attachment ID read privilege.';
   END IF;
 
@@ -190,15 +190,33 @@ BEGIN
     RAISE EXCEPTION 'Public API owner retained CREATE on app_api.';
   END IF;
 
-  IF has_function_privilege('PUBLIC',
-       'app_api.public_listing_page(character varying,character varying,character varying,integer,integer)', 'EXECUTE')
-     OR has_function_privilege('PUBLIC',
-       'app_api.public_listings_count(character varying,character varying,character varying)', 'EXECUTE')
-     OR has_function_privilege('PUBLIC',
-       'app_api.public_listing_detail(character varying)', 'EXECUTE')
-     OR has_function_privilege('PUBLIC',
-       'app_api.public_listing_images(character varying)', 'EXECUTE') THEN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    CROSS JOIN LATERAL aclexplode(COALESCE(
+      p.proacl, acldefault('f', p.proowner)
+    )) acl
+    WHERE n.nspname = 'app_api'
+      AND p.proname IN (
+        'public_listing_page', 'public_listings_count',
+        'public_listing_detail', 'public_listing_images'
+      )
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ) THEN
     RAISE EXCEPTION 'PUBLIC must not execute the 0019 public API functions.';
+  END IF;
+
+  IF NOT has_function_privilege('riwaq_app_public',
+       'app_api.public_listing_page(character varying,character varying,character varying,integer,integer)', 'EXECUTE')
+     OR NOT has_function_privilege('riwaq_app_public',
+       'app_api.public_listings_count(character varying,character varying,character varying)', 'EXECUTE')
+     OR NOT has_function_privilege('riwaq_app_public',
+       'app_api.public_listing_detail(character varying)', 'EXECUTE')
+     OR NOT has_function_privilege('riwaq_app_public',
+       'app_api.public_listing_images(character varying)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'The public application role is missing an explicit 0019 API grant.';
   END IF;
 
   IF has_function_privilege('riwaq_app_public',
