@@ -98,17 +98,17 @@ BEGIN
   VALUES (payment_id, payment_order_id, 10000, 'bank_transfer');
 
   INSERT INTO public.attachments (
-    id, listing_id, attachment_type, visibility, file_name,
+    id, listing_id, payment_id, attachment_type, visibility, file_name,
     storage_path, mime_type, file_size_bytes, is_primary, sort_order
   )
   VALUES
-    (gen_random_uuid(), listing_id, 'listing_image', 'public',
+    (gen_random_uuid(), listing_id, NULL, 'listing_image', 'public',
      'public-image.webp', 'private/provider/path/image.webp',
      'image/webp', 12345, TRUE, 0),
-    (gen_random_uuid(), listing_id, 'listing_image', 'private',
+    (gen_random_uuid(), listing_id, NULL, 'listing_image', 'private',
      'private-image.webp', 'private/provider/path/private.webp',
      'image/webp', 12345, FALSE, 1),
-    (gen_random_uuid(), NULL, 'payment_proof', 'private',
+    (gen_random_uuid(), NULL, payment_id, 'payment_proof', 'private',
      'transfer-proof.pdf', 'private/provider/path/proof.pdf',
      'application/pdf', 4567, FALSE, 0);
 
