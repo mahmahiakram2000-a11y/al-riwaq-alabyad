@@ -157,7 +157,7 @@ WHERE u.email = 'migration-0017-owner@example.invalid'
 
 -- Capture the fixture identity before switching to the restricted application role.
 SELECT id AS test_admin_id FROM public.admin_users
-WHERE email = 'migration-0017-owner@example.invalid' \\gset
+WHERE email = 'migration-0017-owner@example.invalid' \gset
 
 -- The trusted backend establishes the verified identity in its transaction.
 SET ROLE riwaq_app_admin;
