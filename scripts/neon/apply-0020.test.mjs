@@ -13,7 +13,7 @@ test("0020 adapter preserves the resolver security contract while removing outer
   const sql = buildNeon0020Sql(canonicalSql);
   assert.ok(!sql.trimStart().startsWith("BEGIN;"));
   assert.ok(!sql.trimEnd().endsWith("COMMIT;"));
-  assert.match(sql, /ALTER ROLE riwaq_public_image_api_owner NOINHERIT;/);
+  assert.match(sql, /ALTER ROLE riwaq_public_image_api_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;/);
   assert.match(sql, /WITH INHERIT FALSE, SET TRUE, ADMIN FALSE;/);
   assert.match(sql, /CREATE FUNCTION app_api\.resolve_public_listing_image\(/);
   assert.match(sql, /a\.file_size_bytes <= 15728640/);
@@ -36,7 +36,6 @@ test("0020 adapter fails closed if role hardening, function body, or grants drif
 
 test("Neon target verification is pinned to the development branch and direct endpoint", () => {
   const endpoints = [{
-    project_id: "young-base-49737872",
     branch_id: "br-muddy-unit-bgf5fbtp",
     host: "ep-example.us-east-2.aws.neon.tech"
   }];
