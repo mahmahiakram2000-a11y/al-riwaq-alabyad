@@ -1,0 +1,13 @@
+{
+  "catalog": "data/algeria-locations.json",
+  "schemaVersion": 1,
+  "language": "ar",
+  "expectedWilayaCount": 69,
+  "expectedCommuneCount": 1541,
+  "provenance": {
+    "primaryReference": "الجريدة الرسمية للجمهورية الجزائرية، العدد 25 لسنة 2026، القانون رقم 26-06 المتعلق بالتنظيم الإقليمي",
+    "publicationDate": "2026-04-05",
+    "note": "تُراجع القائمة وأكوادها مقابل النصوص الرسمية عند كل تحديث. لا يُستنتج انتماء البلدية من بادئة الرمز؛ العلاقة هي وجود البلدية داخل قائمة communes التابعة للولاية في ملف JSON."
+  },
+  "policy": "This metadata describes provenance and expected integrity counts; the JSON array remains the runtime catalog."
+}
