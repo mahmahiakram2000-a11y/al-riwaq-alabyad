@@ -61,9 +61,12 @@ export function buildNeon0019Sql(canonicalSql) {
 
   // Keep the canonical migration file immutable, but let the caller own the
   // transaction so postflight checks can run before COMMIT.
-  return canonicalSql
-    .replace(/^\\s*BEGIN;\\s*/i, "")
-    .replace(/\\s*COMMIT;\\s*$/i, "");
+  const beginIndex = canonicalSql.indexOf("BEGIN;");
+  const commitIndex = canonicalSql.lastIndexOf("COMMIT;");
+  if (beginIndex < 0 || commitIndex <= beginIndex) {
+    throw new Error("0019 outer transaction markers are missing or out of order.");
+  }
+  return canonicalSql.slice(beginIndex + "BEGIN;".length, commitIndex).trim();
 }
 
 export function assertNeonTarget({ connectionString, projectId, branchId, endpoints }) {
