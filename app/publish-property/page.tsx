@@ -40,8 +40,8 @@ function formatDzd(amount: string | number | undefined) {
 
 export default async function PublishPropertyPage() {
   const databaseConfigured = Boolean(process.env.RIWAQ_PUBLIC_DATABASE_URL?.trim());
-  let prices: typeof localPrices | Awaited<ReturnType<typeof getPublicPricing>>["prices"] = localPrices;
-  let durations = localDurations;
+  let prices: { category_slug: string; duration_months: number; base_amount_dzd: string | number }[] = localPrices;
+  let durations: { duration_months: number; display_label: string; sort_order: number }[] = localDurations;
   let pricingUnavailable = false;
 
   if (databaseConfigured) {
