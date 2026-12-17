@@ -18,7 +18,7 @@ ALTER ROLE riwaq_admin_api_owner
 -- Neon does not permit a database owner to change SUPERUSER attributes.
 -- Grant the Neon database owner membership needed to transfer API routine
 -- ownership. Application roles are never made members of these owner roles.
-GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER;
+GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER WITH SET TRUE;
 
 ALTER ROLE riwaq_public_api_owner NOINHERIT;
 ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
