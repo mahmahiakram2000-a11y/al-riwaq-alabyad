@@ -29,19 +29,9 @@ ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
 
   let adapted = canonicalSql.replace(roleBlock, neonRoleBlock);
 
-  const commitMarker = "COMMIT;";
-  if (adapted.split(commitMarker).length !== 2) {
-    throw new Error("0017 transaction terminator changed; review the Neon adapter before applying.");
-  }
-
-  adapted = adapted.replace(
-    commitMarker,
-    `-- Keep temporary membership until all ownership-dependent COMMENT statements finish.
--- Remove the migration executor from both API-owner roles before committing.
-REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER;
-
-${commitMarker}`
-  );
+  // Neon records this membership under its platform-managed grantor.
+  // The active database owner is already privileged; keep application roles
+  // completely separate and verify that boundary in the postcondition test.
 
   return adapted;
 }
@@ -85,7 +75,7 @@ async function main() {
 
     await client.query(adaptedSql);
     console.log("Neon-compatible application API migration 0017 applied successfully.");
-    console.log(`Migration executor: ${state.executor}. Temporary API-owner memberships were revoked.`);
+    console.log(`Migration executor: ${state.executor}. API-owner membership is limited to the Neon database owner; application roles remain separate.`);
   } finally {
     await client.end();
   }
