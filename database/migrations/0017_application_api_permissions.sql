@@ -38,7 +38,19 @@ GRANT SELECT ON TABLE
   public.publication_duration_options
 TO riwaq_public_api_owner;
 
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO riwaq_admin_api_owner;
+GRANT SELECT ON TABLE
+  public.admin_users,
+  public.admin_roles,
+  public.admin_permissions,
+  public.admin_user_roles,
+  public.admin_role_permissions,
+  public.requests,
+  public.request_details,
+  public.payments,
+  public.payment_orders,
+  public.attachments,
+  public.listings
+TO riwaq_admin_api_owner;
 GRANT EXECUTE ON FUNCTION public.current_admin_user_id() TO riwaq_admin_api_owner;
 GRANT EXECUTE ON FUNCTION public.require_admin_permission(character varying) TO riwaq_admin_api_owner;
 GRANT EXECUTE ON FUNCTION public.admin_has_permission(uuid, character varying) TO riwaq_admin_api_owner;
