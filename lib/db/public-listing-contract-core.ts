@@ -42,8 +42,32 @@ export const PUBLIC_LISTING_SECTIONS: readonly PublicSectionIdentity[] = [
   { code: "VE", slug: "plan-sales" },
 ] as const;
 
+const RESERVED_PRIVATE_FIELD_NAMES = new Set([
+  "applicant_phone", "applicant_name", "applicant_id", "request_id",
+  "request_number", "request_status", "admin_notes", "reviewer_id",
+  "payment_proof", "payment_status", "bank_reference", "storage_path",
+  "bucket_name", "object_key", "listing_data", "request_details",
+  "request_revisions", "private_metadata", "public_whatsapp_number",
+]);
+
 const sectionSlugs = new Set(PUBLIC_LISTING_SECTIONS.map(({ slug }) => slug));
 const sectionCodes = new Set(PUBLIC_LISTING_SECTIONS.map(({ code }) => code));
+
+function assertNoReservedPrivateKeys(schema: PublicFieldSchema, path = ""): void {
+  for (const [key, rule] of Object.entries(schema)) {
+    const fieldPath = path ? `${path}.${key}` : key;
+    if (RESERVED_PRIVATE_FIELD_NAMES.has(key)) {
+      throw new Error(`Reserved private field cannot be public: ${fieldPath}`);
+    }
+    if (isArrayRule(rule)) {
+      if (rule.arrayOf !== true && isRecord(rule.arrayOf)) {
+        assertNoReservedPrivateKeys(rule.arrayOf as PublicFieldSchema, `${fieldPath}[]`);
+      }
+    } else if (isRecord(rule)) {
+      assertNoReservedPrivateKeys(rule as PublicFieldSchema, fieldPath);
+    }
+  }
+}
 
 export function isRegisteredPublicSection(slug: string): boolean {
   return sectionSlugs.has(slug);
@@ -79,6 +103,7 @@ export function projectPublicObject(
   if (!isRecord(input)) {
     throw new TypeError("Public listing payload must be a plain object.");
   }
+  assertNoReservedPrivateKeys(schema);
 
   const output: Record<string, unknown> = Object.create(null);
 
