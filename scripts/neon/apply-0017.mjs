@@ -33,7 +33,19 @@ ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
     throw new Error("0017 final ownership transfer changed; review the Neon adapter before applying.");
   }
 
-  return canonicalSql.replace(roleBlock, neonRoleBlock);
+  const canonicalAclBlock = "-- Revoke all ambient function execution, then grant only the exact API surface.\nREVOKE ALL ON ALL FUNCTIONS IN SCHEMA app_api FROM PUBLIC;\nGRANT EXECUTE ON FUNCTION\n  app_api.public_categories(),\n  app_api.public_listings(VARCHAR, INTEGER, INTEGER),\n  app_api.public_listing_images(UUID),\n  app_api.public_current_prices(),\n  app_api.public_duration_options()\nTO riwaq_app_public, riwaq_app_admin;\n\nGRANT EXECUTE ON FUNCTION\n  app_api.admin_list_requests(VARCHAR, INTEGER, INTEGER),\n  app_api.admin_request_details(UUID),\n  app_api.admin_payment_records(UUID),\n  app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT)\nTO riwaq_app_admin;";
+  const neonOwnerAclBlock = "-- Each API owner changes ACLs only on functions it owns. The migration executor\n-- has SET-only membership in both owner roles, so it must switch explicitly.\nSET LOCAL ROLE riwaq_public_api_owner;\nREVOKE ALL ON FUNCTION\n  app_api.public_categories(),\n  app_api.public_listings(VARCHAR, INTEGER, INTEGER),\n  app_api.public_listing_images(UUID),\n  app_api.public_current_prices(),\n  app_api.public_duration_options()\nFROM PUBLIC;\nGRANT EXECUTE ON FUNCTION\n  app_api.public_categories(),\n  app_api.public_listings(VARCHAR, INTEGER, INTEGER),\n  app_api.public_listing_images(UUID),\n  app_api.public_current_prices(),\n  app_api.public_duration_options()\nTO riwaq_app_public, riwaq_app_admin;\nRESET ROLE;\n\nSET LOCAL ROLE riwaq_admin_api_owner;\nREVOKE ALL ON FUNCTION\n  app_api.admin_list_requests(VARCHAR, INTEGER, INTEGER),\n  app_api.admin_request_details(UUID),\n  app_api.admin_payment_records(UUID),\n  app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT)\nFROM PUBLIC;\nGRANT EXECUTE ON FUNCTION\n  app_api.admin_list_requests(VARCHAR, INTEGER, INTEGER),\n  app_api.admin_request_details(UUID),\n  app_api.admin_payment_records(UUID),\n  app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT)\nTO riwaq_app_admin;\nRESET ROLE;";
+  if (canonicalSql.split(canonicalAclBlock).length !== 2) {
+    throw new Error("0017 function ACL block changed; review the Neon adapter before applying.");
+  }
+  const adaptedSql = canonicalSql.replace(roleBlock, neonRoleBlock);
+  const aclAdaptedSql = adaptedSql.replace(canonicalAclBlock, neonOwnerAclBlock);
+  const canonicalFunctionComments = "COMMENT ON FUNCTION app_api.admin_payment_records(UUID) IS\n  'Administrative-only payment review endpoint. Returns private proof storage paths; never grant to public role.';\nCOMMENT ON FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) IS\n  'Permission-checked request state transition; audit identity and reason are transaction-local.';";
+  const neonFunctionComments = `SET LOCAL ROLE riwaq_admin_api_owner;\n${canonicalFunctionComments}\nRESET ROLE;`;
+  if (aclAdaptedSql.split(canonicalFunctionComments).length !== 2) {
+    throw new Error("0017 function comment block changed; review the Neon adapter before applying.");
+  }
+  return aclAdaptedSql.replace(canonicalFunctionComments, neonFunctionComments);
 }
 
 export function assertNeonTarget({ connectionString, projectId, branchId, endpoints }) {

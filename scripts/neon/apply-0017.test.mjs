@@ -56,7 +56,9 @@ test("Neon adapter preserves canonical API definitions and grants", () => {
     "CREATE FUNCTION app_api.public_listings(",
     "CREATE FUNCTION app_api.admin_payment_records(",
     "CREATE FUNCTION app_api.admin_set_request_status(",
-    "REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app_api FROM PUBLIC",
+    "SET LOCAL ROLE riwaq_public_api_owner;",
+    "SET LOCAL ROLE riwaq_admin_api_owner;",
+    "REVOKE ALL ON FUNCTION",
     "GRANT EXECUTE ON FUNCTION"
   ]) {
     assert.ok(sql.includes(fragment), `Missing canonical SQL fragment: ${fragment}`);
@@ -65,4 +67,16 @@ test("Neon adapter preserves canonical API definitions and grants", () => {
 
 test("Neon adapter fails closed if canonical migration structure drifts", () => {
   assert.throws(() => buildNeon0017Sql(canonicalSql.replace("ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO riwaq_admin_api_owner;", "ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO another_role;")));
+});
+
+test("Neon adapter performs function ACL changes under each owning role", () => {
+  const sql = buildNeon0017Sql(canonicalSql);
+  assert.match(sql, /SET LOCAL ROLE riwaq_public_api_owner;[\s\S]*?REVOKE ALL ON FUNCTION[\s\S]*?GRANT EXECUTE ON FUNCTION[\s\S]*?RESET ROLE;/);
+  assert.match(sql, /SET LOCAL ROLE riwaq_admin_api_owner;[\s\S]*?REVOKE ALL ON FUNCTION[\s\S]*?GRANT EXECUTE ON FUNCTION[\s\S]*?RESET ROLE;/);
+  assert.doesNotMatch(sql, /REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app_api/);
+});
+
+test("Neon adapter comments on transferred admin functions as their owner", () => {
+  const sql = buildNeon0017Sql(canonicalSql);
+  assert.match(sql, /SET LOCAL ROLE riwaq_admin_api_owner;[\s\S]*?COMMENT ON FUNCTION app_api\.admin_payment_records[\s\S]*?COMMENT ON FUNCTION app_api\.admin_set_request_status[\s\S]*?RESET ROLE;/);
 });

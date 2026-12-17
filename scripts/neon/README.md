@@ -22,10 +22,18 @@ and transferring function ownership requires membership in the target owner role
    made members of API-owner or worker roles.
 
 The public/admin API function definitions, table grants, fixed search paths,
-and explicit application function grants come from the canonical migration unchanged.
+and explicit application function grants come from the canonical migration.
+Because Neon does not let the migration executor alter ACLs or comments on functions
+after ownership has moved, the adapter replaces the broad function-ACL block with
+owner-scoped `SET LOCAL ROLE` sections: the public owner revokes/grants only its
+five public routines, and the admin owner does the same for its four admin routines.
+Administrative function comments are also applied while explicitly set to the admin
+owner. Each role switch is reset before continuing; no application role receives
+membership in either owner role.
 
-The adapter fails closed if the canonical migration's expected role-attribute block
-or final API ownership-transfer statement changes.
+The adapter fails closed if the canonical migration's expected role-attribute block,
+function ACL block, admin function-comment block, or final API ownership-transfer
+statement changes.
 
 ## Target verification and apply (only after separate approval)
 
