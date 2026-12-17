@@ -181,6 +181,12 @@ jobs:
       - name: Verify public prices respect parent-group visibility
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0018_public_price_parent_visibility.sql
 
+      - name: Apply safe public listing read API
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0019_safe_public_listing_read_api.sql
+
+      - name: Verify safe public listing read API and privacy boundaries
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0019_safe_public_listing_read_api.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
