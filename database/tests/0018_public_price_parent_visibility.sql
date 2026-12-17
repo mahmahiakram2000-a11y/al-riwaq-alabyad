@@ -66,11 +66,17 @@ BEGIN
     RAISE EXCEPTION 'Expected application roles lost public price API execution.';
   END IF;
 
-  IF has_function_privilege(
-       'PUBLIC',
-       'app_api.public_current_prices()',
-       'EXECUTE'
-     ) THEN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(COALESCE(
+      p.proacl,
+      acldefault('f', p.proowner)
+    )) acl
+    WHERE p.oid = 'app_api.public_current_prices()'::regprocedure
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ) THEN
     RAISE EXCEPTION 'PUBLIC must not execute the public prices API directly.';
   END IF;
 
