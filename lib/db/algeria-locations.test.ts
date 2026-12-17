@@ -41,9 +41,9 @@ test("wilaya and commune codes are unique strings with valid parent membership",
   assert.equal(new Set(communeCodes).size, communeCodes.length);
 
   for (const wilaya of locations) {
-    assert.match(wilaya.code, /^\\d{2}$/);
+    assert.match(wilaya.code, /^\d{2}$/);
     for (const commune of wilaya.communes) {
-      assert.match(commune.code, /^\\d{4}$/);
+      assert.match(commune.code, /^\d{4}$/);
       assert.equal(typeof commune.name, "string");
       assert.ok(commune.name.length > 0);
     }
