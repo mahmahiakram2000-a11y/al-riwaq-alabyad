@@ -164,6 +164,16 @@ SELECT
   NOT EXISTS (
     SELECT 1 FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'app_api'
+      AND p.proname IN ('public_listing_page','public_listings_count','public_listing_detail','public_listing_images')
+      AND (NOT p.prosecdef
+        OR pg_get_userbyid(p.proowner) <> 'riwaq_public_api_owner'
+        OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) AS cfg(setting)
+          WHERE cfg.setting = 'search_path=pg_catalog, public, app_api, pg_temp'))
+  ) AS functions_have_safe_owner_and_search_path,
+  NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
     CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
     WHERE n.nspname = 'app_api'
       AND p.proname IN ('public_listing_page','public_listings_count','public_listing_detail','public_listing_images')
@@ -178,7 +188,7 @@ function assertPostflight(state) {
     "temporary_create_revoked", "owner_can_select_attachment_id",
     "owner_cannot_select_file_name", "owner_cannot_select_storage_path",
     "app_role_cannot_read_listings_directly", "app_role_cannot_read_attachments_directly",
-    "app_role_can_execute", "no_public_execute_grants"
+    "app_role_can_execute", "functions_have_safe_owner_and_search_path", "no_public_execute_grants"
   ];
   const failed = required.filter((key) => state[key] !== true);
   if (failed.length) {
