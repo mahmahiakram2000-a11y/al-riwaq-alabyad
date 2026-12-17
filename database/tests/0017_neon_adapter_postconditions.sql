@@ -3,8 +3,14 @@
 
 DO $postconditions$
 BEGIN
-  IF pg_has_role(current_user, 'riwaq_public_api_owner', 'MEMBER')
-     OR pg_has_role(current_user, 'riwaq_admin_api_owner', 'MEMBER') THEN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_auth_members m
+    JOIN pg_roles granted_role ON granted_role.oid = m.roleid
+    JOIN pg_roles member_role ON member_role.oid = m.member
+    WHERE member_role.rolname = current_user
+      AND granted_role.rolname IN ('riwaq_public_api_owner', 'riwaq_admin_api_owner')
+  ) THEN
     RAISE EXCEPTION 'Migration executor retained temporary API-owner membership.';
   END IF;
 
