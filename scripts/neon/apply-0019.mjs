@@ -59,9 +59,11 @@ export function buildNeon0019Sql(canonicalSql) {
     throw new Error("0019 public image function must not reference private storage paths or original file names.");
   }
 
-  // The development branch already has SET-only membership and owner-scoped
-  // DDL. Keep the canonical SQL unchanged; this adapter adds target guards.
-  return canonicalSql;
+  // Keep the canonical migration file immutable, but let the caller own the
+  // transaction so postflight checks can run before COMMIT.
+  return canonicalSql
+    .replace(/^\\s*BEGIN;\\s*/i, "")
+    .replace(/\\s*COMMIT;\\s*$/i, "");
 }
 
 export function assertNeonTarget({ connectionString, projectId, branchId, endpoints }) {
@@ -160,7 +162,14 @@ SELECT
   NOT has_column_privilege('riwaq_public_api_owner', 'public.attachments', 'storage_path', 'SELECT') AS owner_cannot_select_storage_path,
   NOT has_table_privilege('riwaq_app_public', 'public.listings', 'SELECT') AS app_role_cannot_read_listings_directly,
   NOT has_table_privilege('riwaq_app_public', 'public.attachments', 'SELECT') AS app_role_cannot_read_attachments_directly,
-  has_function_privilege('riwaq_app_public', 'app_api.public_listing_page(character varying,character varying,character varying,integer,integer)', 'EXECUTE') AS app_role_can_execute,
+  has_function_privilege('riwaq_app_public', 'app_api.public_listing_page(character varying,character varying,character varying,integer,integer)', 'EXECUTE') AS public_can_execute_listing_page,
+  has_function_privilege('riwaq_app_public', 'app_api.public_listings_count(character varying,character varying,character varying)', 'EXECUTE') AS public_can_execute_listing_count,
+  has_function_privilege('riwaq_app_public', 'app_api.public_listing_detail(character varying)', 'EXECUTE') AS public_can_execute_listing_detail,
+  has_function_privilege('riwaq_app_public', 'app_api.public_listing_images(character varying)', 'EXECUTE') AS public_can_execute_listing_images,
+  has_function_privilege('riwaq_app_admin', 'app_api.public_listing_page(character varying,character varying,character varying,integer,integer)', 'EXECUTE') AS admin_can_execute_listing_page,
+  has_function_privilege('riwaq_app_admin', 'app_api.public_listings_count(character varying,character varying,character varying)', 'EXECUTE') AS admin_can_execute_listing_count,
+  has_function_privilege('riwaq_app_admin', 'app_api.public_listing_detail(character varying)', 'EXECUTE') AS admin_can_execute_listing_detail,
+  has_function_privilege('riwaq_app_admin', 'app_api.public_listing_images(character varying)', 'EXECUTE') AS admin_can_execute_listing_images,
   NOT EXISTS (
     SELECT 1 FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -188,7 +197,11 @@ function assertPostflight(state) {
     "temporary_create_revoked", "owner_can_select_attachment_id",
     "owner_cannot_select_file_name", "owner_cannot_select_storage_path",
     "app_role_cannot_read_listings_directly", "app_role_cannot_read_attachments_directly",
-    "app_role_can_execute", "functions_have_safe_owner_and_search_path", "no_public_execute_grants"
+    "public_can_execute_listing_page", "public_can_execute_listing_count",
+    "public_can_execute_listing_detail", "public_can_execute_listing_images",
+    "admin_can_execute_listing_page", "admin_can_execute_listing_count",
+    "admin_can_execute_listing_detail", "admin_can_execute_listing_images",
+    "functions_have_safe_owner_and_search_path", "no_public_execute_grants"
   ];
   const failed = required.filter((key) => state[key] !== true);
   if (failed.length) {
@@ -228,9 +241,20 @@ async function main() {
     await client.connect();
     const preflight = (await client.query(PREFLIGHT_SQL)).rows[0];
     assertPreflight(preflight);
-    await client.query(migrationSql);
-    const postflight = (await client.query(POSTFLIGHT_SQL)).rows[0];
-    assertPostflight(postflight);
+    await client.query("BEGIN");
+    try {
+      await client.query(migrationSql);
+      const postflight = (await client.query(POSTFLIGHT_SQL)).rows[0];
+      assertPostflight(postflight);
+      await client.query("COMMIT");
+    } catch (error) {
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        // Preserve the original migration or postflight error.
+      }
+      throw error;
+    }
     console.log("Neon-compatible migration 0019 applied and postflight-verified successfully.");
     console.log(`Verified Neon project ${projectId}, development branch ${branchId}, database ${EXPECTED_DATABASE}, executor ${EXPECTED_EXECUTOR}. No credentials were printed.`);
   } finally {
