@@ -320,6 +320,17 @@ BEGIN
     RAISE EXCEPTION 'Commune filter without a wilaya was not rejected.';
   END IF;
 
+  invalid_filter_rejected := FALSE;
+  BEGIN
+    PERFORM * FROM app_api.public_listing_page(NULL, '6X', NULL, 20, 0);
+  EXCEPTION WHEN invalid_parameter_value THEN
+    invalid_filter_rejected := TRUE;
+  END;
+
+  IF NOT invalid_filter_rejected THEN
+    RAISE EXCEPTION 'Malformed wilaya code was not rejected.';
+  END IF;
+
   BEGIN
     PERFORM 1 FROM public.listings;
     RAISE EXCEPTION 'Public app role unexpectedly selected listings directly.';
