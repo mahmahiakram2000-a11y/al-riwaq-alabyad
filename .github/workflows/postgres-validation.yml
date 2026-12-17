@@ -13,6 +13,7 @@ on:
       - "database/seeds/**"
       - "database/tests/**"
       - "workers/**"
+      - "scripts/neon/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/postgres-validation.yml"
@@ -75,6 +76,9 @@ jobs:
 
       - name: Install locked Node dependencies
         run: npm ci
+
+      - name: Test the Neon 0017 compatibility adapter
+        run: node --test scripts/neon/apply-0017.test.mjs
 
       - name: Install PostgreSQL client
         run: |
