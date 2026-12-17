@@ -230,8 +230,12 @@ SELECT
   NOT has_column_privilege('riwaq_public_image_api_owner', 'public.attachments', 'file_name', 'SELECT')
     AND NOT has_column_privilege('riwaq_public_image_api_owner', 'public.attachments', 'payment_id', 'SELECT')
     AS private_attachment_columns_denied,
-  NOT has_function_privilege('PUBLIC', 'app_api.resolve_public_listing_image(character varying,uuid)', 'EXECUTE')
-    AS public_cannot_execute,
+  NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid = to_regprocedure('app_api.resolve_public_listing_image(character varying,uuid)')
+      AND acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+  ) AS public_cannot_execute,
   has_function_privilege('riwaq_app_public', 'app_api.resolve_public_listing_image(character varying,uuid)', 'EXECUTE')
     AS public_app_can_execute,
   NOT has_function_privilege('riwaq_app_admin', 'app_api.resolve_public_listing_image(character varying,uuid)', 'EXECUTE')
