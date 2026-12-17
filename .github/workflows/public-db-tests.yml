@@ -1,0 +1,45 @@
+name: Public database access tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "lib/db/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/public-db-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/db/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/public-db-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  public-db:
+    name: Typecheck and test public database access
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Typecheck public database modules
+        run: npm run typecheck:public-db
+
+      - name: Run public database unit tests
+        run: npm run test:public-db
