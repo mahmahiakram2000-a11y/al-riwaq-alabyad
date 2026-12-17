@@ -30,6 +30,7 @@ GRANT USAGE, CREATE ON SCHEMA app_api TO riwaq_public_api_owner, riwaq_admin_api
 -- The public API owner can read only the source columns needed to construct
 -- the public catalogue. Payment proofs and applicant/request tables are absent.
 GRANT SELECT ON public.categories, public.listings,
+  public.listing_periods,
   public.price_settings,
   public.publication_duration_options
 TO riwaq_public_api_owner;
@@ -129,6 +130,14 @@ AS $function$
     AND c.is_active = TRUE AND c.is_visible = TRUE
     AND parent.is_active = TRUE AND parent.is_visible = TRUE
     AND (p_category_slug IS NULL OR c.slug = p_category_slug)
+    AND EXISTS (
+      SELECT 1
+      FROM public.listing_periods lp
+      WHERE lp.listing_id = l.id
+        AND lp.period_status = 'active'
+        AND lp.starts_at <= statement_timestamp()
+        AND lp.ends_at > statement_timestamp()
+    )
   ORDER BY l.last_published_at DESC NULLS LAST, l.created_at DESC
   LIMIT LEAST(GREATEST(COALESCE(p_limit, 20), 1), 100)
   OFFSET GREATEST(COALESCE(p_offset, 0), 0);
@@ -148,10 +157,22 @@ AS $function$
          a.file_size_bytes, a.is_primary, a.sort_order
   FROM public.attachments a
   JOIN public.listings l ON l.id = a.listing_id
+  JOIN public.categories c ON c.id = l.category_id
+  JOIN public.categories parent ON parent.id = c.parent_id
   WHERE l.id = p_listing_id
     AND l.listing_status = 'published'
+    AND c.is_active = TRUE AND c.is_visible = TRUE
+    AND parent.is_active = TRUE AND parent.is_visible = TRUE
     AND a.attachment_type = 'listing_image'
     AND a.visibility = 'public'
+    AND EXISTS (
+      SELECT 1
+      FROM public.listing_periods lp
+      WHERE lp.listing_id = l.id
+        AND lp.period_status = 'active'
+        AND lp.starts_at <= statement_timestamp()
+        AND lp.ends_at > statement_timestamp()
+    )
   ORDER BY a.is_primary DESC, a.sort_order, a.uploaded_at;
 $function$;
 
