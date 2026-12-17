@@ -9,8 +9,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationPath = path.resolve(here, "../../database/migrations/0019_safe_public_listing_read_api.sql");
 const canonicalSql = await readFile(migrationPath, "utf8");
 
-test("0019 adapter preserves the canonical migration unchanged", () => {
-  assert.equal(buildNeon0019Sql(canonicalSql), canonicalSql);
+test("0019 adapter removes only outer transaction markers so postflight can precede commit", () => {
+  const sql = buildNeon0019Sql(canonicalSql);
+  assert.ok(!/^\\s*BEGIN;/i.test(sql));
+  assert.ok(!/COMMIT;\\s*$/i.test(sql));
+  assert.match(sql, /SET LOCAL ROLE riwaq_public_api_owner;/);
+  assert.match(sql, /REVOKE CREATE ON SCHEMA app_api FROM riwaq_public_api_owner;/);
 });
 
 test("0019 requires owner-scoped function replacement and temporary CREATE revocation", () => {
@@ -63,6 +67,21 @@ test("Neon target verification requires exact project, branch, and direct endpoi
     branchId: "br-muddy-unit-bgf5fbtp",
     endpoints
   }), /direct/);
+});
+
+test("postflight requires both application roles to execute all four public APIs", async () => {
+  const source = await readFile(path.resolve(here, "apply-0019.mjs"), "utf8");
+  for (const role of ["public", "admin"]) {
+    for (const fn of ["listing_page", "listing_count", "listing_detail", "listing_images"]) {
+      assert.match(source, new RegExp(`${role}_can_execute_${fn}`));
+    }
+  }
+});
+
+test("adapter keeps postflight inside the transaction and rolls back on failure", async () => {
+  const source = await readFile(path.resolve(here, "apply-0019.mjs"), "utf8");
+  assert.match(source, /await client\\.query\\("BEGIN"\\);[\\s\\S]*?await client\\.query\\(migrationSql\\);[\\s\\S]*?assertPostflight\\(postflight\\);[\\s\\S]*?await client\\.query\\("COMMIT"\\);/);
+  assert.match(source, /catch \\(error\\) \\{[\\s\\S]*?await client\\.query\\("ROLLBACK"\\);[\\s\\S]*?throw error;/);
 });
 
 test("adapter preflight is pinned to the expected Neon development role and database", async () => {
