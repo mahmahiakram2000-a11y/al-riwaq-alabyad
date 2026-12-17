@@ -161,6 +161,12 @@ jobs:
       - name: Verify application roles start with no object access
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0016_application_database_roles.sql
 
+      - name: Create restricted public and administrative application APIs
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0017_application_api_permissions.sql
+
+      - name: Verify application API permissions and access boundaries
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0017_application_api_permissions.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
