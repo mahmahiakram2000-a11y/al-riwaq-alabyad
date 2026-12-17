@@ -14,7 +14,6 @@ on:
       - "database/tests/**"
       - "workers/**"
       - "scripts/neon/**"
-      - "scripts/neon/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/postgres-validation.yml"
