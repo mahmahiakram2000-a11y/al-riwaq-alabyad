@@ -105,7 +105,7 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `commune_name` | string | DERIVED | Resolved server-side from the canonical catalog. |
 | `locality` | string or null | PROPOSED | Neighborhood/area label; not a substitute for the structured wilaya/commune fields. |
 | `area_m2` | number or null | PROPOSED | Shared summary area when meaningful for the section. |
-| `price_amount_dzd` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
+| `price_amount_centimes` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
 | `price_period` | enum or null | PROPOSED | e.g. `total`, `monthly`, `per_event`; exact allowed values need product approval. |
 
 No public response may contain database UUIDs unless a specific route design requires them. Prefer the permanent listing code as the public route identifier; internal UUIDs remain server-side.
@@ -127,10 +127,10 @@ The names below are proposed API keys in snake_case, not a claim that all applic
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| LU — `urban-land` | `area_m2`, `frontage_m`, `ownership_document_status`, `survey_status`, `permit_status`, `water_connection`, `electricity_connection`, `gas_connection`, `sewer_connection`, `price_amount_dzd`, `is_negotiable` | Area and frontage are CONFIRMED product requirements. Other fields are PROPOSED and require final enum/value definitions. No separate detailed-location field. |
-| LA — `agricultural-land` | `area_m2`, `land_use_description`, `water_source`, `ownership_document_status`, `survey_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm which infrastructure/legal fields belong in the final form. |
-| LI — `industrial-land` | `area_m2`, `frontage_m`, `industrial_zone_name`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; zoning and utility vocabulary need approval. |
-| LT — `tourist-land` | `area_m2`, `frontage_m`, `tourism_zone_description`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm tourism classification and public wording. |
+| LU — `urban-land` | `area_m2`, `frontage_m`, `ownership_document_status`, `survey_status`, `permit_status`, `water_connection`, `electricity_connection`, `gas_connection`, `sewer_connection`, `price_amount_centimes`, `is_negotiable` | Area and frontage are CONFIRMED product requirements. Other fields are PROPOSED and require final enum/value definitions. No separate detailed-location field. |
+| LA — `agricultural-land` | `area_m2`, `land_use_description`, `water_source`, `ownership_document_status`, `survey_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm which infrastructure/legal fields belong in the final form. |
+| LI — `industrial-land` | `area_m2`, `frontage_m`, `industrial_zone_name`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; zoning and utility vocabulary need approval. |
+| LT — `tourist-land` | `area_m2`, `frontage_m`, `tourism_zone_description`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm tourism classification and public wording. |
 
 Legal-document statuses are owner declarations only. Use clear Arabic wording such as «صرّح صاحب الإعلان بتوفر دفتر عقاري» or «صرّح صاحب الإعلان بتوفر CC6». The platform does not inspect, collect, or authenticate these documents. Do not upload document scans or expose registration numbers, owner names, or legal file paths. These declarations must not be presented as verification by the platform.
 
@@ -138,19 +138,19 @@ Legal-document statuses are owner declarations only. Use clear Arabic wording su
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| AP — `apartments-for-sale` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `has_elevator`, `finishing_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm whether room counts and finishing status are part of the final form. |
-| HS — `independent-houses-for-sale` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `finishing_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm areas and facilities. |
-| CS — `commercial-shops-for-sale` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `utilities`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm shop-specific features. |
-| SO — `service-offices-for-sale` | `area_m2`, `floor_number`, `room_count`, `service_use_description`, `utilities`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm office-specific features. |
+| AP — `apartments-for-sale` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `has_elevator`, `finishing_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm whether room counts and finishing status are part of the final form. |
+| HS — `independent-houses-for-sale` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `finishing_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm areas and facilities. |
+| CS — `commercial-shops-for-sale` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `utilities`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm shop-specific features. |
+| SO — `service-offices-for-sale` | `area_m2`, `floor_number`, `room_count`, `service_use_description`, `utilities`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm office-specific features. |
 
 ### 5.3 Projects and commercial assets for sale
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| IP — `investment-projects` | `activity_description`, `components_description`, `land_area_m2`, `built_area_m2`, `project_capacity_description`, `price_amount_dzd`, `is_negotiable` | PROPOSED; distinguish verified facts from seller declarations. |
-| FP — `agricultural-projects` | `activity_description`, `components_description`, `land_area_m2`, `water_source`, `price_amount_dzd`, `is_negotiable` | Existing/integrated project requirement, free-text activity and components, and omission of operational-status field are CONFIRMED product rules. Other keys PROPOSED. |
-| ME — `medical-equipment` | `equipment_category`, `equipment_description`, `quantity`, `condition_description`, `manufacturer_or_model`, `price_amount_dzd` | PROPOSED; confirm whether make/model and quantity are required and publicly useful. |
-| BA — `commercial-assets` | `activity_description`, `components_description`, `asset_scope_description`, `price_amount_dzd`, `is_negotiable` | PROPOSED; do not expose confidential accounting, customer, employee, or contract records. |
+| IP — `investment-projects` | `activity_description`, `components_description`, `land_area_m2`, `built_area_m2`, `project_capacity_description`, `price_amount_centimes`, `is_negotiable` | PROPOSED; distinguish verified facts from seller declarations. |
+| FP — `agricultural-projects` | `activity_description`, `components_description`, `land_area_m2`, `water_source`, `price_amount_centimes`, `is_negotiable` | Existing/integrated project requirement, free-text activity and components, and omission of operational-status field are CONFIRMED product rules. Other keys PROPOSED. |
+| ME — `medical-equipment` | `equipment_category`, `equipment_description`, `quantity`, `condition_description`, `manufacturer_or_model`, `price_amount_centimes` | PROPOSED; confirm whether make/model and quantity are required and publicly useful. |
+| BA — `commercial-assets` | `activity_description`, `components_description`, `asset_scope_description`, `price_amount_centimes`, `is_negotiable` | PROPOSED; do not expose confidential accounting, customer, employee, or contract records. |
 
 No project schema should require or expose a business name unless separately approved. Free-text descriptions need length limits and moderation.
 
@@ -158,16 +158,16 @@ No project schema should require or expose a business name unless separately app
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| RC — `commercial-shops-for-rent` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `rent_amount_dzd`, `rent_period`, `deposit_amount_dzd`, `is_negotiable` | PROPOSED; confirm deposit and rent-period semantics. |
-| AR — `apartments-for-rent` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `furnished_status`, `rent_amount_dzd`, `rent_period`, `deposit_amount_dzd` | PROPOSED; confirm furnished/deposit fields. |
-| RH — `independent-houses-for-rent` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `rent_amount_dzd`, `rent_period`, `deposit_amount_dzd` | PROPOSED; confirm house-specific features. |
-| WH — `wedding-halls-for-rent` | `area_m2`, `capacity_persons`, `hall_facilities`, `rent_amount_dzd`, `rent_period`, `booking_conditions` | PROPOSED; confirm whether pricing is per event/day/hour and define exact enum. |
+| RC — `commercial-shops-for-rent` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes`, `is_negotiable` | PROPOSED; confirm deposit and rent-period semantics. |
+| AR — `apartments-for-rent` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `furnished_status`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes` | PROPOSED; confirm furnished/deposit fields. |
+| RH — `independent-houses-for-rent` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes` | PROPOSED; confirm house-specific features. |
+| WH — `wedding-halls-for-rent` | `area_m2`, `capacity_persons`, `hall_facilities`, `rent_amount_centimes`, `rent_period`, `booking_conditions` | PROPOSED; confirm whether pricing is per event/day/hour and define exact enum. |
 
 ### 5.5 Under construction and reservation
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| CR — `reservation-contracts` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `advance_amount_dzd`, `total_price_dzd`, `payment_terms_description`, `expected_delivery_date` | Display of the advance amount is CONFIRMED. Remaining fields PROPOSED; avoid exposing buyer identity or signed contract scans. |
+| CR — `reservation-contracts` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `advance_amount_centimes`, `total_price_dzd`, `payment_terms_description`, `expected_delivery_date` | Display of the advance amount is CONFIRMED. Remaining fields PROPOSED; avoid exposing buyer identity or signed contract scans. |
 | VE — `plan-sales` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `total_price_dzd`, `payment_method_description`, `payment_stages`, `expected_delivery_date` | Display of payment method and stages is CONFIRMED. Shape of `payment_stages` and other fields PROPOSED; never expose buyer/payment account data. |
 
 Proposed `payment_stages` shape, pending approval:
@@ -175,7 +175,7 @@ Proposed `payment_stages` shape, pending approval:
 ```ts
 type PublicPaymentStage = {
   label: string;
-  amount_dzd?: number;
+  amount_centimes?: number;
   percentage?: number;
   due_description?: string;
 };
@@ -274,7 +274,7 @@ A public declaration must use attribution wording such as «صرّح صاحب ا
 - The application validates the complete section payload at approval/publication time and validates again when constructing the public read model.
 - Unknown keys are ignored for output and should cause a validation warning or rejection during publication, depending on the final migration policy.
 - Missing optional fields are omitted or returned as null consistently; they must not be fabricated.
-- Numeric values must be finite and within configured bounds. Money uses integer DZD. Area and frontage use positive numeric units with documented precision.
+- Numeric values must be finite and within configured bounds. Money is stored as integer centimes; display formatting is handled separately by the server. Area and frontage use positive numeric units with documented precision.
 - Strings are trimmed, length-limited, and escaped by normal UI rendering. URLs supplied by applicants are not accepted as image URLs.
 - A schema version without a registered validator is not publicly readable; fail closed rather than returning raw data.
 
