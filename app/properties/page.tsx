@@ -115,21 +115,21 @@ function Icon({ name, className = "h-6 w-6" }: { name: string; className?: strin
 
 export default async function PropertiesPage() {
   const hasDatabaseConnection = Boolean(process.env.RIWAQ_PUBLIC_DATABASE_URL?.trim());
-  let visibleCategorySlugs: Set<string> | undefined;
+  let publicCatalogue: { slug: string; sort_order: number }[] | undefined;
   let catalogueUnavailable = false;
 
   if (hasDatabaseConnection) {
     try {
       const catalogue = await getPublicCategories();
-      visibleCategorySlugs = new Set(catalogue.map((category) => category.slug));
+      publicCatalogue = catalogue.map((category) => ({ slug: category.slug, sort_order: category.sort_order }));
     } catch (error) {
       console.error("Unable to load the public category catalogue.", error);
-      visibleCategorySlugs = new Set();
+      publicCatalogue = [];
       catalogueUnavailable = true;
     }
   }
 
-  const visibleGroups = filterVisibleGroups(groups, visibleCategorySlugs);
+  const visibleGroups = filterVisibleGroups(groups, publicCatalogue);
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
