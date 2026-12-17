@@ -173,7 +173,7 @@ jobs:
       - name: Verify public and administrative API permission boundaries
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0017_application_api_permissions.sql
 
-      - name: Verify API-owner roles leave no migration-session membership
+      - name: Verify API-owner roles remain isolated from application and worker roles
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0017_neon_adapter_postconditions.sql
 
       - name: Apply inherited public price visibility correction
