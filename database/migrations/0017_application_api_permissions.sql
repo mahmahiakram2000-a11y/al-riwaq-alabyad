@@ -144,7 +144,6 @@ BEGIN
       l.category_code_snapshot,
       l.title,
       l.description,
-      l.listing_data,
       l.first_published_at,
       l.last_published_at,
       l.expires_at,
@@ -181,7 +180,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, app_api
 AS $function$
   SELECT jsonb_build_object(
-    'listing', to_jsonb(l) - 'request_id' - 'created_at' - 'updated_at',
+    'listing', to_jsonb(l) - 'request_id' - 'created_at' - 'updated_at' - 'listing_data',
     'category', jsonb_build_object(
       'slug', c.slug,
       'name', c.name,
@@ -384,6 +383,8 @@ COMMENT ON ROLE riwaq_public_api_owner IS
   'NOLOGIN owner of public read-only API functions; has SELECT only on public-display source tables.';
 COMMENT ON ROLE riwaq_admin_api_owner IS
   'NOLOGIN owner of administrative read-only API functions; has SELECT only and requires application admin permissions.';
+COMMENT ON FUNCTION app_api.public_get_listing(VARCHAR) IS
+  'Returns public listing metadata and approved public images only; raw listing_data is withheld until its field-level public whitelist is defined.';
 COMMENT ON FUNCTION app_api.admin_get_payment_review(UUID) IS
   'Returns private transfer proof metadata only after the authenticated admin context passes payments.view.';
 
