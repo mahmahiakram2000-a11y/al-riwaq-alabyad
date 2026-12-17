@@ -32,6 +32,9 @@ CREATE INDEX listings_public_location_idx
 -- the already granted public-image metadata columns. storage_path is never
 -- selected by a public API function.
 GRANT SELECT (id) ON public.attachments TO riwaq_public_api_owner;
+-- The new public API does not need original file names or private object paths.
+REVOKE SELECT (file_name, storage_path)
+  ON public.attachments FROM riwaq_public_api_owner;
 
 -- Recreate the public read surface as the function owner. This owner-scoped
 -- DDL also works with restricted managed-Postgres ownership boundaries.
