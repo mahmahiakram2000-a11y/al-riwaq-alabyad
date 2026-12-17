@@ -190,6 +190,12 @@ jobs:
       - name: Verify safe public listing read API and privacy boundaries
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0019_safe_public_listing_read_api.sql
 
+      - name: Apply least-privilege public image resolver
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0020_public_image_resolution_api.sql
+
+      - name: Verify public image resolver authorization and privacy boundaries
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0020_public_image_resolution_api.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
