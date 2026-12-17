@@ -21,6 +21,7 @@ DECLARE
   image_payment UUID := '00000000-0000-4000-8000-000000000603';
   image_other_listing UUID := '00000000-0000-4000-8000-000000000604';
   image_expired UUID := '00000000-0000-4000-8000-000000000605';
+  image_oversize UUID := '00000000-0000-4000-8000-000000000606';
   category_id UUID;
   group_name TEXT;
   category_name TEXT;
@@ -120,7 +121,10 @@ BEGIN
      'image/webp', 1000, TRUE, 0),
     (image_expired, listing_two, NULL, 'listing_image', 'public',
      'expired.webp', 'private/test/expired-image.webp',
-     'image/webp', 1000, FALSE, 1);
+     'image/webp', 1000, FALSE, 1),
+    (image_oversize, listing_one, NULL, 'listing_image', 'public',
+     'oversize.webp', 'private/test/oversize-image.webp',
+     'image/webp', 15728641, FALSE, 2);
 END;
 $fixture$;
 
@@ -278,6 +282,15 @@ BEGIN
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000606'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image one byte above the 15 MiB ceiling was resolved.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99999',
       gen_random_uuid()
     )
@@ -294,6 +307,76 @@ BEGIN
 END;
 $authorization$;
 
+RESET ROLE;
+
+-- The resolver must reject a publication period that has not started and
+-- must remain aligned with section/group visibility changes.
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET starts_at = statement_timestamp() + interval '1 day',
+    ends_at = statement_timestamp() + interval '2 days'
+WHERE listing_id = '00000000-0000-4000-8000-000000000501';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $visibility$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image for a not-yet-started publication was resolved.';
+  END IF;
+END;
+$visibility$;
+RESET ROLE;
+
+UPDATE public.listing_periods
+SET starts_at = statement_timestamp() - interval '1 day',
+    ends_at = statement_timestamp() + interval '30 days'
+WHERE listing_id = '00000000-0000-4000-8000-000000000501';
+
+UPDATE public.categories
+SET is_visible = FALSE
+WHERE slug = 'urban-land';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $hidden_section$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image in a hidden section was resolved.';
+  END IF;
+END;
+$hidden_section$;
+RESET ROLE;
+
+UPDATE public.categories
+SET is_visible = TRUE
+WHERE slug = 'urban-land';
+
+UPDATE public.categories
+SET is_active = FALSE
+WHERE slug = 'lands-for-sale';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $hidden_group$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image in an inactive parent group was resolved.';
+  END IF;
+END;
+$hidden_group$;
 RESET ROLE;
 
 ROLLBACK;
