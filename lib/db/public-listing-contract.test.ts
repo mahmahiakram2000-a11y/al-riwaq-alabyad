@@ -24,6 +24,20 @@ test("registers exactly the 18 seeded public property sections", () => {
   assert.equal(isRegisteredPublicSectionCode("XX"), false);
 });
 
+test("rejects reserved private field names even if mistakenly added to a schema", () => {
+  for (const schema of [
+    { applicant_phone: true },
+    { contact: { admin_notes: true } },
+    { images: { arrayOf: { storage_path: true } } },
+    { listing_data: true },
+  ]) {
+    assert.throws(
+      () => projectPublicObject({}, schema),
+      /Reserved private field cannot be public/,
+    );
+  }
+});
+
 test("projects only explicitly allowlisted scalar fields", () => {
   const schema: PublicFieldSchema = {
     title: true,
