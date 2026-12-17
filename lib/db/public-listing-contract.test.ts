@@ -6,6 +6,8 @@ import {
   PUBLIC_LISTING_SECTIONS,
   assertSupportedSchemaVersion,
   isRegisteredPublicSection,
+  isAllowedApplicantUploadType,
+  ALLOWED_APPLICANT_UPLOAD_TYPES,
   isRegisteredPublicSectionCode,
   projectPublicObject,
   type PublicFieldSchema,
@@ -25,12 +27,23 @@ test("registers exactly the 18 seeded public property sections", () => {
   assert.equal(isRegisteredPublicSectionCode("XX"), false);
 });
 
+test("allows only property photos and private publication-fee receipts as applicant uploads", () => {
+  assert.deepEqual(ALLOWED_APPLICANT_UPLOAD_TYPES, ["listing_image", "payment_proof"]);
+  assert.equal(isAllowedApplicantUploadType("listing_image"), true);
+  assert.equal(isAllowedApplicantUploadType("payment_proof"), true);
+  for (const forbidden of ["title_deed_scan", "ownership_document_scan", "survey_certificate_scan", "permit_scan", "property_contract_scan", "identity_document_scan", "legal_document_scan"]) {
+    assert.equal(isAllowedApplicantUploadType(forbidden), false);
+  }
+});
+
 test("rejects reserved private field names even if mistakenly added to a schema", () => {
   for (const schema of [
     { applicant_phone: true },
     { contact: { admin_notes: true } },
     { images: { arrayOf: { storage_path: true } } },
     { listing_data: true },
+    { title_deed_scan: true },
+    { legal_document_scan: true },
   ]) {
     assert.throws(
       () => projectPublicObject({}, schema),
