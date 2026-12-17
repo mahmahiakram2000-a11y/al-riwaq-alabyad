@@ -17,6 +17,9 @@ export interface CatalogueQuery {
   ): Promise<{ rows: T[] }>;
 }
 
+const EXPECTED_DATABASE_ROLE = "riwaq_app_public";
+const CURRENT_ROLE_SQL = "SELECT current_user AS role";
+
 const PUBLIC_CATEGORIES_SQL = `
   SELECT
     id,
@@ -34,8 +37,15 @@ const PUBLIC_CATEGORIES_SQL = `
 export async function fetchPublicCategories(
   database: CatalogueQuery,
 ): Promise<PublicCategory[]> {
+  const identity = await database.query<{ role: string }>(CURRENT_ROLE_SQL);
+  if (identity.rows[0]?.role !== EXPECTED_DATABASE_ROLE) {
+    throw new Error(
+      `Public catalogue connection must use ${EXPECTED_DATABASE_ROLE}; refusing database access.`,
+    );
+  }
+
   const result = await database.query<PublicCategory>(PUBLIC_CATEGORIES_SQL);
   return result.rows;
 }
 
-export { PUBLIC_CATEGORIES_SQL };
+export { CURRENT_ROLE_SQL, EXPECTED_DATABASE_ROLE, PUBLIC_CATEGORIES_SQL };
