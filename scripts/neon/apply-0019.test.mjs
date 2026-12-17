@@ -11,8 +11,8 @@ const canonicalSql = await readFile(migrationPath, "utf8");
 
 test("0019 adapter removes only outer transaction markers so postflight can precede commit", () => {
   const sql = buildNeon0019Sql(canonicalSql);
-  assert.ok(!/^\\s*BEGIN;/i.test(sql));
-  assert.ok(!/COMMIT;\\s*$/i.test(sql));
+  assert.ok(!sql.trimStart().startsWith("BEGIN;"));
+  assert.ok(!sql.trimEnd().endsWith("COMMIT;"));
   assert.match(sql, /SET LOCAL ROLE riwaq_public_api_owner;/);
   assert.match(sql, /REVOKE CREATE ON SCHEMA app_api FROM riwaq_public_api_owner;/);
 });
