@@ -12,7 +12,7 @@ This contract defines the exact data that may leave the server for an anonymous 
 2. the stored listing record and its flexible `listing_data` JSONB;
 3. the curated public representation returned to the website.
 
-The public website MUST NOT receive the raw `listing_data` JSONB, request details, request revisions, applicant records, payment records, administrative notes, proof-file metadata, or private storage object paths.
+The public website MUST NOT receive the raw `listing_data` JSONB, request details, request revisions, applicant records, payment records, administrative notes, proof-file metadata, legal-document files, or private storage object paths. The site does not request or accept uploads of property ownership deeds, survey certificates, permits, contracts, identity documents, or other sensitive property/legal documents.
 
 The contract is an allowlist, not a denylist: a field is public only when it is explicitly named in the relevant versioned section schema and mapped by the server/database API. Unknown JSON keys are never copied through.
 
@@ -36,7 +36,7 @@ Inspected source files:
 - A listing has database columns for `id`, `listing_number`, `title`, `description`, `listing_data`, `schema_version`, `listing_status`, publication timestamps and expiry.
 - `listing_data` is a JSON object, but the database does not currently validate its internal keys or per-section shape.
 - Request form answers are stored separately in `request_details.details`, with required `common` and `specific` JSON objects and a schema version. Revisions are immutable snapshots.
-- Attachments distinguish `listing_image` from `payment_proof`. Payment proofs are constrained to private visibility.
+- The only applicant-upload purposes are `listing_image` (property photographs) and `payment_proof` (publication-fee transfer receipt). Payment proofs are private. The site does not request uploads of property/legal documents.
 - `attachments.storage_path` is explicitly documented as a private storage object path, not a public URL.
 - The public API owner has narrow read access. It does not have direct access to applicant/request/payment tables.
 - Current `public_listings()` returns raw `listing_data`; current `public_listing_images()` returns `storage_path`. Both are unsuitable as browser-facing contracts and must be replaced or wrapped before live listing data is exposed.
@@ -132,7 +132,7 @@ The names below are proposed API keys in snake_case, not a claim that all applic
 | LI — `industrial-land` | `area_m2`, `frontage_m`, `industrial_zone_name`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; zoning and utility vocabulary need approval. |
 | LT — `tourist-land` | `area_m2`, `frontage_m`, `tourism_zone_description`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm tourism classification and public wording. |
 
-Legal-document statuses are text declarations only, for example a reviewed set of values such as `available`, `not_available`, `not_surveyed`, or `not_specified`. Exact enum keys and Arabic labels require approval. Do not expose document scans, registration numbers, owner names, or legal file paths.
+Legal-document statuses are owner declarations only. Use clear Arabic wording such as «صرّح صاحب الإعلان بتوفر دفتر عقاري» or «صرّح صاحب الإعلان بتوفر CC6». The platform does not inspect, collect, or authenticate these documents. Do not upload document scans or expose registration numbers, owner names, or legal file paths. These declarations must not be presented as verification by the platform.
 
 ### 5.2 Buildings for sale
 
@@ -216,7 +216,15 @@ A listing may enter any public list/detail response only if all of the following
 
 The public query must not trust `expires_at` alone; the active period row is authoritative. The same predicate must protect detail reads and image access. A listing code that is syntactically valid is not proof that the listing is public.
 
-## 8. Public image contract
+## 8. Upload and public image contract
+
+The applicant upload boundary is intentionally narrow:
+
+- `listing_image`: property photographs only. These may be shown publicly after moderation, explicit approval, and publication eligibility checks.
+- `payment_proof`: transfer receipt for the publication fee only. It is private and available only to authorized administration for manual verification.
+- No other upload purpose is accepted in this phase. In particular, no property ownership deed, land registry document, survey certificate, permit, contract, identity document, or other sensitive property/legal file is requested or accepted.
+- Legal/document status is collected as a text declaration by the advertiser, not as a file.
+
 
 The browser may receive only:
 
@@ -235,7 +243,7 @@ Rules:
 
 - Only `attachment_type = 'listing_image'`, `visibility = 'public'`, and an attachment linked to the requested listing may be returned.
 - The listing must pass the complete publication eligibility predicate.
-- `payment_proof` is never returned, even if corrupt legacy data violates an expected invariant.
+- `payment_proof` is never returned, even if corrupt legacy data violates an expected invariant. It remains private for administrative fee verification only.
 - Do not return `storage_path`, storage bucket names, provider credentials, signed storage URLs, original private object keys, or internal attachment metadata not listed above.
 - The application image route must re-check listing eligibility and image/listing association on every request before reading the object. It must fail closed.
 - Use an opaque attachment ID or another non-secret public identifier in the route. Guess-resistant IDs do not replace authorization checks.
@@ -253,10 +261,11 @@ The following data is PRIVATE / NEVER PUBLIC, even if it appears in a JSON objec
 - payment orders, claimed/verified payment amounts, transfer method/reference/date, payment status, admin notes;
 - payment proof file name, mime type, storage path, object key, or file bytes;
 - every private attachment and every attachment not explicitly approved as a public listing image;
+- any property/legal document file: the product does not request or accept such uploads in this phase;
 - database connection strings, role names/secrets, storage credentials, internal UUIDs unless explicitly required server-side;
 - legal-document scans, personal identity documents, title deed scans, contracts, and other supporting evidence.
 
-A public declaration such as “دفتر عقاري متوفر” may be displayed only as a moderated status field and with a fixed disclaimer that the site has not certified its authenticity or legal validity.
+A public declaration must use attribution wording such as «صرّح صاحب الإعلان بتوفر دفتر عقاري». The platform does not collect or inspect the document and does not certify its authenticity, ownership, or legal validity. Do not imply that an administrator verified the document merely because the listing was reviewed.
 
 ## 10. Versioning and validation
 
@@ -305,13 +314,13 @@ These items are intentionally not guessed:
 
 1. **Canonical location catalog — DECIDED:** use `data/algeria-locations.json`; store wilaya/commune codes as strings on listings, resolve names from the catalog, and validate parent membership without code-prefix inference. Do not create duplicate location tables now.
 2. **WhatsApp contact — DECIDED:** do not reuse `applicants.phone_number`. Add listing-level `public_whatsapp_number`, `public_whatsapp_consent_at`, and `public_whatsapp_consent_version` fields in the future schema. The applicant may optionally provide a separate public contact number and explicit consent; an administrator reviews and copies/approves it onto the listing. No consent means no public contact link. The public read API returns only a server-generated `whatsapp_url`, never the raw applicant phone. This does not enable automated WhatsApp messaging.
-3. **Final section form fields:** review/approve each PROPOSED field above against the eventual 18 section-specific forms.
-4. **Money semantics:** sale price, monthly rent, per-event rent, deposit, advance, and installment stage amounts must have distinct documented meanings.
-5. **Legal-status vocabulary:** approve the public status values and Arabic labels; no document scans or raw legal identifiers.
-6. **Image storage provider and route:** choose provider, private bucket/object policy, server credential handling, response cache rules, and revocation behavior.
-7. **Detail route identifier:** confirm whether public URLs use the permanent listing code, with UUID lookup performed only on the server.
+3. **Section field sets — APPROVED IN PRINCIPLE:** the proposed 18-section fields in section 5 are accepted as the public-data baseline. Each field still requires a matching input source, validation, and deterministic schema test when the section forms are implemented; fields that do not exist in the approved form must not be fabricated.
+4. **Money semantics — DECIDED:** store money as integer centimes (no floating-point money). Sale prices are total property prices; ordinary rent is a monthly amount; wedding-hall rent is per event/booking. Deposits and advances are separate amounts and never merged into the advertised price. CR displays the advance separately from the total price. VE payment stages expose only their public label, amount or percentage (as defined by the source), and due description; no bank/payment references.
+5. **Legal-status vocabulary — DECIDED:** document status is a seller declaration, not platform verification. Public wording must attribute it to the advertiser, e.g. «صرّح صاحب الإعلان بتوفر دفتر عقاري» or «صرّح صاحب الإعلان بتوفر CC6». No legal/property document files are requested or accepted.
+6. **Upload and image storage — DECIDED PRODUCT BOUNDARY / PROVIDER UNRESOLVED:** only property photographs (`listing_image`) and publication-fee transfer receipts (`payment_proof`) may be uploaded. Property/legal documents are not accepted. Payment receipts remain private. Public listing images use an application-mediated route that rechecks listing eligibility and image association. The storage provider, private bucket/object policy, server credential handling, and cache invalidation implementation remain provider-neutral and unresolved; do not provision a provider in this phase.
+7. **Public detail identifier — DECIDED:** public detail URLs use the permanent listing code (e.g. `LU-00001`). Resolve the internal UUID server-side; do not expose the UUID in public URLs or responses.
 
-No migration should be authored until these decisions are settled sufficiently to write deterministic tests.
+These decisions are sufficient to continue contract tests. They do not authorize migration 0019, a storage-provider choice, a live database connection, or any Neon change.
 
 ## 13. Out of scope for this contract
 
@@ -325,4 +334,4 @@ No migration should be authored until these decisions are settled sufficiently t
 
 ## 14. Adopted decisions and remaining review
 
-The canonical location catalog and separate, consent-based public WhatsApp contact decisions have been approved. The remaining open decisions are the final section-specific field sets, money semantics, legal-status vocabulary, image storage provider/mediated route, and public detail identifier. The contract remains a review draft: no section allowlist is enabled by this document alone, and no migration or live database change is authorized.
+The canonical location catalog, separate consent-based WhatsApp contact, proposed section field baseline, money semantics, seller-declared legal-status wording, restricted upload purposes, provider-neutral mediated image route, and permanent listing-code detail URL have been approved. The contract remains a specification only: no section allowlist is wired into a live API, and no migration or live database change is authorized.
