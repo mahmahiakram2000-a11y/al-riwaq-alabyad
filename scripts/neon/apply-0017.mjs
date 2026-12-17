@@ -29,17 +29,18 @@ ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
 
   let adapted = canonicalSql.replace(roleBlock, neonRoleBlock);
 
-  const finalOwnerTransfer = `ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO riwaq_admin_api_owner;`;
-  if (adapted.split(finalOwnerTransfer).length !== 2) {
-    throw new Error("0017 final ownership transfer changed; review the Neon adapter before applying.");
+  const commitMarker = "COMMIT;";
+  if (adapted.split(commitMarker).length !== 2) {
+    throw new Error("0017 transaction terminator changed; review the Neon adapter before applying.");
   }
 
   adapted = adapted.replace(
-    finalOwnerTransfer,
-    `${finalOwnerTransfer}
+    commitMarker,
+    `-- Keep temporary membership until all ownership-dependent COMMENT statements finish.
+-- Remove the migration executor from both API-owner roles before committing.
+REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER;
 
--- Do not leave the migration executor as a member of either API owner role.
-REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER;`
+${commitMarker}`
   );
 
   return adapted;
