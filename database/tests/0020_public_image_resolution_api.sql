@@ -7,20 +7,20 @@ SET LOCAL session_replication_role = replica;
 
 DO $fixture$
 DECLARE
-  applicant_one UUID := gen_random_uuid();
-  applicant_two UUID := gen_random_uuid();
-  request_one UUID := gen_random_uuid();
-  request_two UUID := gen_random_uuid();
-  order_one UUID := gen_random_uuid();
-  order_two UUID := gen_random_uuid();
-  payment_one UUID := gen_random_uuid();
-  listing_one UUID := gen_random_uuid();
-  listing_two UUID := gen_random_uuid();
-  image_public UUID := gen_random_uuid();
-  image_private UUID := gen_random_uuid();
-  image_payment UUID := gen_random_uuid();
-  image_other_listing UUID := gen_random_uuid();
-  image_expired UUID := gen_random_uuid();
+  applicant_one UUID := '00000000-0000-4000-8000-000000000101';
+  applicant_two UUID := '00000000-0000-4000-8000-000000000102';
+  request_one UUID := '00000000-0000-4000-8000-000000000201';
+  request_two UUID := '00000000-0000-4000-8000-000000000202';
+  order_one UUID := '00000000-0000-4000-8000-000000000301';
+  order_two UUID := '00000000-0000-4000-8000-000000000302';
+  payment_one UUID := '00000000-0000-4000-8000-000000000401';
+  listing_one UUID := '00000000-0000-4000-8000-000000000501';
+  listing_two UUID := '00000000-0000-4000-8000-000000000502';
+  image_public UUID := '00000000-0000-4000-8000-000000000601';
+  image_private UUID := '00000000-0000-4000-8000-000000000602';
+  image_payment UUID := '00000000-0000-4000-8000-000000000603';
+  image_other_listing UUID := '00000000-0000-4000-8000-000000000604';
+  image_expired UUID := '00000000-0000-4000-8000-000000000605';
   category_id UUID;
   group_name TEXT;
   category_name TEXT;
@@ -231,21 +231,19 @@ BEGIN
   SELECT * INTO result_row
   FROM app_api.resolve_public_listing_image(
     'LU-99201',
-    (SELECT id FROM public.attachments
-     WHERE storage_path = 'private/test/public-image.webp')
+    '00000000-0000-4000-8000-000000000601'::uuid
   );
 
-  IF result_row.storage_path <> 'private/test/public-image.webp'
-     OR result_row.mime_type <> 'image/webp'
-     OR result_row.file_size_bytes <> 15728640 THEN
+  IF result_row.storage_path IS DISTINCT FROM 'private/test/public-image.webp'
+     OR result_row.mime_type IS DISTINCT FROM 'image/webp'
+     OR result_row.file_size_bytes IS DISTINCT FROM 15728640 THEN
     RAISE EXCEPTION 'Eligible image at the exact 15 MiB ceiling was not resolved correctly.';
   END IF;
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99201',
-      (SELECT id FROM public.attachments
-       WHERE storage_path = 'private/test/private-image.webp')
+      '00000000-0000-4000-8000-000000000602'::uuid
     )
   ) THEN
     RAISE EXCEPTION 'Private image was resolved.';
@@ -254,8 +252,7 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99201',
-      (SELECT id FROM public.attachments
-       WHERE storage_path = 'private/test/payment-proof.pdf')
+      '00000000-0000-4000-8000-000000000603'::uuid
     )
   ) THEN
     RAISE EXCEPTION 'Payment proof was resolved.';
@@ -264,8 +261,7 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99201',
-      (SELECT id FROM public.attachments
-       WHERE storage_path = 'private/test/other-listing.webp')
+      '00000000-0000-4000-8000-000000000604'::uuid
     )
   ) THEN
     RAISE EXCEPTION 'An image belonging to another listing was resolved.';
@@ -274,8 +270,7 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99202',
-      (SELECT id FROM public.attachments
-       WHERE storage_path = 'private/test/expired-image.webp')
+      '00000000-0000-4000-8000-000000000605'::uuid
     )
   ) THEN
     RAISE EXCEPTION 'An image from an expired publication period was resolved.';
