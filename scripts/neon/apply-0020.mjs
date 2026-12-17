@@ -97,7 +97,7 @@ export function buildNeon0020Sql(canonicalSql) {
     .slice(canonicalSql.indexOf("BEGIN;") + "BEGIN;".length,
       canonicalSql.lastIndexOf("COMMIT;"))
     .trim();
-  const withoutRoleAlter = withoutOuterTransaction.replace(roleAlter, "ALTER ROLE riwaq_public_image_api_owner NOINHERIT;");
+  const withoutRoleAlter = withoutOuterTransaction.replace(roleAlter, "ALTER ROLE riwaq_public_image_api_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;");
   const withoutMembershipRevoke = withoutRoleAlter.replace(
     "REVOKE riwaq_public_image_api_owner FROM CURRENT_USER;",
     "-- Retain Neon-managed SET-only membership; postflight verifies INHERIT=FALSE and ADMIN=FALSE."
@@ -125,7 +125,6 @@ export function assertNeonTarget({ connectionString, projectId, branchId, endpoi
   }
   const match = endpoints.find((endpoint) =>
     endpoint.branch_id === branchId &&
-    endpoint.project_id === projectId &&
     endpoint.host?.toLowerCase() === parsed.hostname.toLowerCase()
   );
   if (!match) {
