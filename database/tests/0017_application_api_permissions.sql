@@ -159,12 +159,26 @@ VALUES (
   TRUE
 );
 
+INSERT INTO public.admin_roles (role_key, role_name, description)
+VALUES (
+  'migration_0017_test_role',
+  'Migration 0017 Test Role',
+  'Disposable role used only by the migration integration test.'
+);
+
+INSERT INTO public.admin_role_permissions (admin_role_id, admin_permission_id)
+SELECT r.id, p.id
+FROM public.admin_roles r
+JOIN public.admin_permissions p
+  ON p.permission_key IN ('dashboard.view', 'requests.view')
+WHERE r.role_key = 'migration_0017_test_role';
+
 INSERT INTO public.admin_user_roles (admin_user_id, admin_role_id)
 SELECT u.id, r.id
 FROM public.admin_users u
 CROSS JOIN public.admin_roles r
 WHERE u.email = 'migration-0017-owner@example.invalid'
-  AND r.role_key = 'owner';
+  AND r.role_key = 'migration_0017_test_role';
 
 -- Capture the fixture identity before switching to the restricted application role.
 SELECT id AS test_admin_id FROM public.admin_users
@@ -192,11 +206,20 @@ SELECT app_api.admin_get_dashboard_summary();
 SELECT app_api.admin_list_requests(NULL, 10, 0);
 RESET ROLE;
 
--- Remove only the fixture account from this disposable test database.
+-- Deactivate the fixture identity. Administrative identities are intentionally
+-- non-deletable; the disposable database is discarded after this workflow.
+UPDATE public.admin_users
+SET is_active = FALSE
+WHERE email = 'migration-0017-owner@example.invalid';
 DELETE FROM public.admin_user_roles
 WHERE admin_user_id = (
   SELECT id FROM public.admin_users
   WHERE email = 'migration-0017-owner@example.invalid'
 );
-DELETE FROM public.admin_users
-WHERE email = 'migration-0017-owner@example.invalid';
+DELETE FROM public.admin_role_permissions
+WHERE admin_role_id = (
+  SELECT id FROM public.admin_roles
+  WHERE role_key = 'migration_0017_test_role'
+);
+DELETE FROM public.admin_roles
+WHERE role_key = 'migration_0017_test_role';
