@@ -21,7 +21,8 @@ test("Neon adapter grants SET ROLE only to the migration session and revokes it"
   assert.match(sql, /GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER;/);
   assert.match(sql, /REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER;/);
   assert.ok(sql.indexOf("GRANT riwaq_public_api_owner") < sql.indexOf("ALTER FUNCTION app_api.public_categories() OWNER TO"));
-  assert.ok(sql.indexOf("ALTER FUNCTION app_api.admin_set_request_status") < sql.indexOf("REVOKE riwaq_public_api_owner"));
+  assert.ok(sql.lastIndexOf("COMMENT ON FUNCTION") < sql.indexOf("REVOKE riwaq_public_api_owner"));
+  assert.ok(sql.indexOf("REVOKE riwaq_public_api_owner") < sql.lastIndexOf("COMMIT;"));
 });
 
 test("Neon adapter preserves canonical API definitions and grants", () => {
