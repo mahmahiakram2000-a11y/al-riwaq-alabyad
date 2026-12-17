@@ -266,9 +266,6 @@ AS $function$
   ORDER BY a.is_primary DESC, a.sort_order, a.uploaded_at, a.id;
 $function$;
 
-RESET ROLE;
-
-REVOKE CREATE ON SCHEMA app_api FROM riwaq_public_api_owner;
 REVOKE ALL ON FUNCTION
   app_api.public_listing_page(VARCHAR, VARCHAR, VARCHAR, INTEGER, INTEGER),
   app_api.public_listings_count(VARCHAR, VARCHAR, VARCHAR),
@@ -291,5 +288,10 @@ COMMENT ON FUNCTION app_api.public_listing_detail(VARCHAR) IS
   'Public listing detail lookup by permanent listing number. Returns shared fields only and an empty public_features object until section schemas are approved; never returns raw listing_data or internal UUIDs.';
 COMMENT ON FUNCTION app_api.public_listing_images(VARCHAR) IS
   'Returns opaque image IDs and safe display metadata for eligible public listing_image attachments only. Never returns storage paths, object keys, or payment proofs.';
+
+RESET ROLE;
+
+-- Revoke the temporary schema-creation grant as the grantor.
+REVOKE CREATE ON SCHEMA app_api FROM riwaq_public_api_owner;
 
 COMMIT;
