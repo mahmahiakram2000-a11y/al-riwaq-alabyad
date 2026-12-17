@@ -21,7 +21,7 @@ The application roles are never made members of API-owner or worker roles. The
 public/admin API function definitions, table grants, fixed search paths, and
 explicit application function grants come from the canonical migration unchanged.
 
-The adapter fails closed if the canonical migration's expected role-attribute block changes. Its unit tests check the transformed
+The adapter fails closed if the canonical migration's expected role-attribute block or final API ownership-transfer statement changes. Its unit tests check the transformed
 SQL without requiring a database.
 
 ## Apply (only after separate approval)
