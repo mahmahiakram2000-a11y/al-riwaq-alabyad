@@ -12,7 +12,7 @@ This contract defines the exact data that may leave the server for an anonymous 
 2. the stored listing record and its flexible `listing_data` JSONB;
 3. the curated public representation returned to the website.
 
-The public website MUST NOT receive the raw `listing_data` JSONB, request details, request revisions, applicant records, payment records, administrative notes, proof-file metadata, or private storage object paths.
+The public website MUST NOT receive the raw `listing_data` JSONB, request details, request revisions, applicant records, payment records, administrative notes, proof-file metadata, legal-document files, or private storage object paths. The site does not request or accept uploads of property ownership deeds, survey certificates, permits, contracts, identity documents, or other sensitive property/legal documents.
 
 The contract is an allowlist, not a denylist: a field is public only when it is explicitly named in the relevant versioned section schema and mapped by the server/database API. Unknown JSON keys are never copied through.
 
@@ -36,7 +36,7 @@ Inspected source files:
 - A listing has database columns for `id`, `listing_number`, `title`, `description`, `listing_data`, `schema_version`, `listing_status`, publication timestamps and expiry.
 - `listing_data` is a JSON object, but the database does not currently validate its internal keys or per-section shape.
 - Request form answers are stored separately in `request_details.details`, with required `common` and `specific` JSON objects and a schema version. Revisions are immutable snapshots.
-- Attachments distinguish `listing_image` from `payment_proof`. Payment proofs are constrained to private visibility.
+- The only applicant-upload purposes are `listing_image` (property photographs) and `payment_proof` (publication-fee transfer receipt). Payment proofs are private. The site does not request uploads of property/legal documents.
 - `attachments.storage_path` is explicitly documented as a private storage object path, not a public URL.
 - The public API owner has narrow read access. It does not have direct access to applicant/request/payment tables.
 - Current `public_listings()` returns raw `listing_data`; current `public_listing_images()` returns `storage_path`. Both are unsuitable as browser-facing contracts and must be replaced or wrapped before live listing data is exposed.
@@ -99,13 +99,13 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `first_published_at` | ISO timestamp | CONFIRMED | Existing publication timestamp. |
 | `last_published_at` | ISO timestamp | CONFIRMED | Existing latest publication timestamp. |
 | `expires_at` | ISO timestamp | CONFIRMED | Existing expiry timestamp; only return for a currently eligible listing. |
-| `wilaya_code` | string | PROPOSED | Standardized code used for filtering; exact source/storage mapping to be decided. |
-| `wilaya_name` | string | PROPOSED | Public display name. |
-| `commune_code` | string | PROPOSED | Must belong to the selected wilaya. |
-| `commune_name` | string | PROPOSED | Public display name. |
+| `wilaya_code` | string | CONFIRMED DESIGN | Stored as a string code from the canonical `data/algeria-locations.json` catalog. |
+| `wilaya_name` | string | DERIVED | Resolved server-side from the canonical catalog; do not accept a client-supplied display name as authority. |
+| `commune_code` | string | CONFIRMED DESIGN | Stored as a string code and validated as a child of the selected wilaya in the canonical catalog. |
+| `commune_name` | string | DERIVED | Resolved server-side from the canonical catalog. |
 | `locality` | string or null | PROPOSED | Neighborhood/area label; not a substitute for the structured wilaya/commune fields. |
 | `area_m2` | number or null | PROPOSED | Shared summary area when meaningful for the section. |
-| `price_amount_dzd` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
+| `price_amount_centimes` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
 | `price_period` | enum or null | PROPOSED | e.g. `total`, `monthly`, `per_event`; exact allowed values need product approval. |
 
 No public response may contain database UUIDs unless a specific route design requires them. Prefer the permanent listing code as the public route identifier; internal UUIDs remain server-side.
@@ -116,7 +116,7 @@ No public response may contain database UUIDs unless a specific route design req
 |---|---|---|---|
 | `public_features` | section-specific object | PROPOSED | Constructed from that section's allowlist only. |
 | `public_disclaimer` | fixed server-authored text or null | PROPOSED | Used for legal-document declaration caveats; never applicant-authored policy text. |
-| `whatsapp_contact` | normalized phone string or null | UNRESOLVED | WhatsApp-only contact is agreed, but current public API owner cannot read applicant/request phone data and listings have no dedicated public-contact column. Must be deliberately modeled and consented; never infer from private applicant records. |
+| `whatsapp_url` | URL string or null | CONFIRMED DESIGN | Optional public contact, independent from the applicant phone. A dedicated listing-level number is stored only after explicit consent; administration reviews it before publication. The public API returns a server-generated `wa.me` URL only when consent and listing eligibility are valid; never return or copy the applicant's private phone. |
 | `images` | array of `PublicListingImage` | PROPOSED | Contains opaque image IDs or mediated URLs, never storage paths. |
 
 ## 5. Section-specific allowlist registry
@@ -127,30 +127,30 @@ The names below are proposed API keys in snake_case, not a claim that all applic
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| LU — `urban-land` | `area_m2`, `frontage_m`, `ownership_document_status`, `survey_status`, `permit_status`, `water_connection`, `electricity_connection`, `gas_connection`, `sewer_connection`, `price_amount_dzd`, `is_negotiable` | Area and frontage are CONFIRMED product requirements. Other fields are PROPOSED and require final enum/value definitions. No separate detailed-location field. |
-| LA — `agricultural-land` | `area_m2`, `land_use_description`, `water_source`, `ownership_document_status`, `survey_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm which infrastructure/legal fields belong in the final form. |
-| LI — `industrial-land` | `area_m2`, `frontage_m`, `industrial_zone_name`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; zoning and utility vocabulary need approval. |
-| LT — `tourist-land` | `area_m2`, `frontage_m`, `tourism_zone_description`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm tourism classification and public wording. |
+| LU — `urban-land` | `area_m2`, `frontage_m`, `ownership_document_status`, `survey_status`, `permit_status`, `water_connection`, `electricity_connection`, `gas_connection`, `sewer_connection`, `price_amount_centimes`, `is_negotiable` | Area and frontage are CONFIRMED product requirements. Other fields are PROPOSED and require final enum/value definitions. No separate detailed-location field. |
+| LA — `agricultural-land` | `area_m2`, `land_use_description`, `water_source`, `ownership_document_status`, `survey_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm which infrastructure/legal fields belong in the final form. |
+| LI — `industrial-land` | `area_m2`, `frontage_m`, `industrial_zone_name`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; zoning and utility vocabulary need approval. |
+| LT — `tourist-land` | `area_m2`, `frontage_m`, `tourism_zone_description`, `permitted_use_description`, `utility_connections`, `ownership_document_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm tourism classification and public wording. |
 
-Legal-document statuses are text declarations only, for example a reviewed set of values such as `available`, `not_available`, `not_surveyed`, or `not_specified`. Exact enum keys and Arabic labels require approval. Do not expose document scans, registration numbers, owner names, or legal file paths.
+Legal-document statuses are owner declarations only. Use clear Arabic wording such as «صرّح صاحب الإعلان بتوفر دفتر عقاري» or «صرّح صاحب الإعلان بتوفر CC6». The platform does not inspect, collect, or authenticate these documents. Do not upload document scans or expose registration numbers, owner names, or legal file paths. These declarations must not be presented as verification by the platform.
 
 ### 5.2 Buildings for sale
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| AP — `apartments-for-sale` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `has_elevator`, `finishing_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm whether room counts and finishing status are part of the final form. |
-| HS — `independent-houses-for-sale` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `finishing_status`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm areas and facilities. |
-| CS — `commercial-shops-for-sale` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `utilities`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm shop-specific features. |
-| SO — `service-offices-for-sale` | `area_m2`, `floor_number`, `room_count`, `service_use_description`, `utilities`, `price_amount_dzd`, `is_negotiable` | PROPOSED; confirm office-specific features. |
+| AP — `apartments-for-sale` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `has_elevator`, `finishing_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm whether room counts and finishing status are part of the final form. |
+| HS — `independent-houses-for-sale` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `finishing_status`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm areas and facilities. |
+| CS — `commercial-shops-for-sale` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `utilities`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm shop-specific features. |
+| SO — `service-offices-for-sale` | `area_m2`, `floor_number`, `room_count`, `service_use_description`, `utilities`, `price_amount_centimes`, `is_negotiable` | PROPOSED; confirm office-specific features. |
 
 ### 5.3 Projects and commercial assets for sale
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| IP — `investment-projects` | `activity_description`, `components_description`, `land_area_m2`, `built_area_m2`, `project_capacity_description`, `price_amount_dzd`, `is_negotiable` | PROPOSED; distinguish verified facts from seller declarations. |
-| FP — `agricultural-projects` | `activity_description`, `components_description`, `land_area_m2`, `water_source`, `price_amount_dzd`, `is_negotiable` | Existing/integrated project requirement, free-text activity and components, and omission of operational-status field are CONFIRMED product rules. Other keys PROPOSED. |
-| ME — `medical-equipment` | `equipment_category`, `equipment_description`, `quantity`, `condition_description`, `manufacturer_or_model`, `price_amount_dzd` | PROPOSED; confirm whether make/model and quantity are required and publicly useful. |
-| BA — `commercial-assets` | `activity_description`, `components_description`, `asset_scope_description`, `price_amount_dzd`, `is_negotiable` | PROPOSED; do not expose confidential accounting, customer, employee, or contract records. |
+| IP — `investment-projects` | `activity_description`, `components_description`, `land_area_m2`, `built_area_m2`, `project_capacity_description`, `price_amount_centimes`, `is_negotiable` | PROPOSED; distinguish verified facts from seller declarations. |
+| FP — `agricultural-projects` | `activity_description`, `components_description`, `land_area_m2`, `water_source`, `price_amount_centimes`, `is_negotiable` | Existing/integrated project requirement, free-text activity and components, and omission of operational-status field are CONFIRMED product rules. Other keys PROPOSED. |
+| ME — `medical-equipment` | `equipment_category`, `equipment_description`, `quantity`, `condition_description`, `manufacturer_or_model`, `price_amount_centimes` | PROPOSED; confirm whether make/model and quantity are required and publicly useful. |
+| BA — `commercial-assets` | `activity_description`, `components_description`, `asset_scope_description`, `price_amount_centimes`, `is_negotiable` | PROPOSED; do not expose confidential accounting, customer, employee, or contract records. |
 
 No project schema should require or expose a business name unless separately approved. Free-text descriptions need length limits and moderation.
 
@@ -158,24 +158,24 @@ No project schema should require or expose a business name unless separately app
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| RC — `commercial-shops-for-rent` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `rent_amount_dzd`, `rent_period`, `deposit_amount_dzd`, `is_negotiable` | PROPOSED; confirm deposit and rent-period semantics. |
-| AR — `apartments-for-rent` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `furnished_status`, `rent_amount_dzd`, `rent_period`, `deposit_amount_dzd` | PROPOSED; confirm furnished/deposit fields. |
-| RH — `independent-houses-for-rent` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `rent_amount_dzd`, `rent_period`, `deposit_amount_dzd` | PROPOSED; confirm house-specific features. |
-| WH — `wedding-halls-for-rent` | `area_m2`, `capacity_persons`, `hall_facilities`, `rent_amount_dzd`, `rent_period`, `booking_conditions` | PROPOSED; confirm whether pricing is per event/day/hour and define exact enum. |
+| RC — `commercial-shops-for-rent` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes`, `is_negotiable` | PROPOSED; confirm deposit and rent-period semantics. |
+| AR — `apartments-for-rent` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `furnished_status`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes` | PROPOSED; confirm furnished/deposit fields. |
+| RH — `independent-houses-for-rent` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes` | PROPOSED; confirm house-specific features. |
+| WH — `wedding-halls-for-rent` | `area_m2`, `capacity_persons`, `hall_facilities`, `rent_amount_centimes`, `rent_period`, `booking_conditions` | PROPOSED; confirm whether pricing is per event/day/hour and define exact enum. |
 
 ### 5.5 Under construction and reservation
 
 | Code / slug | Proposed public fields | Status and notes |
 |---|---|---|
-| CR — `reservation-contracts` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `advance_amount_dzd`, `total_price_dzd`, `payment_terms_description`, `expected_delivery_date` | Display of the advance amount is CONFIRMED. Remaining fields PROPOSED; avoid exposing buyer identity or signed contract scans. |
-| VE — `plan-sales` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `total_price_dzd`, `payment_method_description`, `payment_stages`, `expected_delivery_date` | Display of payment method and stages is CONFIRMED. Shape of `payment_stages` and other fields PROPOSED; never expose buyer/payment account data. |
+| CR — `reservation-contracts` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `advance_amount_centimes`, `total_price_centimes`, `payment_terms_description`, `expected_delivery_date` | Display of the advance amount is CONFIRMED. Remaining fields PROPOSED; avoid exposing buyer identity or signed contract scans. |
+| VE — `plan-sales` | `project_name_or_label`, `unit_type`, `unit_reference`, `unit_area_m2`, `total_price_centimes`, `payment_method_description`, `payment_stages`, `expected_delivery_date` | Display of payment method and stages is CONFIRMED. Shape of `payment_stages` and other fields PROPOSED; never expose buyer/payment account data. |
 
 Proposed `payment_stages` shape, pending approval:
 
 ```ts
 type PublicPaymentStage = {
   label: string;
-  amount_dzd?: number;
+  amount_centimes?: number;
   percentage?: number;
   due_description?: string;
 };
@@ -201,7 +201,7 @@ Rules:
 4. The `total` count must not include hidden, inactive, expired, paused, withdrawn, sold, or rented listings.
 5. Use stable ordering with a unique tiebreaker so pagination does not duplicate/skip rows when timestamps match.
 
-Exact location source fields and whether location data is stored in `listing_data.common` or normalized columns remain UNRESOLVED. The final design must choose one canonical source before migration 0019.
+**Decision adopted:** `data/algeria-locations.json` is the single canonical application catalog for wilaya/commune identity and parent membership. Do not duplicate the catalog in database lookup tables at this stage. Store wilaya and commune codes as strings on the listing (the exact column names are to be settled in the migration design); resolve display names server-side from the JSON catalog. Validate that the selected commune is a child of the selected wilaya using the actual parent relationship in the JSON. Never infer the wilaya from a commune-code prefix: commune codes are not reliably prefixed by the current wilaya code. Add catalog provenance/version metadata and automated integrity tests for 69 wilayas, 1,541 communes, uniqueness, and parent membership. If the canonical catalog changes, review its provenance and tests in the same change.
 
 ## 7. Publication eligibility predicate
 
@@ -216,7 +216,15 @@ A listing may enter any public list/detail response only if all of the following
 
 The public query must not trust `expires_at` alone; the active period row is authoritative. The same predicate must protect detail reads and image access. A listing code that is syntactically valid is not proof that the listing is public.
 
-## 8. Public image contract
+## 8. Upload and public image contract
+
+The applicant upload boundary is intentionally narrow:
+
+- `listing_image`: property photographs only. These may be shown publicly after moderation, explicit approval, and publication eligibility checks.
+- `payment_proof`: transfer receipt for the publication fee only. It is private and available only to authorized administration for manual verification.
+- No other upload purpose is accepted in this phase. In particular, no property ownership deed, land registry document, survey certificate, permit, contract, identity document, or other sensitive property/legal file is requested or accepted.
+- Legal/document status is collected as a text declaration by the advertiser, not as a file.
+
 
 The browser may receive only:
 
@@ -235,7 +243,7 @@ Rules:
 
 - Only `attachment_type = 'listing_image'`, `visibility = 'public'`, and an attachment linked to the requested listing may be returned.
 - The listing must pass the complete publication eligibility predicate.
-- `payment_proof` is never returned, even if corrupt legacy data violates an expected invariant.
+- `payment_proof` is never returned, even if corrupt legacy data violates an expected invariant. It remains private for administrative fee verification only.
 - Do not return `storage_path`, storage bucket names, provider credentials, signed storage URLs, original private object keys, or internal attachment metadata not listed above.
 - The application image route must re-check listing eligibility and image/listing association on every request before reading the object. It must fail closed.
 - Use an opaque attachment ID or another non-secret public identifier in the route. Guess-resistant IDs do not replace authorization checks.
@@ -253,10 +261,11 @@ The following data is PRIVATE / NEVER PUBLIC, even if it appears in a JSON objec
 - payment orders, claimed/verified payment amounts, transfer method/reference/date, payment status, admin notes;
 - payment proof file name, mime type, storage path, object key, or file bytes;
 - every private attachment and every attachment not explicitly approved as a public listing image;
+- any property/legal document file: the product does not request or accept such uploads in this phase;
 - database connection strings, role names/secrets, storage credentials, internal UUIDs unless explicitly required server-side;
 - legal-document scans, personal identity documents, title deed scans, contracts, and other supporting evidence.
 
-A public declaration such as “دفتر عقاري متوفر” may be displayed only as a moderated status field and with a fixed disclaimer that the site has not certified its authenticity or legal validity.
+A public declaration must use attribution wording such as «صرّح صاحب الإعلان بتوفر دفتر عقاري». The platform does not collect or inspect the document and does not certify its authenticity, ownership, or legal validity. Do not imply that an administrator verified the document merely because the listing was reviewed.
 
 ## 10. Versioning and validation
 
@@ -265,7 +274,7 @@ A public declaration such as “دفتر عقاري متوفر” may be display
 - The application validates the complete section payload at approval/publication time and validates again when constructing the public read model.
 - Unknown keys are ignored for output and should cause a validation warning or rejection during publication, depending on the final migration policy.
 - Missing optional fields are omitted or returned as null consistently; they must not be fabricated.
-- Numeric values must be finite and within configured bounds. Money uses integer DZD. Area and frontage use positive numeric units with documented precision.
+- Numeric values must be finite and within configured bounds. Money is stored as integer centimes; display formatting is handled separately by the server. Area and frontage use positive numeric units with documented precision.
 - Strings are trimmed, length-limited, and escaped by normal UI rendering. URLs supplied by applicants are not accepted as image URLs.
 - A schema version without a registered validator is not publicly readable; fail closed rather than returning raw data.
 
@@ -303,15 +312,15 @@ The test suite must contain at least one positive fixture and negative privacy/v
 
 These items are intentionally not guessed:
 
-1. **Canonical location storage:** exact wilaya/commune codes and names, and whether they live in normalized columns or in `listing_data.common`.
-2. **WhatsApp contact:** where the public-consented contact number is stored, who may set it, and whether it may differ from the applicant's private phone number.
-3. **Final section form fields:** review/approve each PROPOSED field above against the eventual 18 section-specific forms.
-4. **Money semantics:** sale price, monthly rent, per-event rent, deposit, advance, and installment stage amounts must have distinct documented meanings.
-5. **Legal-status vocabulary:** approve the public status values and Arabic labels; no document scans or raw legal identifiers.
-6. **Image storage provider and route:** choose provider, private bucket/object policy, server credential handling, response cache rules, and revocation behavior.
-7. **Detail route identifier:** confirm whether public URLs use the permanent listing code, with UUID lookup performed only on the server.
+1. **Canonical location catalog — DECIDED:** use `data/algeria-locations.json`; store wilaya/commune codes as strings on listings, resolve names from the catalog, and validate parent membership without code-prefix inference. Do not create duplicate location tables now.
+2. **WhatsApp contact — DECIDED:** do not reuse `applicants.phone_number`. Add listing-level `public_whatsapp_number`, `public_whatsapp_consent_at`, and `public_whatsapp_consent_version` fields in the future schema. The applicant may optionally provide a separate public contact number and explicit consent; an administrator reviews and copies/approves it onto the listing. No consent means no public contact link. The public read API returns only a server-generated `whatsapp_url`, never the raw applicant phone. This does not enable automated WhatsApp messaging.
+3. **Section field sets — APPROVED IN PRINCIPLE:** the proposed 18-section fields in section 5 are accepted as the public-data baseline. Each field still requires a matching input source, validation, and deterministic schema test when the section forms are implemented; fields that do not exist in the approved form must not be fabricated.
+4. **Money semantics — DECIDED:** store money as integer centimes (no floating-point money). Sale prices are total property prices; ordinary rent is a monthly amount; wedding-hall rent is per event/booking. Deposits and advances are separate amounts and never merged into the advertised price. CR displays the advance separately from the total price. VE payment stages expose only their public label, amount or percentage (as defined by the source), and due description; no bank/payment references.
+5. **Legal-status vocabulary — DECIDED:** document status is a seller declaration, not platform verification. Public wording must attribute it to the advertiser, e.g. «صرّح صاحب الإعلان بتوفر دفتر عقاري» or «صرّح صاحب الإعلان بتوفر CC6». No legal/property document files are requested or accepted.
+6. **Upload and image storage — DECIDED PRODUCT BOUNDARY / PROVIDER UNRESOLVED:** only property photographs (`listing_image`) and publication-fee transfer receipts (`payment_proof`) may be uploaded. Property/legal documents are not accepted. Payment receipts remain private. Public listing images use an application-mediated route that rechecks listing eligibility and image association. The storage provider, private bucket/object policy, server credential handling, and cache invalidation implementation remain provider-neutral and unresolved; do not provision a provider in this phase.
+7. **Public detail identifier — DECIDED:** public detail URLs use the permanent listing code (e.g. `LU-00001`). Resolve the internal UUID server-side; do not expose the UUID in public URLs or responses.
 
-No migration should be authored until these decisions are settled sufficiently to write deterministic tests.
+These decisions are sufficient to continue contract tests. They do not authorize migration 0019, a storage-provider choice, a live database connection, or any Neon change.
 
 ## 13. Out of scope for this contract
 
@@ -323,6 +332,6 @@ No migration should be authored until these decisions are settled sufficiently t
 - Creating a database LOGIN role, connection secret, or live website-to-Neon connection.
 - Applying any SQL to Neon development or production.
 
-## 14. Review outcome requested
+## 14. Adopted decisions and remaining review
 
-Review this document for product correctness, especially the PROPOSED section fields and the seven unresolved decisions in section 12. After approval, the next artifact should be executable contract tests and fixtures. Only after those tests are agreed should migration `0019` and the server-only listing/image read layer be implemented.
+The canonical location catalog, separate consent-based WhatsApp contact, proposed section field baseline, money semantics, seller-declared legal-status wording, restricted upload purposes, provider-neutral mediated image route, and permanent listing-code detail URL have been approved. The contract remains a specification only: no section allowlist is wired into a live API, and no migration or live database change is authorized.
