@@ -28,6 +28,23 @@ hidden categories and hidden parent groups.
 This initial integration deliberately does not connect listings, prices,
 attachments, or admin functions.
 
+## Property category UI integration
+
+The property landing page uses the database catalogue as the source of truth
+for group/section visibility and ordering. Arabic labels, explanatory copy,
+icons, card styling, and route links remain local UI metadata and are matched
+to database records by their stable slugs.
+
+- If `RIWAQ_PUBLIC_DATABASE_URL` is absent, the page uses the complete local
+  catalogue. This keeps development and preview builds working without a
+  database credential.
+- If the variable is configured and the API call succeeds, only returned
+  groups and sections are displayed, in the database's `sort_order`.
+- If a configured connection fails, the page fails closed and displays an
+  explanatory notice instead of showing potentially hidden categories.
+- The page is request-rendered so runtime database visibility changes are not
+  frozen into a build-time static page.
+
 ## Local verification
 
 ```bash

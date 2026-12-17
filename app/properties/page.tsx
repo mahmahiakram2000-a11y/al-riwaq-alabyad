@@ -1,69 +1,77 @@
-"use client";
-
 import Link from "next/link";
+
+import { filterVisibleGroups } from "@/lib/db/category-visibility";
+import { getPublicCategories } from "@/lib/db/public-categories";
+
+export const dynamic = "force-dynamic";
 
 const groups = [
   {
     number: "01",
     title: "الأراضي المعروضة للبيع",
+    slug: "lands-for-sale",
     description:
       "تضم هذه المجموعة الأراضي المعروضة للبيع بمختلف طبيعتها ومواقعها، سواء كانت داخل النسيج العمراني أو مخصصة للنشاط الفلاحي أو الصناعي أو السياحي. وتهدف إلى مساعدة الباحثين عن الأراضي على استكشاف الخيارات المتاحة والتعرف على خصائص كل عرض وموقعه واستعماله المعلن.",
     icon: "map",
     categories: [
-      { title: "أراضٍ في منطقة حضرية", icon: "map-pin", description: "قطع أراضٍ تقع داخل النسيج العمراني للمدن والتجمعات السكنية." },
-      { title: "أراضٍ في منطقة فلاحية", icon: "wheat", description: "أراضٍ ذات موقع أو طابع فلاحي، مخصصة أو قابلة للاستغلال في الأنشطة الزراعية وفق وضعيتها." },
-      { title: "أراضٍ في منطقة صناعية", icon: "factory", description: "قطع أراضٍ تقع ضمن المناطق الصناعية أو فضاءات النشاط المخصصة للاستعمالات الصناعية." },
-      { title: "أراضٍ في منطقة سياحية", icon: "palm-tree", description: "أراضٍ تقع في مناطق ذات طابع سياحي أو ضمن فضاءات موجهة للأنشطة السياحية." },
+      { title: "أراضٍ في منطقة حضرية", slug: "urban-land", icon: "map-pin", description: "قطع أراضٍ تقع داخل النسيج العمراني للمدن والتجمعات السكنية." },
+      { title: "أراضٍ في منطقة فلاحية", slug: "agricultural-land", icon: "wheat", description: "أراضٍ ذات موقع أو طابع فلاحي، مخصصة أو قابلة للاستغلال في الأنشطة الزراعية وفق وضعيتها." },
+      { title: "أراضٍ في منطقة صناعية", slug: "industrial-land", icon: "factory", description: "قطع أراضٍ تقع ضمن المناطق الصناعية أو فضاءات النشاط المخصصة للاستعمالات الصناعية." },
+      { title: "أراضٍ في منطقة سياحية", slug: "tourist-land", icon: "palm-tree", description: "أراضٍ تقع في مناطق ذات طابع سياحي أو ضمن فضاءات موجهة للأنشطة السياحية." },
     ],
   },
   {
     number: "02",
     title: "المباني المعروضة للبيع",
+    slug: "buildings-for-sale",
     description:
       "تجمع هذه المجموعة العقارات المبنية المعروضة للبيع، بما يشمل الشقق السكنية والمنازل المستقلة والمحلات التجارية والمكاتب الخدماتية. وهي موجهة للأفراد والمهنيين الراغبين في اقتناء عقارات جاهزة أو قائمة، وفق المواصفات والمعلومات الواردة في كل إعلان.",
     icon: "building",
     categories: [
-      { title: "شقق داخل العمارات", icon: "apartment", description: "شقق سكنية مستقلة ضمن مبانٍ جماعية، بمختلف المساحات والتقسيمات." },
-      { title: "منازل مستقلة", icon: "house", description: "منازل منفصلة عن المباني الجماعية، بمختلف أنواعها ومساحاتها." },
-      { title: "محلات تجارية", icon: "store", description: "فضاءات مهيأة أو قابلة للاستغلال في الأنشطة التجارية." },
-      { title: "مكاتب خدماتية", icon: "briefcase", description: "مكاتب مخصصة لممارسة الأنشطة المهنية والخدماتية والإدارية." },
+      { title: "شقق داخل العمارات", slug: "apartments-for-sale", icon: "apartment", description: "شقق سكنية مستقلة ضمن مبانٍ جماعية، بمختلف المساحات والتقسيمات." },
+      { title: "منازل مستقلة", slug: "independent-houses-for-sale", icon: "house", description: "منازل منفصلة عن المباني الجماعية، بمختلف أنواعها ومساحاتها." },
+      { title: "محلات تجارية", slug: "commercial-shops-for-sale", icon: "store", description: "فضاءات مهيأة أو قابلة للاستغلال في الأنشطة التجارية." },
+      { title: "مكاتب خدماتية", slug: "service-offices-for-sale", icon: "briefcase", description: "مكاتب مخصصة لممارسة الأنشطة المهنية والخدماتية والإدارية." },
     ],
   },
   {
     number: "03",
     title: "المشاريع المعروضة للبيع",
+    slug: "projects-for-sale",
     description:
       "تضم هذه المجموعة المشاريع الاستثمارية غير الفلاحية والمشاريع الفلاحية والتجهيزات الطبية والأصول التجارية المعروضة للبيع، وتتيح للمهتمين التعرف على طبيعة كل عرض ومكوناته وموقعه وشروطه.",
     icon: "factory",
     categories: [
-      { title: "المشاريع الاستثمارية", icon: "chart", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
-      { title: "المشاريع الفلاحية", icon: "sprout", description: "مزارع ومستثمرات ومشاريع مرتبطة بالإنتاج والاستغلال الفلاحي." },
-      { title: "التجهيزات الطبية", icon: "briefcase", description: "أجهزة ومعدات وتجهيزات طبية معروضة للبيع." },
-      { title: "الأصول التجارية", icon: "briefcase", description: "محلات وأنشطة تجارية مجهزة ومعروضة للبيع، تشمل المعدات والتجهيزات والعناصر المرتبطة بقيمتها التجارية وسمعتها في السوق." },
+      { title: "المشاريع الاستثمارية", slug: "investment-projects", icon: "chart", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
+      { title: "المشاريع الفلاحية", slug: "agricultural-projects", icon: "sprout", description: "مزارع ومستثمرات ومشاريع مرتبطة بالإنتاج والاستغلال الفلاحي." },
+      { title: "التجهيزات الطبية", slug: "medical-equipment", icon: "briefcase", description: "أجهزة ومعدات وتجهيزات طبية معروضة للبيع." },
+      { title: "الأصول التجارية", slug: "commercial-assets", icon: "briefcase", description: "محلات وأنشطة تجارية مجهزة ومعروضة للبيع، تشمل المعدات والتجهيزات والعناصر المرتبطة بقيمتها التجارية وسمعتها في السوق." },
     ],
   },
   {
     number: "04",
     title: "العقارات المعروضة للكراء",
+    slug: "properties-for-rent",
     description:
       "تضم هذه المجموعة العقارات المعروضة للإيجار بمختلف استعمالاتها، من محلات تجارية وشقق سكنية ومنازل مستقلة إلى قاعات الأفراح. وتساعد الباحثين عن عقار للكراء على الاطلاع على العروض المتاحة ومقارنة المواقع والمساحات والشروط المعلنة.",
     icon: "key",
     categories: [
-      { title: "محلات تجارية", icon: "store", description: "محلات معروضة للكراء من أجل ممارسة الأنشطة التجارية والمهنية." },
-      { title: "شقق داخل العمارات", icon: "apartment", description: "شقق سكنية متاحة للكراء، بمختلف المساحات والمواقع والتجهيزات." },
-      { title: "منازل مستقلة", icon: "house", description: "منازل مستقلة معروضة للكراء السكني، سواء كانت مفروشة أو غير مفروشة." },
-      { title: "قاعات الأفراح", icon: "landmark", description: "اكتشفوا قاعات الأفراح المتاحة للحجز في مختلف ولايات الوطن، واختاروا القاعة المناسبة لإقامة مناسباتكم وأفراحكم." },
+      { title: "محلات تجارية", slug: "commercial-shops-for-rent", icon: "store", description: "محلات معروضة للكراء من أجل ممارسة الأنشطة التجارية والمهنية." },
+      { title: "شقق داخل العمارات", slug: "apartments-for-rent", icon: "apartment", description: "شقق سكنية متاحة للكراء، بمختلف المساحات والمواقع والتجهيزات." },
+      { title: "منازل مستقلة", slug: "independent-houses-for-rent", icon: "house", description: "منازل مستقلة معروضة للكراء السكني، سواء كانت مفروشة أو غير مفروشة." },
+      { title: "قاعات الأفراح", slug: "wedding-halls-for-rent", icon: "landmark", description: "اكتشفوا قاعات الأفراح المتاحة للحجز في مختلف ولايات الوطن، واختاروا القاعة المناسبة لإقامة مناسباتكم وأفراحكم." },
     ],
   },
   {
     number: "05",
     title: "العقارات قيد الإنجاز والحجز",
+    slug: "under-construction-and-reservation",
     description:
       "تخصص هذه المجموعة للمشاريع السكنية والعقارية التي لا تزال في طور الإنجاز أو التي يفتح المرقّون العقاريون المؤهلون قانوناً باب الحجز فيها. وتتيح للراغبين في الاقتناء الاطلاع على المشاريع ومواقعها ومواصفاتها، والتعرف على صيغ التعاقد المعروضة، بما فيها عقد حفظ الحق وعقد البيع على التصاميم، وفق الشروط والأحكام القانونية والتنظيمية المعمول بها.",
     icon: "hard-hat",
     categories: [
-      { title: "عقد حفظ الحق", icon: "file-check", description: "عروض عقارية يُقترح فيها حجز العقار وفق صيغة عقد حفظ الحق." },
-      { title: "عقد البيع على التصاميم", icon: "file-text", description: "عروض لاقتناء عقارات في إطار البيع على التصاميم، وفق الصيغة التعاقدية المعتمدة." },
+      { title: "عقد حفظ الحق", slug: "reservation-contracts", icon: "file-check", description: "عروض عقارية يُقترح فيها حجز العقار وفق صيغة عقد حفظ الحق." },
+      { title: "عقد البيع على التصاميم", slug: "plan-sales", icon: "file-text", description: "عروض لاقتناء عقارات في إطار البيع على التصاميم، وفق الصيغة التعاقدية المعتمدة." },
     ],
   },
 ];
@@ -105,7 +113,24 @@ function Icon({ name, className = "h-6 w-6" }: { name: string; className?: strin
   );
 }
 
-export default function PropertiesPage() {
+export default async function PropertiesPage() {
+  const hasDatabaseConnection = Boolean(process.env.RIWAQ_PUBLIC_DATABASE_URL?.trim());
+  let publicCatalogue: { slug: string; sort_order: number }[] | undefined;
+  let catalogueUnavailable = false;
+
+  if (hasDatabaseConnection) {
+    try {
+      const catalogue = await getPublicCategories();
+      publicCatalogue = catalogue.map((category) => ({ slug: category.slug, sort_order: category.sort_order }));
+    } catch (error) {
+      console.error("Unable to load the public category catalogue.", error);
+      publicCatalogue = [];
+      catalogueUnavailable = true;
+    }
+  }
+
+  const visibleGroups = filterVisibleGroups(groups, publicCatalogue);
+
   return (
     <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
       <header className="border-b border-stone-200 bg-white">
@@ -131,7 +156,7 @@ export default function PropertiesPage() {
             اكتشف الأراضي والمباني والمشاريع والعقارات المعروضة للكراء، إضافة إلى العقارات قيد الإنجاز والحجز.
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
-            {groups.map((group) => (
+            {visibleGroups.map((group) => (
               <a
                 key={group.number}
                 href={`#group-${group.number}`}
@@ -169,8 +194,14 @@ export default function PropertiesPage() {
           </Link>
         </div>
 
+        {catalogueUnavailable && (
+          <div role="alert" className="mb-8 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm leading-7 text-amber-900">
+            تعذر تحميل التصنيفات حالياً. أوقفنا عرض القائمة بدلاً من إظهار تصنيفات قد تكون مخفية أو غير مفعّلة.
+          </div>
+        )}
+
         <div className="space-y-12 pb-12">
-          {groups.map((group, index) => (
+          {visibleGroups.map((group, index) => (
             <section key={group.number} id={`group-${group.number}`} className={`scroll-mt-24 rounded-3xl border border-[#C7D2C9] p-5 shadow-sm md:p-8 ${index % 2 === 0 ? "bg-[#E8EEE9]" : "bg-[#F4F1E8]"}`}>
               <div className="mb-6 h-px w-full bg-[#AAB9AE]" />
               <div className="mb-6 flex items-start gap-4">
