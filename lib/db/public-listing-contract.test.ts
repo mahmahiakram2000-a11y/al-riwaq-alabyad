@@ -37,14 +37,16 @@ test("allows only property photos and private publication-fee receipts as applic
 });
 
 test("rejects reserved private field names even if mistakenly added to a schema", () => {
-  for (const schema of [
+  const invalidSchemas: PublicFieldSchema[] = [
     { applicant_phone: true },
     { contact: { admin_notes: true } },
     { images: { arrayOf: { storage_path: true } } },
     { listing_data: true },
     { title_deed_scan: true },
     { legal_document_scan: true },
-  ]) {
+  ];
+
+  for (const schema of invalidSchemas) {
     assert.throws(
       () => projectPublicObject({}, schema),
       /Reserved private field cannot be public/,
