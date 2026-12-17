@@ -112,6 +112,11 @@ COMMENT ON FUNCTION
 
 RESET ROLE;
 
+-- The executor needed SET-only membership solely to create this function.
+-- Remove that temporary membership so the migration runner cannot later
+-- assume the resolver owner role.
+REVOKE riwaq_public_image_api_owner FROM CURRENT_USER;
+
 -- Remove the temporary schema-creation capability. The owner retains only
 -- USAGE plus ownership of this one routine.
 REVOKE CREATE ON SCHEMA app_api FROM riwaq_public_image_api_owner;
