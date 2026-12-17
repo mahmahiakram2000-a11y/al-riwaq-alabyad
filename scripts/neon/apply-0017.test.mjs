@@ -71,12 +71,12 @@ test("Neon adapter fails closed if canonical migration structure drifts", () => 
 
 test("Neon adapter performs function ACL changes under each owning role", () => {
   const sql = buildNeon0017Sql(canonicalSql);
-  assert.match(sql, /SET LOCAL ROLE riwaq_public_api_owner;[\\s\\S]*?REVOKE ALL ON FUNCTION[\\s\\S]*?GRANT EXECUTE ON FUNCTION[\\s\\S]*?RESET ROLE;/);
-  assert.match(sql, /SET LOCAL ROLE riwaq_admin_api_owner;[\\s\\S]*?REVOKE ALL ON FUNCTION[\\s\\S]*?GRANT EXECUTE ON FUNCTION[\\s\\S]*?RESET ROLE;/);
+  assert.match(sql, /SET LOCAL ROLE riwaq_public_api_owner;[\s\S]*?REVOKE ALL ON FUNCTION[\s\S]*?GRANT EXECUTE ON FUNCTION[\s\S]*?RESET ROLE;/);
+  assert.match(sql, /SET LOCAL ROLE riwaq_admin_api_owner;[\s\S]*?REVOKE ALL ON FUNCTION[\s\S]*?GRANT EXECUTE ON FUNCTION[\s\S]*?RESET ROLE;/);
   assert.doesNotMatch(sql, /REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app_api/);
 });
 
 test("Neon adapter comments on transferred admin functions as their owner", () => {
   const sql = buildNeon0017Sql(canonicalSql);
-  assert.match(sql, /SET LOCAL ROLE riwaq_admin_api_owner;[\\s\\S]*?COMMENT ON FUNCTION app_api\\.admin_payment_records[\\s\\S]*?COMMENT ON FUNCTION app_api\\.admin_set_request_status[\\s\\S]*?RESET ROLE;/);
+  assert.match(sql, /SET LOCAL ROLE riwaq_admin_api_owner;[\s\S]*?COMMENT ON FUNCTION app_api\.admin_payment_records[\s\S]*?COMMENT ON FUNCTION app_api\.admin_set_request_status[\s\S]*?RESET ROLE;/);
 });
