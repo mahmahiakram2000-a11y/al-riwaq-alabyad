@@ -99,10 +99,10 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `first_published_at` | ISO timestamp | CONFIRMED | Existing publication timestamp. |
 | `last_published_at` | ISO timestamp | CONFIRMED | Existing latest publication timestamp. |
 | `expires_at` | ISO timestamp | CONFIRMED | Existing expiry timestamp; only return for a currently eligible listing. |
-| `wilaya_code` | string | PROPOSED | Standardized code used for filtering; exact source/storage mapping to be decided. |
-| `wilaya_name` | string | PROPOSED | Public display name. |
-| `commune_code` | string | PROPOSED | Must belong to the selected wilaya. |
-| `commune_name` | string | PROPOSED | Public display name. |
+| `wilaya_code` | string | CONFIRMED DESIGN | Stored as a string code from the canonical `data/algeria-locations.json` catalog. |
+| `wilaya_name` | string | DERIVED | Resolved server-side from the canonical catalog; do not accept a client-supplied display name as authority. |
+| `commune_code` | string | CONFIRMED DESIGN | Stored as a string code and validated as a child of the selected wilaya in the canonical catalog. |
+| `commune_name` | string | DERIVED | Resolved server-side from the canonical catalog. |
 | `locality` | string or null | PROPOSED | Neighborhood/area label; not a substitute for the structured wilaya/commune fields. |
 | `area_m2` | number or null | PROPOSED | Shared summary area when meaningful for the section. |
 | `price_amount_dzd` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
@@ -116,7 +116,7 @@ No public response may contain database UUIDs unless a specific route design req
 |---|---|---|---|
 | `public_features` | section-specific object | PROPOSED | Constructed from that section's allowlist only. |
 | `public_disclaimer` | fixed server-authored text or null | PROPOSED | Used for legal-document declaration caveats; never applicant-authored policy text. |
-| `whatsapp_contact` | normalized phone string or null | UNRESOLVED | WhatsApp-only contact is agreed, but current public API owner cannot read applicant/request phone data and listings have no dedicated public-contact column. Must be deliberately modeled and consented; never infer from private applicant records. |
+| `whatsapp_url` | URL string or null | CONFIRMED DESIGN | Optional public contact, independent from the applicant phone. A dedicated listing-level number is stored only after explicit consent; administration reviews it before publication. The public API returns a server-generated `wa.me` URL only when consent and listing eligibility are valid; never return or copy the applicant's private phone. |
 | `images` | array of `PublicListingImage` | PROPOSED | Contains opaque image IDs or mediated URLs, never storage paths. |
 
 ## 5. Section-specific allowlist registry
@@ -201,7 +201,7 @@ Rules:
 4. The `total` count must not include hidden, inactive, expired, paused, withdrawn, sold, or rented listings.
 5. Use stable ordering with a unique tiebreaker so pagination does not duplicate/skip rows when timestamps match.
 
-Exact location source fields and whether location data is stored in `listing_data.common` or normalized columns remain UNRESOLVED. The final design must choose one canonical source before migration 0019.
+**Decision adopted:** `data/algeria-locations.json` is the single canonical application catalog for wilaya/commune identity and parent membership. Do not duplicate the catalog in database lookup tables at this stage. Store wilaya and commune codes as strings on the listing (the exact column names are to be settled in the migration design); resolve display names server-side from the JSON catalog. Validate that the selected commune is a child of the selected wilaya using the actual parent relationship in the JSON. Never infer the wilaya from a commune-code prefix: commune codes are not reliably prefixed by the current wilaya code. Add catalog provenance/version metadata and automated integrity tests for 69 wilayas, 1,541 communes, uniqueness, and parent membership. If the canonical catalog changes, review its provenance and tests in the same change.
 
 ## 7. Publication eligibility predicate
 
@@ -303,8 +303,8 @@ The test suite must contain at least one positive fixture and negative privacy/v
 
 These items are intentionally not guessed:
 
-1. **Canonical location storage:** exact wilaya/commune codes and names, and whether they live in normalized columns or in `listing_data.common`.
-2. **WhatsApp contact:** where the public-consented contact number is stored, who may set it, and whether it may differ from the applicant's private phone number.
+1. **Canonical location catalog — DECIDED:** use `data/algeria-locations.json`; store wilaya/commune codes as strings on listings, resolve names from the catalog, and validate parent membership without code-prefix inference. Do not create duplicate location tables now.
+2. **WhatsApp contact — DECIDED:** do not reuse `applicants.phone_number`. Add listing-level `public_whatsapp_number`, `public_whatsapp_consent_at`, and `public_whatsapp_consent_version` fields in the future schema. The applicant may optionally provide a separate public contact number and explicit consent; an administrator reviews and copies/approves it onto the listing. No consent means no public contact link. The public read API returns only a server-generated `whatsapp_url`, never the raw applicant phone. This does not enable automated WhatsApp messaging.
 3. **Final section form fields:** review/approve each PROPOSED field above against the eventual 18 section-specific forms.
 4. **Money semantics:** sale price, monthly rent, per-event rent, deposit, advance, and installment stage amounts must have distinct documented meanings.
 5. **Legal-status vocabulary:** approve the public status values and Arabic labels; no document scans or raw legal identifiers.
@@ -323,6 +323,6 @@ No migration should be authored until these decisions are settled sufficiently t
 - Creating a database LOGIN role, connection secret, or live website-to-Neon connection.
 - Applying any SQL to Neon development or production.
 
-## 14. Review outcome requested
+## 14. Adopted decisions and remaining review
 
-Review this document for product correctness, especially the PROPOSED section fields and the seven unresolved decisions in section 12. After approval, the next artifact should be executable contract tests and fixtures. Only after those tests are agreed should migration `0019` and the server-only listing/image read layer be implemented.
+The canonical location catalog and separate, consent-based public WhatsApp contact decisions have been approved. The remaining open decisions are the final section-specific field sets, money semantics, legal-status vocabulary, image storage provider/mediated route, and public detail identifier. The contract remains a review draft: no section allowlist is enabled by this document alone, and no migration or live database change is authorized.
