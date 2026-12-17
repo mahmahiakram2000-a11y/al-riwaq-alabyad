@@ -33,6 +33,24 @@ BEGIN
     RAISE EXCEPTION 'Application roles must not create objects in API schemas.';
   END IF;
 
+  IF position(
+       'listing_periods' IN pg_get_functiondef(
+         'app_api.public_listings(character varying,integer,integer)'::regprocedure
+       )
+     ) = 0
+     OR position(
+       'ends_at > statement_timestamp()' IN pg_get_functiondef(
+         'app_api.public_listings(character varying,integer,integer)'::regprocedure
+       )
+     ) = 0
+     OR position(
+       'ends_at > statement_timestamp()' IN pg_get_functiondef(
+         'app_api.public_listing_images(uuid)'::regprocedure
+       )
+     ) = 0 THEN
+    RAISE EXCEPTION 'Public listing and image APIs must exclude expired publication periods.';
+  END IF;
+
   IF has_table_privilege('riwaq_app_public', 'public.requests', 'SELECT')
      OR has_table_privilege('riwaq_app_public', 'public.payments', 'SELECT')
      OR has_table_privilege('riwaq_app_public', 'public.attachments', 'SELECT')
@@ -191,6 +209,7 @@ BEGIN
 
   IF NOT has_table_privilege('riwaq_public_api_owner', 'public.categories', 'SELECT')
      OR NOT has_table_privilege('riwaq_public_api_owner', 'public.listings', 'SELECT')
+     OR NOT has_table_privilege('riwaq_public_api_owner', 'public.listing_periods', 'SELECT')
      OR has_table_privilege('riwaq_public_api_owner', 'public.requests', 'SELECT')
      OR has_table_privilege('riwaq_public_api_owner', 'public.payments', 'SELECT')
      OR NOT has_table_privilege('riwaq_admin_api_owner', 'public.requests', 'SELECT')
