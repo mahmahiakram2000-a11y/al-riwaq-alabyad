@@ -16,9 +16,10 @@ ALTER ROLE riwaq_admin_api_owner
   const neonRoleBlock = `$roles$;
 
 -- Neon does not permit a database owner to change SUPERUSER attributes.
--- Grant the Neon database owner membership needed to transfer API routine
--- ownership. Application roles are never made members of these owner roles.
-GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER WITH SET TRUE;
+-- Grant SET ROLE only; do not allow the migration executor to inherit owner privileges.
+-- Application roles are never made members of these owner roles.
+GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER
+  WITH INHERIT FALSE, SET TRUE, ADMIN FALSE;
 
 ALTER ROLE riwaq_public_api_owner NOINHERIT;
 ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
@@ -32,13 +33,28 @@ ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
     throw new Error("0017 final ownership transfer changed; review the Neon adapter before applying.");
   }
 
-  let adapted = canonicalSql.replace(roleBlock, neonRoleBlock);
+  return canonicalSql.replace(roleBlock, neonRoleBlock);
+}
 
-  // Neon records this membership under its platform-managed grantor.
-  // The active database owner is already privileged; keep application roles
-  // completely separate and verify that boundary in the postcondition test.
-
-  return adapted;
+export function assertNeonTarget({ connectionString, projectId, branchId, endpoints }) {
+  if (!connectionString || !projectId || !branchId || !Array.isArray(endpoints)) {
+    throw new Error("A direct connection, Neon project ID, expected branch ID, and branch endpoint metadata are required.");
+  }
+  const parsed = new URL(connectionString);
+  if (parsed.hostname.includes("-pooler")) {
+    throw new Error("Use Neon's direct (non-pooled) connection string for migrations.");
+  }
+  if (!/^br-[a-z0-9-]+$/.test(branchId)) {
+    throw new Error("EXPECTED_NEON_BRANCH_ID must be a valid Neon branch ID.");
+  }
+  const matchingEndpoint = endpoints.find((endpoint) =>
+    endpoint.branch_id === branchId && endpoint.project_id === projectId &&
+    endpoint.host?.toLowerCase() === parsed.hostname.toLowerCase()
+  );
+  if (!matchingEndpoint) {
+    throw new Error("The connection hostname does not belong to EXPECTED_NEON_BRANCH_ID in EXPECTED_NEON_PROJECT_ID.");
+  }
+  return parsed.hostname;
 }
 
 async function main() {
@@ -47,12 +63,22 @@ async function main() {
   }
 
   const connectionString = process.env.NEON_DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("NEON_DATABASE_URL is required.");
+  const apiKey = process.env.NEON_API_KEY;
+  const projectId = process.env.EXPECTED_NEON_PROJECT_ID;
+  const branchId = process.env.EXPECTED_NEON_BRANCH_ID;
+  if (!connectionString || !apiKey || !projectId || !branchId) {
+    throw new Error("NEON_DATABASE_URL, NEON_API_KEY, EXPECTED_NEON_PROJECT_ID, and EXPECTED_NEON_BRANCH_ID are required.");
   }
-  if (new URL(connectionString).hostname.includes("-pooler")) {
-    throw new Error("Use Neon's direct (non-pooled) connection string for migrations.");
+
+  const endpointUrl = `https://console.neon.tech/api/v2/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}/endpoints`;
+  const endpointResponse = await fetch(endpointUrl, {
+    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" }
+  });
+  if (!endpointResponse.ok) {
+    throw new Error(`Neon branch verification failed (HTTP ${endpointResponse.status}); no migration was applied.`);
   }
+  const endpointData = await endpointResponse.json();
+  assertNeonTarget({ connectionString, projectId, branchId, endpoints: endpointData.endpoints });
 
   const here = path.dirname(fileURLToPath(import.meta.url));
   const canonicalPath = path.resolve(here, "../../database/migrations/0017_application_api_permissions.sql");
@@ -80,7 +106,7 @@ async function main() {
 
     await client.query(adaptedSql);
     console.log("Neon-compatible application API migration 0017 applied successfully.");
-    console.log(`Migration executor: ${state.executor}. API-owner membership is limited to the Neon database owner; application roles remain separate.`);
+    console.log(`Verified Neon project ${projectId}, branch ${branchId}, and executor ${state.executor}. No credentials were printed.`);
   } finally {
     await client.end();
   }
