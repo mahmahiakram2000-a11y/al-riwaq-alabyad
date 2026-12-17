@@ -16,7 +16,7 @@ test("Neon adapter replaces unsupported role attribute changes", () => {
   assert.doesNotMatch(sql, /NOSUPERUSER|NOCREATEDB|NOCREATEROLE|NOREPLICATION|NOBYPASSRLS/);
 });
 
-test("Neon adapter grants SET ROLE only to the migration session and revokes it", () => {
+test("Neon adapter grants owner-role membership to the migration executor without exposing it to app roles", () => {
   const sql = buildNeon0017Sql(canonicalSql);
   assert.match(sql, /GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER;/);
   assert.match(sql, /REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER;/);
