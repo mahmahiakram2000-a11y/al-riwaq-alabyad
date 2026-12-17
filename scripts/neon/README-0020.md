@@ -18,9 +18,10 @@ therefore retains that membership, but explicitly sets and verifies:
 - `SET TRUE`
 - `ADMIN FALSE`
 
-It also reduces the canonical role-attribute statement to `NOINHERIT`;
-PostgreSQL's safe role defaults provide NOLOGIN, NOSUPERUSER, NOCREATEDB,
-NOCREATEROLE, NOREPLICATION, and NOBYPASSRLS. Postflight checks every attribute.
+It preserves the full canonical role hardening explicitly: NOLOGIN, NOSUPERUSER,
+NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION, and NOBYPASSRLS. This is
+important because PostgreSQL-created roles default to LOGIN unless NOLOGIN is
+explicitly set. Postflight checks every attribute.
 
 The canonical resolver body, exact column grants, fixed search path, function
 owner, and application execution grant are preserved. The adapter does not
