@@ -72,7 +72,22 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, app_api, pg_temp
 AS $function$
 BEGIN
-  IF p_wilaya_code IS NOT NULL AND p_wilaya_code !~ '^[0-9]{2}
+  IF p_wilaya_code IS NOT NULL
+     AND (length(p_wilaya_code) <> 2 OR p_wilaya_code !~ '^[0-9]{2}') THEN
+    RAISE EXCEPTION 'Invalid wilaya code format.'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF p_commune_code IS NOT NULL
+     AND (length(p_commune_code) <> 4 OR p_commune_code !~ '^[0-9]{4}') THEN
+    RAISE EXCEPTION 'Invalid commune code format.'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF p_commune_code IS NOT NULL AND p_wilaya_code IS NULL THEN
+    RAISE EXCEPTION 'A commune filter requires a wilaya code.'
+      USING ERRCODE = '22023';
+  END IF;
 
   RETURN QUERY
   SELECT
@@ -131,6 +146,18 @@ AS $function$
 DECLARE
   result_count BIGINT;
 BEGIN
+  IF p_wilaya_code IS NOT NULL
+     AND (length(p_wilaya_code) <> 2 OR p_wilaya_code !~ '^[0-9]{2}') THEN
+    RAISE EXCEPTION 'Invalid wilaya code format.'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF p_commune_code IS NOT NULL
+     AND (length(p_commune_code) <> 4 OR p_commune_code !~ '^[0-9]{4}') THEN
+    RAISE EXCEPTION 'Invalid commune code format.'
+      USING ERRCODE = '22023';
+  END IF;
+
   IF p_commune_code IS NOT NULL AND p_wilaya_code IS NULL THEN
     RAISE EXCEPTION 'A commune filter requires a wilaya code.'
       USING ERRCODE = '22023';
