@@ -27,6 +27,11 @@ ALTER ROLE riwaq_admin_api_owner NOINHERIT;`;
     throw new Error("0017 role-attribute block changed; review the Neon adapter before applying.");
   }
 
+  const finalOwnerTransfer = "ALTER FUNCTION app_api.admin_set_request_status(UUID, VARCHAR, TEXT, TEXT) OWNER TO riwaq_admin_api_owner;";
+  if (canonicalSql.split(finalOwnerTransfer).length !== 2) {
+    throw new Error("0017 final ownership transfer changed; review the Neon adapter before applying.");
+  }
+
   let adapted = canonicalSql.replace(roleBlock, neonRoleBlock);
 
   // Neon records this membership under its platform-managed grantor.
