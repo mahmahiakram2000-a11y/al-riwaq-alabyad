@@ -80,8 +80,14 @@ test("postflight requires both application roles to execute all four public APIs
 
 test("adapter keeps postflight inside the transaction and rolls back on failure", async () => {
   const source = await readFile(path.resolve(here, "apply-0019.mjs"), "utf8");
-  assert.match(source, /await client\\.query\\("BEGIN"\\);[\\s\\S]*?await client\\.query\\(migrationSql\\);[\\s\\S]*?assertPostflight\\(postflight\\);[\\s\\S]*?await client\\.query\\("COMMIT"\\);/);
-  assert.match(source, /catch \\(error\\) \\{[\\s\\S]*?await client\\.query\\("ROLLBACK"\\);[\\s\\S]*?throw error;/);
+  const begin = source.indexOf('await client.query("BEGIN")');
+  const migration = source.indexOf("await client.query(migrationSql)", begin);
+  const postflight = source.indexOf("assertPostflight(postflight)", migration);
+  const commit = source.indexOf('await client.query("COMMIT")', postflight);
+  const rollback = source.indexOf('await client.query("ROLLBACK")', postflight);
+  assert.ok(begin >= 0 && migration > begin && postflight > migration && commit > postflight);
+  assert.ok(rollback > postflight);
+  assert.ok(source.indexOf("throw error", rollback) > rollback);
 });
 
 test("adapter preflight is pinned to the expected Neon development role and database", async () => {
