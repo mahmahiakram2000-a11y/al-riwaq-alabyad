@@ -3,7 +3,7 @@
 The canonical migration remains `database/migrations/0017_application_api_permissions.sql`.
 Do not edit that historical migration. Neon requires a provider-specific execution
 adapter because its managed database owner cannot change role SUPERUSER attributes,
-and transferring function ownership requires temporary membership in the target
+and transferring function ownership requires membership in the target
 owner roles.
 
 ## What the adapter changes
@@ -21,8 +21,7 @@ The application roles are never made members of API-owner or worker roles. The
 public/admin API function definitions, table grants, fixed search paths, and
 explicit application function grants come from the canonical migration unchanged.
 
-The adapter fails closed if the canonical migration's expected role block or
-final ownership-transfer statement changes. Its unit tests check the transformed
+The adapter fails closed if the canonical migration's expected role-attribute block changes. Its unit tests check the transformed
 SQL without requiring a database.
 
 ## Apply (only after separate approval)
