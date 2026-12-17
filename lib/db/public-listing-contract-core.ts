@@ -42,11 +42,22 @@ export const PUBLIC_LISTING_SECTIONS: readonly PublicSectionIdentity[] = [
   { code: "VE", slug: "plan-sales" },
 ] as const;
 
+export const ALLOWED_APPLICANT_UPLOAD_TYPES = ["listing_image", "payment_proof"] as const;
+export type AllowedApplicantUploadType = (typeof ALLOWED_APPLICANT_UPLOAD_TYPES)[number];
+
+/** Property/legal document scans are intentionally not an accepted upload type. */
+export function isAllowedApplicantUploadType(value: string): value is AllowedApplicantUploadType {
+  return (ALLOWED_APPLICANT_UPLOAD_TYPES as readonly string[]).includes(value);
+}
+
 const RESERVED_PRIVATE_FIELD_NAMES = new Set([
   "applicant_phone", "applicant_name", "applicant_id", "request_id",
   "request_number", "request_status", "admin_notes", "reviewer_id",
   "payment_proof", "payment_status", "bank_reference", "storage_path",
   "bucket_name", "object_key", "listing_data", "request_details",
+  "title_deed_scan", "ownership_document_scan", "land_registry_scan",
+  "survey_certificate_scan", "permit_scan", "property_contract_scan",
+  "identity_document_scan", "legal_document_scan",
   "request_revisions", "private_metadata", "public_whatsapp_number",
 ]);
 
