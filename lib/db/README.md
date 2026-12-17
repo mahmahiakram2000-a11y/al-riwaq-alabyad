@@ -25,9 +25,6 @@ module. It calls only `app_api.public_categories()`; it does not query tables
 directly. The database function remains responsible for filtering inactive or
 hidden categories and hidden parent groups.
 
-This initial integration deliberately does not connect listings, prices,
-attachments, or admin functions.
-
 ## Property category UI integration
 
 The property landing page uses the database catalogue as the source of truth
@@ -45,6 +42,34 @@ to database records by their stable slugs.
 - The page is request-rendered so runtime database visibility changes are not
   frozen into a build-time static page.
 
+## Public pricing and duration integration
+
+Use `getPublicPricing()` only from a Server Component or another server-only
+module. It first verifies that `current_user` is exactly
+`riwaq_app_public`, then reads only:
+
+- `app_api.public_current_prices()`
+- `app_api.public_duration_options()`
+
+It does not query pricing tables directly. PostgreSQL `BIGINT` amounts are
+preserved as strings or numbers because node-postgres commonly returns int8 as
+a string.
+
+The publication request page displays the current tariff schedule:
+
+- Without `RIWAQ_PUBLIC_DATABASE_URL`, it uses the local values matching the
+  approved initial tariff seed.
+- With the variable configured, the database API is authoritative.
+- If the configured connection or either API read fails, the page does not
+  fall back to possibly stale local prices; it displays a clear warning.
+- Section-specific prices (currently wedding halls) are shown separately from
+  their parent group's general tariff.
+- An empty database result remains empty; the UI does not invent missing
+  prices or duration options.
+
+This integration displays tariff information only. It does not create payment
+orders, accept payments, submit publication requests, or publish listings.
+
 ## Local verification
 
 ```bash
@@ -52,5 +77,5 @@ npm run typecheck:public-db
 npm run test:public-db
 ```
 
-Both commands use a fake query implementation and do not require a database URL
+Both commands use fake query implementations and do not require a database URL
 or a live database connection.
