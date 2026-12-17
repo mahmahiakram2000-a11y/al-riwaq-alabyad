@@ -1,10 +1,21 @@
 -- Postconditions for the Neon-compatible application API migration 0017.
--- The Neon database owner may remain a member of the API-owner roles because
--- Neon records this grant under its platform-managed grantor. Application and
--- worker roles must remain completely separate from API-owner roles.
+-- Neon may retain a database-owner membership under its platform-managed grantor.
+-- Such membership must allow SET ROLE only, never inherited or admin privileges.
+-- Application and worker roles must remain completely separate from API-owner roles.
 
 DO $postconditions$
 BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_auth_members m
+    JOIN pg_roles granted_role ON granted_role.oid = m.roleid
+    JOIN pg_roles member_role ON member_role.oid = m.member
+    WHERE granted_role.rolname IN ('riwaq_public_api_owner', 'riwaq_admin_api_owner')
+      AND (m.inherit_option OR NOT m.set_option OR m.admin_option)
+  ) THEN
+    RAISE EXCEPTION 'API-owner memberships must use INHERIT FALSE, SET TRUE, and ADMIN FALSE.';
+  END IF;
+
   IF EXISTS (
     SELECT 1
     FROM pg_auth_members m
