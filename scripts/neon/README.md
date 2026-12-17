@@ -15,7 +15,7 @@ owner roles.
    NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION and NOBYPASSRLS.
 2. Grants the active migration session membership in the two API-owner roles so
    PostgreSQL permits the SECURITY DEFINER function ownership transfers.
-3. Revokes those memberships immediately after all function ownership transfers.
+3. Keeps the membership through the ownership-dependent COMMENT statements, then revokes it immediately before COMMIT.
 
 The application roles are never made members of API-owner or worker roles. The
 public/admin API function definitions, table grants, fixed search paths, and
