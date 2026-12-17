@@ -193,8 +193,17 @@ BEGIN
     RAISE EXCEPTION 'Resolver owner retained CREATE on app_api.';
   END IF;
 
-  IF pg_has_role(current_user, 'riwaq_public_image_api_owner', 'SET') THEN
-    RAISE EXCEPTION 'Migration executor retained SET membership in the resolver owner role.';
+  -- Superusers report SET capability for every role, even without a
+  -- membership row. Inspect the actual membership catalog instead.
+  IF EXISTS (
+    SELECT 1
+    FROM pg_auth_members m
+    JOIN pg_roles member_role ON member_role.oid = m.member
+    JOIN pg_roles granted_role ON granted_role.oid = m.roleid
+    WHERE member_role.rolname = current_user
+      AND granted_role.rolname = 'riwaq_public_image_api_owner'
+  ) THEN
+    RAISE EXCEPTION 'Migration executor retained a membership row for the resolver owner role.';
   END IF;
 
   IF NOT has_function_privilege(
