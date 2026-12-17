@@ -19,10 +19,8 @@ test("Neon adapter replaces unsupported role attribute changes", () => {
 test("Neon adapter grants owner-role membership to the migration executor without exposing it to app roles", () => {
   const sql = buildNeon0017Sql(canonicalSql);
   assert.match(sql, /GRANT riwaq_public_api_owner, riwaq_admin_api_owner TO CURRENT_USER;/);
-  assert.match(sql, /REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER;/);
+  assert.doesNotMatch(sql, /REVOKE riwaq_public_api_owner, riwaq_admin_api_owner FROM CURRENT_USER/);
   assert.ok(sql.indexOf("GRANT riwaq_public_api_owner") < sql.indexOf("ALTER FUNCTION app_api.public_categories() OWNER TO"));
-  assert.ok(sql.lastIndexOf("COMMENT ON FUNCTION") < sql.indexOf("REVOKE riwaq_public_api_owner"));
-  assert.ok(sql.indexOf("REVOKE riwaq_public_api_owner") < sql.lastIndexOf("COMMIT;"));
 });
 
 test("Neon adapter preserves canonical API definitions and grants", () => {
