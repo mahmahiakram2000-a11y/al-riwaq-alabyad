@@ -6,6 +6,24 @@ DECLARE
   role_name TEXT;
   fn TEXT;
 BEGIN
+  IF pg_has_role('riwaq_app_public', 'riwaq_public_api_owner', 'MEMBER')
+     OR pg_has_role('riwaq_app_public', 'riwaq_admin_api_owner', 'MEMBER')
+     OR pg_has_role('riwaq_app_admin', 'riwaq_public_api_owner', 'MEMBER')
+     OR pg_has_role('riwaq_app_admin', 'riwaq_admin_api_owner', 'MEMBER')
+     OR pg_has_role('riwaq_app_public', 'riwaq_period_worker', 'MEMBER')
+     OR pg_has_role('riwaq_app_public', 'riwaq_worker_fn_owner', 'MEMBER')
+     OR pg_has_role('riwaq_app_admin', 'riwaq_period_worker', 'MEMBER')
+     OR pg_has_role('riwaq_app_admin', 'riwaq_worker_fn_owner', 'MEMBER') THEN
+    RAISE EXCEPTION 'An application role has an unsafe function-owner or worker membership.';
+  END IF;
+
+  IF has_table_privilege('riwaq_public_api_owner', 'public.applicants', 'SELECT')
+     OR has_table_privilege('riwaq_public_api_owner', 'public.payments', 'SELECT')
+     OR has_table_privilege('riwaq_admin_api_owner', 'public.scheduled_jobs', 'SELECT')
+     OR has_table_privilege('riwaq_admin_api_owner', 'public.notification_outbox', 'SELECT') THEN
+    RAISE EXCEPTION 'An API function owner has access outside its approved data boundary.';
+  END IF;
+
   FOREACH role_name IN ARRAY ARRAY['riwaq_app_public', 'riwaq_app_admin'] LOOP
     IF NOT has_schema_privilege(role_name, 'app_api', 'USAGE') THEN
       RAISE EXCEPTION 'Role % cannot use the application API schema.', role_name;
@@ -76,13 +94,6 @@ BEGIN
     'EXECUTE'
   ) THEN
     RAISE EXCEPTION 'The public API owner can execute an administrative permission helper.';
-  END IF;
-
-  IF pg_has_role('riwaq_app_public', 'riwaq_public_api_owner', 'MEMBER')
-     OR pg_has_role('riwaq_app_admin', 'riwaq_admin_api_owner', 'MEMBER')
-     OR pg_has_role('riwaq_app_public', 'riwaq_period_worker', 'MEMBER')
-     OR pg_has_role('riwaq_app_admin', 'riwaq_worker_fn_owner', 'MEMBER') THEN
-    RAISE EXCEPTION 'An application role has an unsafe role membership.';
   END IF;
 
   FOREACH fn IN ARRAY ARRAY[
