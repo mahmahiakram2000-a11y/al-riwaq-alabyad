@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { getPublicPricing } from "@/lib/db/public-pricing";
 
+export const dynamic = "force-dynamic";
+
 const localDurations = [
   { duration_months: 6, display_label: "6 أشهر", sort_order: 1 },
   { duration_months: 12, display_label: "سنة واحدة", sort_order: 2 },
@@ -55,6 +57,9 @@ export default async function PublishPropertyPage() {
     }
   }
 
+  const visiblePricingRows = pricingRows.filter((row) =>
+    prices.some((price) => price.category_slug === row.slug),
+  );
   const priceFor = (slug: string, duration: number) =>
     prices.find((price) => price.category_slug === slug && price.duration_months === duration)?.base_amount_dzd;
 
@@ -91,7 +96,7 @@ export default async function PublishPropertyPage() {
           <div className="mt-10 border-t border-[#DCE5DE] pt-8">
             <h2 className="text-xl font-bold text-[#203D31] md:text-2xl">رسوم نشر الإعلانات</h2>
             <p className="mt-2 text-sm leading-7 text-stone-600">
-              تختلف الرسوم حسب المجموعة العقارية، مع تسعيرة خاصة لقاعات الأفراح. اختر مدة النشر للاطلاع على المبلغ الموافق لها.
+              تختلف الرسوم حسب المجموعة العقارية، مع تسعيرة خاصة لقاعات الأفراح. يوضح الجدول المبلغ الموافق لكل مدة نشر متاحة.
             </p>
 
             {pricingUnavailable && (
@@ -114,7 +119,7 @@ export default async function PublishPropertyPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {pricingRows.map((row, index) => (
+                    {visiblePricingRows.map((row, index) => (
                       <tr key={row.slug} className={index % 2 === 0 ? "bg-white" : "bg-[#F7F9F6]"}>
                         <th scope="row" className="border-t border-[#E3EAE4] px-4 py-4 font-semibold text-[#34483A]">
                           {row.label}
