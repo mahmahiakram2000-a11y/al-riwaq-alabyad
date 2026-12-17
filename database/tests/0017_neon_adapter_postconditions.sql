@@ -1,5 +1,7 @@
--- Additional postconditions for the Neon-compatible 0017 adapter.
--- Run after the adapted 0017 migration.
+-- Postconditions for the Neon-compatible application API migration 0017.
+-- The Neon database owner may remain a member of the API-owner roles because
+-- Neon records this grant under its platform-managed grantor. Application and
+-- worker roles must remain completely separate from API-owner roles.
 
 DO $postconditions$
 BEGIN
@@ -8,10 +10,17 @@ BEGIN
     FROM pg_auth_members m
     JOIN pg_roles granted_role ON granted_role.oid = m.roleid
     JOIN pg_roles member_role ON member_role.oid = m.member
-    WHERE member_role.rolname = current_user
-      AND granted_role.rolname IN ('riwaq_public_api_owner', 'riwaq_admin_api_owner')
+    WHERE (
+      granted_role.rolname IN ('riwaq_public_api_owner', 'riwaq_admin_api_owner',
+                               'riwaq_period_worker', 'riwaq_worker_fn_owner')
+      AND member_role.rolname IN ('riwaq_app_public', 'riwaq_app_admin')
+    ) OR (
+      granted_role.rolname IN ('riwaq_app_public', 'riwaq_app_admin')
+      AND member_role.rolname IN ('riwaq_public_api_owner', 'riwaq_admin_api_owner',
+                                  'riwaq_period_worker', 'riwaq_worker_fn_owner')
+    )
   ) THEN
-    RAISE EXCEPTION 'Migration executor retained temporary API-owner membership.';
+    RAISE EXCEPTION 'Application roles must not be members of API-owner or worker roles, and vice versa.';
   END IF;
 
   IF NOT EXISTS (
