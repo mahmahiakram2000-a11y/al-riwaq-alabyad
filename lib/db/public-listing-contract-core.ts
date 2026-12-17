@@ -113,13 +113,13 @@ export function projectPublicObject(
       } else if (isRecord(itemRule)) {
         output[key] = value
           .filter(isRecord)
-          .map((item) => projectPublicObject(item, itemRule));
+          .map((item) => projectPublicObject(item, itemRule as PublicFieldSchema));
       }
       continue;
     }
 
     if (isRecord(rule) && isRecord(value)) {
-      output[key] = projectPublicObject(value, rule);
+      output[key] = projectPublicObject(value, rule as PublicFieldSchema);
     }
   }
 
