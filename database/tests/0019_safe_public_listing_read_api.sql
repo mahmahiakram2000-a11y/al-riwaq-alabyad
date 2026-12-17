@@ -169,6 +169,8 @@ $fixture$;
 SET LOCAL session_replication_role = origin;
 
 DO $schema$
+DECLARE
+  fn RECORD;
 BEGIN
   IF to_regprocedure('app_api.public_listings(character varying,integer,integer)') IS NOT NULL
      OR to_regprocedure('app_api.public_listing_images(uuid)') IS NOT NULL THEN
@@ -190,6 +192,42 @@ BEGIN
 
   IF has_schema_privilege('riwaq_public_api_owner', 'app_api', 'CREATE') THEN
     RAISE EXCEPTION 'Public API owner retained CREATE on app_api.';
+  END IF;
+
+  FOR fn IN
+    SELECT p.oid::regprocedure AS signature,
+           p.proowner, p.prosecdef, p.proconfig
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'app_api'
+      AND p.proname IN (
+        'public_listing_page', 'public_listings_count',
+        'public_listing_detail', 'public_listing_images'
+      )
+  LOOP
+    IF NOT fn.prosecdef
+       OR pg_get_userbyid(fn.proowner) <> 'riwaq_public_api_owner'
+       OR NOT EXISTS (
+         SELECT 1 FROM unnest(fn.proconfig) AS setting(config)
+         WHERE setting.config = 'search_path=pg_catalog, public, app_api, pg_temp'
+       ) THEN
+      RAISE EXCEPTION 'Public API function % has unsafe owner/SECURITY DEFINER/search_path settings.', fn.signature;
+    END IF;
+
+    IF position('listing_status = ''published''' IN pg_get_functiondef(fn.signature)) = 0
+       OR position('period_status = ''active''' IN pg_get_functiondef(fn.signature)) = 0
+       OR position('starts_at <= statement_timestamp()' IN pg_get_functiondef(fn.signature)) = 0
+       OR position('ends_at > statement_timestamp()' IN pg_get_functiondef(fn.signature)) = 0 THEN
+      RAISE EXCEPTION 'Public API function % is missing the complete publication eligibility predicate.', fn.signature;
+    END IF;
+  END LOOP;
+
+  IF position(
+       'storage_path' IN pg_get_functiondef(
+         'app_api.public_listing_images(character varying)'::regprocedure
+       )
+     ) > 0 THEN
+    RAISE EXCEPTION 'The public image metadata function references storage_path.';
   END IF;
 
   IF EXISTS (
