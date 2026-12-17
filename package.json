@@ -13,7 +13,8 @@
     "test:worker:integration": "tsx workers/publication-period-worker.integration.ts",
     "typecheck:public-db": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --esModuleInterop --skipLibCheck lib/db/pool.ts lib/db/public-categories-core.ts lib/db/public-categories.ts lib/db/public-categories.test.ts lib/db/category-visibility.ts lib/db/category-visibility.test.ts lib/db/public-pricing-core.ts lib/db/public-pricing.ts lib/db/public-pricing.test.ts lib/db/public-listing-contract-core.ts lib/db/public-listing-contract.test.ts lib/db/algeria-locations.test.ts",
     "test:public-db": "node --import tsx --test lib/db/public-categories.test.ts lib/db/category-visibility.test.ts lib/db/public-pricing.test.ts lib/db/public-listing-contract.test.ts lib/db/algeria-locations.test.ts",
-    "test:neon-0019": "node --test scripts/neon/apply-0019.test.mjs"
+    "test:neon-0019": "node --test scripts/neon/apply-0019.test.mjs",
+    "test:neon-0020": "node --test scripts/neon/apply-0020.test.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",
