@@ -1,9 +1,9 @@
-export const dynamic = "force-dynamic";
-
 import Link from "next/link";
 
 import { filterVisibleGroups } from "@/lib/db/category-visibility";
 import { getPublicCategories } from "@/lib/db/public-categories";
+
+export const dynamic = "force-dynamic";
 
 const groups = [
   {
