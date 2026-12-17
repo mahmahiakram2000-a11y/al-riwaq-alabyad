@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 
 import {
   PUBLIC_LISTING_SECTIONS,
@@ -36,6 +37,22 @@ test("rejects reserved private field names even if mistakenly added to a schema"
       /Reserved private field cannot be public/,
     );
   }
+});
+
+
+test("section registry exactly matches the canonical SQL seed identities", () => {
+  const seed = readFileSync("database/seeds/0001_initial_categories.sql", "utf8");
+  const seeded: Array<{ slug: string; code: string }> = [];
+  const pattern = /\\('[^']*',\\s*'([^']+)',\\s*'[^']+',\\s*'([A-Z]{2})',/g;
+  for (const match of seed.matchAll(pattern)) {
+    seeded.push({ slug: match[1], code: match[2] });
+  }
+
+  const actual = PUBLIC_LISTING_SECTIONS.map(({ slug, code }) => ({ slug, code }));
+  const sortIdentity = (items: Array<{ slug: string; code: string }>) =>
+    items.sort((a, b) => a.slug.localeCompare(b.slug));
+
+  assert.deepEqual(sortIdentity(actual), sortIdentity(seeded));
 });
 
 test("projects only explicitly allowlisted scalar fields", () => {
