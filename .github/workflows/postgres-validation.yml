@@ -167,6 +167,12 @@ jobs:
       - name: Verify public and administrative API permission boundaries
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0017_application_api_permissions.sql
 
+      - name: Apply inherited public price visibility correction
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0018_public_price_parent_visibility.sql
+
+      - name: Verify public prices respect parent-group visibility
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0018_public_price_parent_visibility.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
