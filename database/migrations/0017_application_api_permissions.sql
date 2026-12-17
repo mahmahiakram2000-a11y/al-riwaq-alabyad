@@ -41,6 +41,7 @@ TO riwaq_public_api_owner;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO riwaq_admin_api_owner;
 GRANT EXECUTE ON FUNCTION public.current_admin_user_id() TO riwaq_admin_api_owner;
 GRANT EXECUTE ON FUNCTION public.require_admin_permission(character varying) TO riwaq_admin_api_owner;
+GRANT EXECUTE ON FUNCTION public.admin_has_permission(uuid, character varying) TO riwaq_admin_api_owner;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE riwaq_public_api_owner IN SCHEMA app_api
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
