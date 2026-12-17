@@ -13,7 +13,7 @@ owner roles.
 1. Replaces the unsupported role-attribute ALTER statements with `NOINHERIT`.
    The API owner roles are created with PostgreSQL's safe defaults: NOLOGIN,
    NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION and NOBYPASSRLS.
-2. Grants the active migration session membership in the two API-owner roles so
+2. Grants the active migration session membership with explicit SET ROLE capability in the two API-owner roles so
    PostgreSQL permits the SECURITY DEFINER function ownership transfers.
 3. Leaves the database-owner membership in place. Neon records this grant under its platform-managed grantor, so the migration session cannot revoke it. The database owner is already privileged; application roles are never made members of API-owner or worker roles.
 
