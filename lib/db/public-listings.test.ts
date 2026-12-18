@@ -72,9 +72,9 @@ test("reads listing page and count only through curated app_api functions", asyn
   ].sort());
   assert.deepEqual(calls.find((call) => call.sql === PUBLIC_LISTING_PAGE_SQL)?.values,
     ["urban-land", "05", "0501", 10, 1]);
-  assert.match(PUBLIC_LISTING_PAGE_SQL, /app_api\\.public_listing_page/);
-  assert.match(PUBLIC_LISTINGS_COUNT_SQL, /app_api\\.public_listings_count/);
-  assert.doesNotMatch(PUBLIC_LISTING_PAGE_SQL, /FROM\\s+public\\./i);
+  assert.match(PUBLIC_LISTING_PAGE_SQL, /app_api\.public_listing_page/);
+  assert.match(PUBLIC_LISTINGS_COUNT_SQL, /app_api\.public_listings_count/);
+  assert.doesNotMatch(PUBLIC_LISTING_PAGE_SQL, /FROM\s+public\./i);
 });
 
 test("clamps page size and offset and represents an empty page accurately", async () => {
