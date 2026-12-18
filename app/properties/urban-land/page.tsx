@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchPublicListings, PublicListingsApiError, type PublicListing } from "../../../lib/api/public-listings-client";
 import locations from "../../../data/algeria-locations.json";
 
 function Icon({ name }: { name: "search" | "map-pin" | "sliders" | "arrow-left" | "land-plot" }) {
@@ -21,11 +22,21 @@ export default function UrbanLandPage() {
   const [selectedCommuneCode, setSelectedCommuneCode] = useState("");
   const selectedWilaya = locations.find((wilaya) => wilaya.code === selectedWilayaCode);
   const availableCommunes = selectedWilaya?.communes ?? [];
-  const showSampleListing =
-    !selectedWilayaCode ||
-    (selectedWilayaCode === "05" &&
-      (!selectedCommuneCode || selectedCommuneCode === "all" || selectedCommuneCode === "0501"));
-
+  const [listings, setListings] = useState<PublicListing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
+    fetchPublicListings({ category: "urban-land", wilaya: selectedWilayaCode || null,
+      commune: selectedCommuneCode && selectedCommuneCode !== "all" ? selectedCommuneCode : null,
+      limit: 20, offset: 0 })
+      .then((result) => { if (active) setListings(result.data); })
+      .catch((error: unknown) => { if (active) { setListings([]); setLoadError(error instanceof PublicListingsApiError); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [selectedWilayaCode, selectedCommuneCode]);
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
       <header className="border-b border-stone-200 bg-white">
@@ -99,38 +110,21 @@ export default function UrbanLandPage() {
         </section>
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="text-xl font-bold md:text-2xl">العروض المتاحة</h2><p className="mt-1 text-sm text-stone-600">نموذج أولي لتصميم بطاقة العرض وصفحة تفاصيله.</p></div>
-          <span className="rounded-full border border-[#C7D2C9] bg-white px-3 py-1.5 text-xs font-semibold text-[#52675B]">معاينة تصميم</span>
+          <div><h2 className="text-xl font-bold md:text-2xl">العروض المتاحة</h2><p className="mt-1 text-sm text-stone-600">العروض العقارية المنشورة والمعتمدة في قاعدة البيانات.</p></div>
+          <span className="rounded-full border border-[#C7D2C9] bg-white px-3 py-1.5 text-xs font-semibold text-[#52675B]">عروض منشورة</span>
         </div>
 
-        {showSampleListing ? (
-          <Link href="/properties/urban-land/LU-00001" className="group block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#789783] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2 sm:p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div><p className="text-xs font-semibold text-[#52675B]">الأراضي المعروضة للبيع</p><h3 className="mt-1 text-lg font-bold">أرض للبيع – منطقة حضرية</h3></div>
-              <span className="shrink-0 rounded-full border border-[#9BB5A2] bg-[#E9F1EA] px-3 py-1 text-xs font-bold text-[#285C49]">نموذج تجريبي</span>
-            </div>
-            <p className="mt-4 text-xs font-bold tracking-wide text-[#52675B]">LU-00001</p>
-            <div className="mt-3 grid grid-cols-2 gap-4">
-              <div><p className="text-xs text-[#52675B]">المساحة</p><p className="mt-1 text-2xl font-extrabold tabular-nums">500 م²</p></div>
-              <div><p className="text-xs text-[#52675B]">السعر الإجمالي</p><p className="mt-1 text-lg font-extrabold">500 مليون سنتيم</p></div>
-            </div>
-            <div className="mt-4 border-t border-[#B8C7BC] pt-3"><p className="text-sm"><span className="font-bold">الموقع:</span> باتنة – بلدية باتنة</p></div>
-            <div className="mt-4 flex items-center justify-between gap-3 text-sm font-bold text-[#285C49]">
-              <span>اضغط لعرض التفاصيل والصور</span><Icon name="arrow-left" />
-            </div>
-          </Link>
-        ) : (
-          <div className="max-w-2xl rounded-2xl border border-dashed border-[#AFC2B4] bg-white/70 px-5 py-10 text-center">
-            <p className="font-bold text-[#30483D]">لا توجد عروض تجريبية مطابقة لهذا الاختيار حالياً.</p>
-            <p className="mt-2 text-sm text-stone-500">ستظهر هنا الإعلانات المنشورة في الولاية والبلدية المحددتين.</p>
-          </div>
-        )}
-
-        <div className="mt-8 rounded-2xl border border-dashed border-[#AFC2B4] bg-white/60 px-5 py-6 text-center">
-          <p className="text-sm font-semibold text-[#42594B]">هذه بطاقة توضيحية فقط، وليست إعلاناً عقارياً حقيقياً.</p>
-          <p className="mt-1 text-xs leading-6 text-stone-500">ستظهر هنا العروض المنشورة بعد تجهيز نظام استقبال الطلبات وإدارة الإعلانات.</p>
-        </div>
-      </div>
+        {loading ? <div role="status" className="max-w-2xl rounded-2xl bg-white p-8 text-center text-sm text-stone-500">جارٍ تحميل العروض المنشورة...</div>
+        : loadError ? <div role="alert" className="max-w-2xl rounded-2xl border border-amber-300 bg-amber-50 p-8 text-center"><p className="font-bold text-amber-900">تعذر تحميل العروض حالياً.</p><p className="mt-2 text-sm text-amber-800">لم نعرض بيانات تجريبية بدلاً من الإعلانات الحقيقية.</p></div>
+        : listings.length === 0 ? <div className="max-w-2xl rounded-2xl border border-dashed border-[#AFC2B4] bg-white/70 p-8 text-center"><p className="font-bold text-[#30483D]">لا توجد عروض منشورة مطابقة لهذا الاختيار حالياً.</p></div>
+        : <div className="grid gap-4">{listings.map((listing) => <Link key={listing.listing_number} href={`/properties/urban-land/${listing.listing_number}`} className="block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold text-[#52675B]">{listing.category_name}</p><h3 className="mt-1 text-lg font-bold">{listing.title}</h3></div><span className="rounded-full border border-[#9BB5A2] bg-[#E9F1EA] px-3 py-1 text-xs font-bold text-[#285C49]">منشور</span></div>
+          <p className="mt-3 text-xs font-bold tracking-wide text-[#52675B]">{listing.listing_number}</p>
+          {listing.locality && <p className="mt-3 text-sm"><span className="font-bold">المنطقة:</span> {listing.locality}</p>}
+          <p className="mt-1 text-sm"><span className="font-bold">الموقع:</span> {listing.wilaya_code ?? "غير محدد"}{listing.commune_code ? ` – ${listing.commune_code}` : ""}</p>
+          {listing.description && <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#40564A]">{listing.description}</p>}
+          <p className="mt-4 border-t border-[#B8C7BC] pt-3 text-sm font-bold text-[#285C49]">اضغط لعرض التفاصيل ←</p>
+        </Link>)}</div>}
 
       <footer className="mt-8 bg-[#1f302b] text-white"><div className="mx-auto max-w-7xl px-5 py-7"><p className="font-bold">الرواق الأبيض</p><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
     </main>
