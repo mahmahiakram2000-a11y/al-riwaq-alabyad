@@ -12,6 +12,7 @@ type Rule =
   | { kind: "positive_centimes"; required?: boolean }
   | { kind: "boolean"; required?: boolean }
   | { kind: "literal"; value: string; required?: boolean }
+  | { kind: "one_of"; values: readonly string[]; required?: boolean }
   | { kind: "date"; required?: boolean }
   | { kind: "payment_stages"; required?: boolean };
 type SectionSchema = Readonly<Record<string, Rule>>;
@@ -24,6 +25,7 @@ const positiveCount = (required = false): Rule => ({ kind: "positive_integer", r
 const money = (required = false): Rule => ({ kind: "positive_centimes", required });
 const bool = (required = false): Rule => ({ kind: "boolean", required });
 const literal = (value: string, required = false): Rule => ({ kind: "literal", value, required });
+const oneOf = (values: readonly string[], required = false): Rule => ({ kind: "one_of", values, required });
 const date = (required = false): Rule => ({ kind: "date", required });
 
 const commonSalePrice = { price_amount_centimes: money(true) };
@@ -116,9 +118,7 @@ export const PUBLIC_LISTING_SNAPSHOT_SCHEMAS: Readonly<Record<string, SectionSch
   "wedding-halls-for-rent": {
     area_m2: area(), capacity_persons: positiveCount(),
     hall_facilities: description(), rent_amount_centimes: money(true),
-    booking_unit: {
-      kind: "literal", value: "per_event",
-    },
+    booking_unit: oneOf(["per_event", "per_day"], true),
     booking_conditions: description(),
   },
   "reservation-contracts": {
@@ -240,6 +240,11 @@ function validateValue(value: unknown, rule: Rule, field: string): unknown {
       return value;
     case "literal":
       if (value !== rule.value) return fail(field, "must equal " + rule.value);
+      return value;
+    case "one_of":
+      if (typeof value !== "string" || !rule.values.includes(value)) {
+        return fail(field, "must be one of " + rule.values.join(", "));
+      }
       return value;
     case "date":
       return validateDate(value, field);
