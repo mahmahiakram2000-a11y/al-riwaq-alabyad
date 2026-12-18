@@ -17,7 +17,7 @@ export function buildNeon0020Sql(canonicalSql) {
     "GRANT SELECT (id, listing_number, listing_status, category_id)",
     "GRANT SELECT (id, parent_id, type, is_active, is_visible)",
     "GRANT SELECT (listing_id, period_status, starts_at, ends_at)",
-    "GRANT SELECT (\\n  id, listing_id, attachment_type, visibility,",
+    "GRANT SELECT (\n  id, listing_id, attachment_type, visibility,,
     "GRANT riwaq_public_image_api_owner TO CURRENT_USER",
     "WITH INHERIT FALSE, SET TRUE;",
     "GRANT CREATE ON SCHEMA app_api TO riwaq_public_image_api_owner;",
