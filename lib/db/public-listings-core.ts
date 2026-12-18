@@ -154,7 +154,7 @@ function safePublicFeatures(value: unknown): Record<string, unknown> {
       || (input.price_amount_centimes as number) <= 0
       || input.card_price_amount_centimes !== input.price_amount_centimes
       || input.card_price_kind !== "sale_total"
-      || input.card_price_unit !== null) return {};
+      || (input.card_price_unit !== undefined && input.card_price_unit !== null)) return {};
   if (input.is_negotiable !== undefined && typeof input.is_negotiable !== "boolean") return {};
   const output: Record<string, unknown> = {
     area_m2: input.area_m2,

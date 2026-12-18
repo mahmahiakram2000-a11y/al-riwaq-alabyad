@@ -77,7 +77,8 @@ function isPublicUrbanLandFeatures(value: unknown): value is PublicListing["publ
       || typeof item.frontage_m !== "number" || !Number.isFinite(item.frontage_m) || item.frontage_m <= 0
       || !Number.isSafeInteger(item.price_amount_centimes) || (item.price_amount_centimes as number) <= 0
       || item.card_price_amount_centimes !== item.price_amount_centimes
-      || item.card_price_kind !== "sale_total" || item.card_price_unit !== null) return false;
+      || item.card_price_kind !== "sale_total"
+      || (item.card_price_unit !== undefined && item.card_price_unit !== null)) return false;
   if (item.is_negotiable !== undefined && typeof item.is_negotiable !== "boolean") return false;
   for (const key of [
     "ownership_document_status", "survey_status", "permit_status",
