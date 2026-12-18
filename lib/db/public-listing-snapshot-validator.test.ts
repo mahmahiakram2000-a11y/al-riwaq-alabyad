@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { projectPublicCardPrice } from "./public-listing-pricing-contract-core.js";
 import {
   PUBLIC_LISTING_SCHEMA_VERSION,
   PUBLIC_LISTING_SNAPSHOT_SCHEMAS,
@@ -136,4 +137,56 @@ test("trims bounded text and omits absent optional fields", () => {
   });
   assert.equal(result.activity_description, "نشاط فلاحي قائم");
   assert.equal("components_description" in result, false);
+});
+
+
+test("validated section snapshots remain compatible with the approved card-price contract", () => {
+  const expectedKinds: Record<string, string> = {
+    "urban-land": "sale_total",
+    "agricultural-land": "sale_total",
+    "industrial-land": "sale_total",
+    "tourist-land": "sale_total",
+    "apartments-for-sale": "sale_total",
+    "independent-houses-for-sale": "sale_total",
+    "commercial-shops-for-sale": "sale_total",
+    "service-offices-for-sale": "sale_total",
+    "investment-projects": "sale_total",
+    "agricultural-projects": "sale_total",
+    "medical-equipment": "equipment_price",
+    "commercial-assets": "sale_total",
+    "commercial-shops-for-rent": "monthly_rent",
+    "apartments-for-rent": "monthly_rent",
+    "independent-houses-for-rent": "monthly_rent",
+    "wedding-halls-for-rent": "wedding_booking",
+    "reservation-contracts": "cr_advance",
+    "plan-sales": "ve_total",
+  };
+  for (const [slug, fixture] of Object.entries(validRequiredFixtures)) {
+    const validated = validateAndProjectPublicListingSnapshot(slug, 1, fixture);
+    const price = projectPublicCardPrice(slug, validated);
+    assert.equal(price.card_price_kind, expectedKinds[slug], "price kind for " + slug);
+    assert.ok(Number.isSafeInteger(price.card_price_amount_centimes));
+    assert.ok(price.card_price_amount_centimes > 0);
+  }
+});
+
+test("CR card price is the advance, while total remains separately optional", () => {
+  const fixture = {
+    ...validRequiredFixtures["reservation-contracts"],
+    total_price_centimes: 600_000_000,
+  };
+  const validated = validateAndProjectPublicListingSnapshot("reservation-contracts", 1, fixture);
+  const price = projectPublicCardPrice("reservation-contracts", validated);
+  assert.equal(price.card_price_amount_centimes, 100_000_000);
+  assert.equal(price.card_price_kind, "cr_advance");
+  assert.equal(price.total_price_amount_centimes, 600_000_000);
+});
+
+test("VE card price remains total price and payment schedule survives validation", () => {
+  const fixture = validRequiredFixtures["plan-sales"];
+  const validated = validateAndProjectPublicListingSnapshot("plan-sales", 1, fixture);
+  const price = projectPublicCardPrice("plan-sales", validated);
+  assert.equal(price.card_price_amount_centimes, 600_000_000);
+  assert.equal(price.card_price_kind, "ve_total");
+  assert.equal((validated.payment_stages as unknown[]).length, 1);
 });
