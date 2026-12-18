@@ -56,7 +56,7 @@ export const PUBLIC_LISTING_PAGE_SQL = `
   SELECT
     listing_number, title, description, category_slug, category_name,
     group_name, first_published_at, last_published_at, expires_at,
-    wilaya_code, commune_code, locality
+    wilaya_code, commune_code, locality, public_features
   FROM app_api.public_listing_page($1::varchar, $2::varchar, $3::varchar, $4::integer, $5::integer)
 `;
 
@@ -68,7 +68,7 @@ export const PUBLIC_LISTING_DETAIL_SQL = `
   SELECT
     listing_number, title, description, category_slug, category_name,
     group_name, first_published_at, last_published_at, expires_at,
-    wilaya_code, commune_code, locality
+    wilaya_code, commune_code, locality, public_features
   FROM app_api.public_listing_detail($1::varchar)
 `;
 

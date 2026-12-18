@@ -48,6 +48,12 @@ const summary = {
   public_features: {},
 };
 
+
+test("selects public_features from both curated database read functions", () => {
+  assert.match(PUBLIC_LISTING_PAGE_SQL, /locality,\\s*public_features/);
+  assert.match(PUBLIC_LISTING_DETAIL_SQL, /locality,\\s*public_features/);
+});
+
 test("lists public summaries using parameterized filters and bounded pagination", async () => {
   const database = new FakeDatabase([role, [{ ...summary, public_features: {
     area_m2: 500, frontage_m: 20, price_amount_centimes: 250000000,
