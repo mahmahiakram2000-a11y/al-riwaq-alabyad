@@ -1,0 +1,56 @@
+name: Urban land UI validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "app/properties/urban-land/**"
+      - "lib/api/public-listings-client.ts"
+      - "lib/db/public-listings.ts"
+      - "lib/db/public-listings-core.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/urban-land-ui-validation.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "app/properties/urban-land/**"
+      - "lib/api/public-listings-client.ts"
+      - "lib/db/public-listings.ts"
+      - "lib/db/public-listings-core.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/urban-land-ui-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Typecheck and build urban land pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Typecheck application
+        run: npx tsc --noEmit
+
+      - name: Run public database and API contract tests
+        run: npm run test:public-db
+
+      - name: Build Next.js application
+        run: npm run build
