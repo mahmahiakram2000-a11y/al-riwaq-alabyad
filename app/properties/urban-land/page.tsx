@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchPublicListings, type PublicListing } from "../../../lib/api/public-listings-client";
 import locations from "../../../data/algeria-locations.json";
+import { resolvePublicListingLocation } from "../../../lib/public-listing-location-core";
 
 function Icon({ name }: { name: "search" | "map-pin" | "sliders" | "arrow-left" | "land-plot" }) {
   const paths = {
@@ -121,7 +122,18 @@ export default function UrbanLandPage() {
           <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold text-[#52675B]">{listing.category_name}</p><h3 className="mt-1 text-lg font-bold">{listing.title}</h3></div><span className="rounded-full border border-[#9BB5A2] bg-[#E9F1EA] px-3 py-1 text-xs font-bold text-[#285C49]">منشور</span></div>
           <p className="mt-3 text-xs font-bold tracking-wide text-[#52675B]">{listing.listing_number}</p>
           {listing.locality && <p className="mt-3 text-sm"><span className="font-bold">المنطقة:</span> {listing.locality}</p>}
-          <p className="mt-1 text-sm"><span className="font-bold">الموقع:</span> {locations.find((wilaya) => wilaya.code === listing.wilaya_code)?.name ?? "ولاية غير محددة"}{listing.commune_code ? ` – ${locations.find((wilaya) => wilaya.code === listing.wilaya_code)?.communes.find((commune) => commune.code === listing.commune_code)?.name ?? "بلدية غير محددة"}` : ""}</p>
+          {(() => {
+            const location = resolvePublicListingLocation(listing.wilaya_code, listing.commune_code, locations);
+            return (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-label="موقع العقار">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#AFC2B4] bg-[#E9F1EA] px-3 py-1.5 font-semibold text-[#285C49]">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#3F7957]" />
+                  <span>{location.wilayaName}</span>
+                </span>
+                {location.communeName && <span className="text-[#52675B]">– {location.communeName}</span>}
+              </div>
+            );
+          })()}
           {listing.description && <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#40564A]">{listing.description}</p>}
           <p className="mt-4 border-t border-[#B8C7BC] pt-3 text-sm font-bold text-[#285C49]">اضغط لعرض التفاصيل ←</p>
         </Link>)}</div>}
