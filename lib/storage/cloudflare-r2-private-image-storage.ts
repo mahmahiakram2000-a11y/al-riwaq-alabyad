@@ -1,5 +1,3 @@
-import "server-only";
-
 import type { PrivateImageStorage } from "./private-image-storage.js";
 
 const HARD_MAXIMUM_BYTES = 15 * 1024 * 1024;
