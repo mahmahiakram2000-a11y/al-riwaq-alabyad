@@ -98,10 +98,10 @@ function validateFilters(filters: PublicListingFilters): {
   if (categorySlug !== null && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug)) {
     throw new TypeError("Invalid public category slug.");
   }
-  if (wilayaCode !== null && !/^\\d{2}$/.test(wilayaCode)) {
+  if (wilayaCode !== null && !/^[0-9]{2}$/.test(wilayaCode)) {
     throw new TypeError("Invalid wilaya code.");
   }
-  if (communeCode !== null && !/^\\d{4}$/.test(communeCode)) {
+  if (communeCode !== null && !/^[0-9]{4}$/.test(communeCode)) {
     throw new TypeError("Invalid commune code.");
   }
   if (communeCode !== null && wilayaCode === null) {
@@ -118,7 +118,7 @@ function validateFilters(filters: PublicListingFilters): {
 }
 
 function validateListingNumber(listingNumber: string): string {
-  if (!/^[A-Z]{2}-\\d{5}$/.test(listingNumber)) {
+  if (!/^[A-Z]{2}-[0-9]{5}$/.test(listingNumber)) {
     throw new TypeError("Invalid listing number.");
   }
   return listingNumber;
