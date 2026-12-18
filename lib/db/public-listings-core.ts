@@ -113,7 +113,7 @@ export async function fetchPublicListingPage(
     normalized.categorySlug,
     normalized.wilayaCode,
     normalized.communeCode,
-  ] as const;
+  ];
 
   const [itemsResult, countResult] = await Promise.all([
     database.query<PublicListingSummary>(PUBLIC_LISTING_PAGE_SQL, [
