@@ -49,5 +49,8 @@ jobs:
       - name: Typecheck application
         run: npx tsc --noEmit
 
+      - name: Run public database and API contract tests
+        run: npm run test:public-db
+
       - name: Build Next.js application
         run: npm run build
