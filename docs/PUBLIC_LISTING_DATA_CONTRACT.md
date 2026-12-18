@@ -141,8 +141,9 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `commune_name` | string | DERIVED | Resolved server-side from the canonical catalog. |
 | `locality` | string or null | PROPOSED | Neighborhood/area label; not a substitute for the structured wilaya/commune fields. |
 | `area_m2` | number or null | PROPOSED | Shared summary area when meaningful for the section. |
-| `price_amount_centimes` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
-| `price_period` | enum or null | PROPOSED | For ordinary rent, the only allowed value is `monthly`. Wedding-hall booking units use their own `booking_unit` field (`per_event` or `per_day`), never hourly. Sale/CR/VE/equipment semantics are section-specific and must not be represented by an invented rent period. |
+| `card_price_amount_centimes` | integer or null | PROPOSED | Deterministic card-summary amount mapped from the section-specific source amount; never store a duplicate. |
+| `card_price_kind` | section enum | PROPOSED | `sale_total`, `monthly_rent`, `wedding_booking`, `cr_advance`, `ve_total`, or `equipment_price`. |
+| `card_price_unit` | enum or null | PROPOSED | `monthly`, `per_event`, or `per_day` only where applicable; null for total/advance semantics. |
 
 No public response may contain database UUIDs unless a specific route design requires them. Prefer the permanent listing code as the public route identifier; internal UUIDs remain server-side.
 
