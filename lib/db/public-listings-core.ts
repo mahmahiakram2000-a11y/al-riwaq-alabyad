@@ -35,7 +35,7 @@ export interface PublicListingFilters {
 export interface PublicListingQuery {
   query<T extends QueryResultRow = QueryResultRow>(
     text: string,
-    values?: readonly unknown[],
+    values?: unknown[],
   ): Promise<{ rows: T[] }>;
 }
 
