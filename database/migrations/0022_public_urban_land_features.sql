@@ -20,6 +20,7 @@ SET search_path = pg_catalog, public, app_api, pg_temp
 AS $function$
 DECLARE
   optional_text_field TEXT;
+  price_amount NUMERIC;
 BEGIN
   -- Fail closed for unsupported versions, malformed snapshots, and unknown
   -- keys. The public projection is intentionally narrower than listing_data.
@@ -41,15 +42,27 @@ BEGIN
     RETURN '{}'::JSONB;
   END IF;
 
-  -- Required LU fields must have exact JSON numeric types and valid values.
-  IF jsonb_typeof(p_listing_data -> 'area_m2') IS DISTINCT FROM 'number'
-     OR (p_listing_data ->> 'area_m2')::NUMERIC <= 0
-     OR jsonb_typeof(p_listing_data -> 'frontage_m') IS DISTINCT FROM 'number'
-     OR (p_listing_data ->> 'frontage_m')::NUMERIC <= 0
-     OR jsonb_typeof(p_listing_data -> 'price_amount_centimes') IS DISTINCT FROM 'number'
-     OR (p_listing_data ->> 'price_amount_centimes')::NUMERIC <= 0
-     OR (p_listing_data ->> 'price_amount_centimes')::NUMERIC <> trunc((p_listing_data ->> 'price_amount_centimes')::NUMERIC)
-     OR (p_listing_data ->> 'price_amount_centimes')::NUMERIC > 9007199254740991 THEN
+  -- Check JSON types before casting. Separate branches ensure malformed
+  -- strings/objects fail closed without relying on SQL boolean short-circuiting.
+  IF jsonb_typeof(p_listing_data -> 'area_m2') IS DISTINCT FROM 'number' THEN
+    RETURN '{}'::JSONB;
+  END IF;
+  IF (p_listing_data ->> 'area_m2')::NUMERIC <= 0 THEN
+    RETURN '{}'::JSONB;
+  END IF;
+  IF jsonb_typeof(p_listing_data -> 'frontage_m') IS DISTINCT FROM 'number' THEN
+    RETURN '{}'::JSONB;
+  END IF;
+  IF (p_listing_data ->> 'frontage_m')::NUMERIC <= 0 THEN
+    RETURN '{}'::JSONB;
+  END IF;
+  IF jsonb_typeof(p_listing_data -> 'price_amount_centimes') IS DISTINCT FROM 'number' THEN
+    RETURN '{}'::JSONB;
+  END IF;
+  price_amount := (p_listing_data ->> 'price_amount_centimes')::NUMERIC;
+  IF price_amount <= 0
+     OR price_amount <> trunc(price_amount)
+     OR price_amount > 9007199254740991 THEN
     RETURN '{}'::JSONB;
   END IF;
 
