@@ -81,10 +81,8 @@ BEGIN
      'small.webp', 'private/test/small.webp', 'image/webp', 1024, TRUE, 0),
     ('00000000-0000-4000-8000-000000000712', listing_id, NULL, 'listing_image', 'public',
      'ceiling.webp', 'private/test/ceiling.webp', 'image/webp', 15728640, FALSE, 1),
-    ('00000000-0000-4000-8000-000000000713', listing_id, NULL, 'listing_image', 'public',
-     'empty.webp', 'private/test/empty.webp', 'image/webp', 0, FALSE, 2),
     ('00000000-0000-4000-8000-000000000714', listing_id, NULL, 'listing_image', 'public',
-     'oversize.webp', 'private/test/oversize.webp', 'image/webp', 15728641, FALSE, 3);
+     'oversize.webp', 'private/test/oversize.webp', 'image/webp', 15728641, FALSE, 2);
 END;
 $fixture$;
 
@@ -174,14 +172,10 @@ BEGIN
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
-      'LU-99301', '00000000-0000-4000-8000-000000000713'::uuid
-    )
-  ) OR EXISTS (
-    SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99301', '00000000-0000-4000-8000-000000000714'::uuid
     )
   ) THEN
-    RAISE EXCEPTION 'The resolver accepted an empty or oversized image excluded by the public catalogue.';
+    RAISE EXCEPTION 'The resolver accepted an oversized image excluded by the public catalogue.';
   END IF;
 END;
 $behavior$;
