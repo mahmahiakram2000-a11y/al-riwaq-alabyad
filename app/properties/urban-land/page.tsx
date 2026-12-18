@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchPublicListings, type PublicListing } from "../../../lib/api/public-listings-client";
 import locations from "../../../data/algeria-locations.json";
 import { resolvePublicListingLocation } from "../../../lib/public-listing-location-core";
@@ -26,18 +26,65 @@ export default function UrbanLandPage() {
   const [listings, setListings] = useState<PublicListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const requestSequence = useRef(0);
+
   useEffect(() => {
     let active = true;
+    const requestId = ++requestSequence.current;
     setLoading(true);
     setLoadError(false);
-    fetchPublicListings({ category: "urban-land", wilaya: selectedWilayaCode || null,
+    setListings([]);
+    setHasMore(false);
+    setLoadingMore(false);
+    setLoadMoreError(false);
+    fetchPublicListings({
+      category: "urban-land",
+      wilaya: selectedWilayaCode || null,
       commune: selectedCommuneCode && selectedCommuneCode !== "all" ? selectedCommuneCode : null,
-      limit: 20, offset: 0 })
-      .then((result) => { if (active) setListings(result.data); })
-      .catch(() => { if (active) { setListings([]); setLoadError(true); } })
-      .finally(() => { if (active) setLoading(false); });
+      limit: 20,
+      offset: 0,
+    })
+      .then((result) => {
+        if (active && requestSequence.current === requestId) {
+          setListings(result.data);
+          setHasMore(result.pagination.hasMore);
+        }
+      })
+      .catch(() => {
+        if (active && requestSequence.current === requestId) setLoadError(true);
+      })
+      .finally(() => {
+        if (active && requestSequence.current === requestId) setLoading(false);
+      });
     return () => { active = false; };
   }, [selectedWilayaCode, selectedCommuneCode]);
+
+  async function loadMoreListings() {
+    if (loadingMore || !hasMore) return;
+    const requestId = requestSequence.current;
+    setLoadingMore(true);
+    setLoadMoreError(false);
+    try {
+      const result = await fetchPublicListings({
+        category: "urban-land",
+        wilaya: selectedWilayaCode || null,
+        commune: selectedCommuneCode && selectedCommuneCode !== "all" ? selectedCommuneCode : null,
+        limit: 20,
+        offset: listings.length,
+      });
+      if (requestSequence.current === requestId) {
+        setListings((current) => [...current, ...result.data]);
+        setHasMore(result.pagination.hasMore);
+      }
+    } catch {
+      if (requestSequence.current === requestId) setLoadMoreError(true);
+    } finally {
+      if (requestSequence.current === requestId) setLoadingMore(false);
+    }
+  }
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
       <header className="border-b border-stone-200 bg-white">
@@ -118,7 +165,8 @@ export default function UrbanLandPage() {
         {loading ? <div role="status" className="max-w-2xl rounded-2xl bg-white p-8 text-center text-sm text-stone-500">جارٍ تحميل العروض المنشورة...</div>
         : loadError ? <div role="alert" className="max-w-2xl rounded-2xl border border-amber-300 bg-amber-50 p-8 text-center"><p className="font-bold text-amber-900">تعذر تحميل العروض حالياً.</p><p className="mt-2 text-sm text-amber-800">لم نعرض بيانات تجريبية بدلاً من الإعلانات الحقيقية.</p></div>
         : listings.length === 0 ? <div className="max-w-2xl rounded-2xl border border-dashed border-[#AFC2B4] bg-white/70 p-8 text-center"><p className="font-bold text-[#30483D]">لا توجد عروض منشورة مطابقة لهذا الاختيار حالياً.</p></div>
-        : <div className="grid gap-4">{listings.map((listing) => <Link key={listing.listing_number} href={`/properties/urban-land/${listing.listing_number}`} className="block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        : <>
+          <div className="grid gap-4">{listings.map((listing) => <Link key={listing.listing_number} href={`/properties/urban-land/${listing.listing_number}`} className="block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
           <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold text-[#52675B]">{listing.category_name}</p><h3 className="mt-1 text-lg font-bold">{listing.title}</h3></div><span className="rounded-full border border-[#9BB5A2] bg-[#E9F1EA] px-3 py-1 text-xs font-bold text-[#285C49]">منشور</span></div>
           <p className="mt-3 text-xs font-bold tracking-wide text-[#52675B]">{listing.listing_number}</p>
           {listing.locality && <p className="mt-3 text-sm"><span className="font-bold">المنطقة:</span> {listing.locality}</p>}
@@ -136,7 +184,25 @@ export default function UrbanLandPage() {
           })()}
           {listing.description && <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#40564A]">{listing.description}</p>}
           <p className="mt-4 border-t border-[#B8C7BC] pt-3 text-sm font-bold text-[#285C49]">اضغط لعرض التفاصيل ←</p>
-        </Link>)}</div>}
+        </Link>)}</div>
+          {hasMore && (
+            <div className="mt-6 max-w-2xl text-center">
+              <button
+                type="button"
+                onClick={loadMoreListings}
+                disabled={loadingMore}
+                className="rounded-xl border border-[#9BB5A2] bg-white px-6 py-3 text-sm font-bold text-[#285C49] shadow-sm transition hover:bg-[#E9F1EA] disabled:cursor-wait disabled:opacity-60"
+              >
+                {loadingMore ? "جارٍ تحميل المزيد..." : "عرض المزيد من العقارات"}
+              </button>
+              {loadMoreError && (
+                <p role="alert" className="mt-3 text-sm text-amber-800">
+                  تعذر تحميل بقية العروض. يمكنك المحاولة مجدداً.
+                </p>
+              )}
+            </div>
+          )}
+        </>}
       </div>
 
       <footer className="mt-8 bg-[#1f302b] text-white"><div className="mx-auto max-w-7xl px-5 py-7"><p className="font-bold">الرواق الأبيض</p><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
