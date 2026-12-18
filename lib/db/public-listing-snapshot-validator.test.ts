@@ -61,6 +61,38 @@ test("rejects unknown top-level and private injected fields", () => {
   }
 });
 
+test("rejects request-details envelopes for every section snapshot schema", () => {
+  for (const [slug, fixture] of Object.entries(validRequiredFixtures)) {
+    const requestEnvelope = { common: {}, specific: fixture };
+    assert.throws(
+      () => validateAndProjectPublicListingSnapshot(slug, PUBLIC_LISTING_SCHEMA_VERSION, requestEnvelope),
+      /Unknown or private listing snapshot field/,
+      "request envelope must not be accepted as a public listing snapshot for " + slug,
+    );
+  }
+});
+
+test("rejects request and private metadata nested inside a VE payment stage", () => {
+  const base = validRequiredFixtures["plan-sales"];
+  for (const injected of [
+    { applicant_phone: "0550000000" },
+    { request_id: "internal-request-id" },
+    { payment_proof: "private-file" },
+    { storage_path: "private/object" },
+    { admin_notes: "internal review" },
+  ]) {
+    assert.throws(() => validateAndProjectPublicListingSnapshot("plan-sales", 1, {
+      ...base,
+      payment_stages: [{
+        label: "الدفعة الأولى",
+        percentage: 20,
+        due_description: "عند التوقيع",
+        ...injected,
+      }],
+    }), /is not allowed/);
+  }
+});
+
 test("rejects wrong primitive types, invalid numbers and string coercion", () => {
   const base = { area_m2: 500, frontage_m: 20, price_amount_centimes: 500_000_000 };
   for (const value of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, "500"]) {
@@ -138,7 +170,6 @@ test("trims bounded text and omits absent optional fields", () => {
   assert.equal(result.activity_description, "نشاط فلاحي قائم");
   assert.equal("components_description" in result, false);
 });
-
 
 test("validated section snapshots remain compatible with the approved card-price contract", () => {
   const expectedKinds: Record<string, string> = {
