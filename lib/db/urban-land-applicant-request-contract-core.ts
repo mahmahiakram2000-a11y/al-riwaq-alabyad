@@ -90,10 +90,10 @@ function validateCommon(input: unknown): UrbanLandApplicantRequestCommon {
       throw new TypeError("Unknown common request field: " + key + ".");
     }
   }
-  if (typeof input.wilaya_code !== "string" || !/^\\d{2}$/.test(input.wilaya_code)) {
+  if (typeof input.wilaya_code !== "string" || !/^\d{2}$/.test(input.wilaya_code)) {
     fail("wilaya_code", "is required and must be a two-digit catalog code");
   }
-  if (typeof input.municipality_code !== "string" || !/^\\d{4}$/.test(input.municipality_code)) {
+  if (typeof input.municipality_code !== "string" || !/^\d{4}$/.test(input.municipality_code)) {
     fail("municipality_code", "is required and must be a four-digit catalog code");
   }
   const output: Record<string, unknown> = {
