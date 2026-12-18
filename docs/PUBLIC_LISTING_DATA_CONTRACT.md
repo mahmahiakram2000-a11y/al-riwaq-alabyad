@@ -52,6 +52,42 @@ Inspected source files:
 - For CR, show the advance amount. For VE, show payment method and payment stages.
 - Legal-document images are not public listing images. Public pages may show carefully worded text descriptions of document status, without implying that the website has certified them.
 
+## 2.1 Source audit after the public listings client adapter
+
+The repository source audit confirms the following implementation facts:
+
+- `public.listings.listing_data` is a JSONB object. The database checks only that it is an object; it does not validate section-specific keys or their types.
+- `public.listings.schema_version` is a positive integer for the stored listing payload. It is distinct from `public.request_details.schema_version`, which versions the applicant form answers.
+- `public.request_details.details` has required `common` and `specific` JSON objects. It is not interchangeable with `listings.listing_data`.
+- The current publication form page contains fee selection and category information; it is not an implemented set of 18 section-specific applicant forms.
+- Migration `0019_safe_public_listing_read_api.sql` returns the shared listing columns and an empty `public_features` JSON object. It intentionally does not read `listing_data`.
+- The migration test fixture inserts `area_m2` and `price_amount_centimes` into `listing_data`, alongside private fields, but its assertions require that neither raw `listing_data` nor unapproved values be returned. The fixture is a privacy test, not proof of an approved section schema or a public field mapping.
+- The public client adapter added in PR #35 currently validates and projects only the shared summary fields. It does not yet accept area, price, availability, or section features.
+
+### Consequence
+
+There is currently no verified, end-to-end source mapping for area or price from an approved section form to a published listing field. We must not expose a guessed JSON key merely because a test fixture contains it.
+
+### Required projection design
+
+1. Keep applicant answers (`request_details.details`) and the published listing snapshot (`listings.listing_data`) as separate versioned payloads.
+2. At approval/publication time, construct or validate the listing snapshot against an explicit registry keyed by both `category_slug` and `listings.schema_version`. Do not copy all applicant answers into the listing snapshot.
+3. The public SQL API must select only fields in that registry. Unknown keys, unsupported versions, malformed types, and private fields fail closed; they must never trigger a raw JSON fallback.
+4. Use a section-specific `public_features` object for details. Its nested objects and arrays require their own explicit allowlists; scalar allowlisting alone is insufficient.
+5. Keep the card summary separately constrained to fields that are meaningful for that section. A nullable shared area field is acceptable only where the section actually measures area; it must not be fabricated for equipment or other non-area listings.
+6. Define price semantics by section rather than assuming one universal amount: sale total, periodic rent (with a controlled period), wedding-hall booking price, CR advance plus total price, and VE total price with its payment method/stages. Store money as integer centimes; never use floating-point values.
+7. Derive the card's «متاح» indicator from the same public eligibility predicate used by list/count/detail (published listing, visible active category and parent, and a currently active period). Do not trust an applicant-supplied availability flag.
+8. Continue to exclude applicant contact data, payment proof, internal notes, legal-document files, storage paths, and all unknown fields. WhatsApp contact remains a separately consented and reviewed public value, not the applicant's private phone.
+
+### Safe implementation order
+
+- First, approve the section form fields and their public meanings for each category.
+- Next, register and test the per-section versioned projection in application code, including positive and negative privacy fixtures.
+- Then, add a database migration that returns only the approved projection, with list and detail predicates kept identical.
+- Finally, extend the server route and browser adapter with strict validation and allowlisted projection. UI integration follows only after those contracts pass CI.
+
+No database migration, Neon operation, secret configuration, page integration, or public data exposure is authorized by this source-audit document.
+
 ## 3. Contract status vocabulary
 
 Every field in this document is assigned one of these statuses:
