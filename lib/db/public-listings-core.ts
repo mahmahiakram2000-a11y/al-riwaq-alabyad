@@ -84,10 +84,10 @@ function normalizeFilters(filters: PublicListingFilters = {}) {
   const communeCode = filters.communeCode ?? null;
   const categorySlug = filters.categorySlug ?? null;
 
-  if (wilayaCode !== null && !/^\\d{2}$/.test(wilayaCode)) {
+  if (wilayaCode !== null && !/^\d{2}$/.test(wilayaCode)) {
     throw new TypeError("Invalid wilaya code.");
   }
-  if (communeCode !== null && !/^\\d{4}$/.test(communeCode)) {
+  if (communeCode !== null && !/^\d{4}$/.test(communeCode)) {
     throw new TypeError("Invalid commune code.");
   }
   if (communeCode !== null && wilayaCode === null) {
@@ -142,7 +142,7 @@ export async function fetchPublicListingDetail(
   database: PublicListingQuery,
   listingNumber: string,
 ): Promise<PublicListingSummary | null> {
-  if (!/^[A-Z]{2}-\\d{5}$/.test(listingNumber)) {
+  if (!/^[A-Z]{2}-\d{5}$/.test(listingNumber)) {
     throw new TypeError("Invalid public listing number.");
   }
   await assertPublicRole(database);
@@ -157,7 +157,7 @@ export async function fetchPublicListingImages(
   database: PublicListingQuery,
   listingNumber: string,
 ): Promise<PublicListingImage[]> {
-  if (!/^[A-Z]{2}-\\d{5}$/.test(listingNumber)) {
+  if (!/^[A-Z]{2}-\d{5}$/.test(listingNumber)) {
     throw new TypeError("Invalid public listing number.");
   }
   await assertPublicRole(database);
