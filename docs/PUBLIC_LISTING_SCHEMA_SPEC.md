@@ -29,7 +29,6 @@ The public card projection has the following logical fields:
 | `card_price_amount_centimes` | positive safe integer or null | Explicit card-summary amount mapped from the section-specific amount below; no floating-point money. |
 | `card_price_kind` | section enum | Declares whether the card amount is sale total, monthly rent, wedding booking price, CR advance, VE total, or equipment price. |
 | `card_price_unit` | exact enum or null | `monthly`, `per_event`, or `per_day` only where applicable; null for total-price/advance semantics. |
-| `price_kind` | section enum | Explicit semantic discriminator; never infer meaning from a generic amount alone. |
 | `availability` | derived boolean/status | Server-derived from publication, visibility, and active-period eligibility; never applicant-supplied. |
 | `expires_at` | ISO timestamp | Public expiry date for an eligible listing. |
 
