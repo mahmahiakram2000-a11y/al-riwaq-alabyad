@@ -50,8 +50,8 @@ const summary = {
 
 
 test("selects public_features from both curated database read functions", () => {
-  assert.match(PUBLIC_LISTING_PAGE_SQL, /locality,\\s*public_features/);
-  assert.match(PUBLIC_LISTING_DETAIL_SQL, /locality,\\s*public_features/);
+  assert.match(PUBLIC_LISTING_PAGE_SQL, /locality,\s*public_features/);
+  assert.match(PUBLIC_LISTING_DETAIL_SQL, /locality,\s*public_features/);
 });
 
 test("lists public summaries using parameterized filters and bounded pagination", async () => {
