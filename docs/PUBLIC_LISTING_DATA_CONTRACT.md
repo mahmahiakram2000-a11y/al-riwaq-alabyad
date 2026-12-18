@@ -75,7 +75,7 @@ There is currently no verified, end-to-end source mapping for area or price from
 3. The public SQL API must select only fields in that registry. Unknown keys, unsupported versions, malformed types, and private fields fail closed; they must never trigger a raw JSON fallback.
 4. Use a section-specific `public_features` object for details. Its nested objects and arrays require their own explicit allowlists; scalar allowlisting alone is insufficient.
 5. Keep the card summary separately constrained to fields that are meaningful for that section. A nullable shared area field is acceptable only where the section actually measures area; it must not be fabricated for equipment or other non-area listings.
-6. Define price semantics by section rather than assuming one universal amount: sale total, periodic rent (with a controlled period), wedding-hall booking price, CR advance plus total price, and VE total price with its payment method/stages. Store money as integer centimes; never use floating-point values.
+6. Define price semantics by section rather than assuming one universal amount: sale total; ordinary rent monthly only; wedding-hall price per event or per day only (never hourly); CR advance plus optional total price; VE total price with payment method/stages; and medical-equipment price, quantity, and condition without an area field. Store money as integer centimes; never use floating-point values. The price basis for medical equipment (whole listed quantity versus per unit) remains unresolved and must not be guessed.
 7. Derive the card's «متاح» indicator from the same public eligibility predicate used by list/count/detail (published listing, visible active category and parent, and a currently active period). Do not trust an applicant-supplied availability flag.
 8. Continue to exclude applicant contact data, payment proof, internal notes, legal-document files, storage paths, and all unknown fields. WhatsApp contact remains a separately consented and reviewed public value, not the applicant's private phone.
 
@@ -142,7 +142,7 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `locality` | string or null | PROPOSED | Neighborhood/area label; not a substitute for the structured wilaya/commune fields. |
 | `area_m2` | number or null | PROPOSED | Shared summary area when meaningful for the section. |
 | `price_amount_centimes` | integer or null | PROPOSED | Total sale price or rent amount; semantics must be specified per section. Never use floating-point money. |
-| `price_period` | enum or null | PROPOSED | e.g. `total`, `monthly`, `per_event`; exact allowed values need product approval. |
+| `price_period` | enum or null | PROPOSED | For ordinary rent, the only allowed value is `monthly`. Wedding-hall booking units use their own `booking_unit` field (`per_event` or `per_day`), never hourly. Sale/CR/VE/equipment semantics are section-specific and must not be represented by an invented rent period. |
 
 No public response may contain database UUIDs unless a specific route design requires them. Prefer the permanent listing code as the public route identifier; internal UUIDs remain server-side.
 
@@ -197,7 +197,7 @@ No project schema should require or expose a business name unless separately app
 | RC — `commercial-shops-for-rent` | `area_m2`, `frontage_m`, `floor_or_level`, `commercial_use_description`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes`, `is_negotiable` | PROPOSED; confirm deposit and rent-period semantics. |
 | AR — `apartments-for-rent` | `area_m2`, `floor_number`, `bedroom_count`, `room_count`, `bathroom_count`, `furnished_status`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes` | PROPOSED; confirm furnished/deposit fields. |
 | RH — `independent-houses-for-rent` | `land_area_m2`, `built_area_m2`, `floor_count`, `bedroom_count`, `bathroom_count`, `parking_available`, `garden_available`, `rent_amount_centimes`, `rent_period`, `deposit_amount_centimes` | PROPOSED; confirm house-specific features. |
-| WH — `wedding-halls-for-rent` | `area_m2`, `capacity_persons`, `hall_facilities`, `rent_amount_centimes`, `rent_period`, `booking_conditions` | PROPOSED; confirm whether pricing is per event/day/hour and define exact enum. |
+| WH — `wedding-halls-for-rent` | `area_m2`, `capacity_persons`, `hall_facilities`, `rent_amount_centimes`, `booking_unit`, `booking_conditions` | Price is per event or per day only; hourly pricing is excluded. `booking_unit` is `per_event` or `per_day`. |
 
 ### 5.5 Under construction and reservation
 
