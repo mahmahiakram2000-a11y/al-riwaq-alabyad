@@ -62,6 +62,8 @@ test("normalizes optional shared text and enforces length limits", () => {
   for (const [field, value] of [
     ["neighborhood", "x".repeat(121)],
     ["public_description", "x".repeat(3001)],
+    ["neighborhood", "   "],
+    ["public_description", ""],
   ]) {
     assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
       common: { wilaya_code: "05", municipality_code: "0501", [field]: value },
@@ -83,9 +85,12 @@ test("rejects unknown or private shared fields and never accepts contact/consent
 });
 
 test("rejects malformed envelope and unknown specific fields", () => {
+  for (const value of [null, [], "raw", 5]) {
+    assert.throws(() => validateUrbanLandApplicantRequestDetails(2, value), /plain object/);
+  }
   assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
-    common: {}, specific: validSpecific,
-  }), /wilaya_code/);
+    common: validCommon, specific: [validSpecific],
+  }), /specific must be a plain object/);
   assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
     common: validCommon, specific: { ...validSpecific, detailed_location: "وسط المدينة" },
   }), /Unknown urban-land request field/);
@@ -94,21 +99,53 @@ test("rejects malformed envelope and unknown specific fields", () => {
   }), /exactly common and specific/);
 });
 
-test("retains LU-specific numeric, price, and optional text validation", () => {
-  for (const value of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, "500"]) {
-    assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
-      common: validCommon, specific: { ...validSpecific, area_m2: value },
-    }), /area_m2/);
+test("requires positive finite area and frontage and a positive safe integer price", () => {
+  for (const field of ["area_m2", "frontage_m"] as const) {
+    for (const value of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, "500"]) {
+      assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
+        common: validCommon, specific: { ...validSpecific, [field]: value },
+      }), new RegExp(field));
+    }
   }
   for (const value of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1, "500000000"]) {
     assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
       common: validCommon, specific: { ...validSpecific, price_amount_centimes: value },
     }), /price_amount_centimes/);
   }
-  assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
-    common: validCommon,
-    specific: { ...validSpecific, ownership_document_status: "x".repeat(161) },
-  }), /ownership_document_status/);
+});
+
+test("normalizes LU declaration text and rejects empty, non-text, and overlong values", () => {
+  const normalized = validateUrbanLandApplicantRequestDetails(2, {
+    common: { wilaya_code: "05", municipality_code: "0501" },
+    specific: {
+      area_m2: 500, frontage_m: 20, price_amount_centimes: 500_000_000,
+      ownership_document_status: "  دفتر عقاري  ",
+    },
+  });
+  assert.equal(normalized.specific.ownership_document_status, "دفتر عقاري");
+  assert.equal("survey_status" in normalized.specific, false);
+  assert.equal("is_negotiable" in normalized.specific, false);
+  for (const value of ["", "   ", 42, "x".repeat(161)]) {
+    assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
+      common: { wilaya_code: "05", municipality_code: "0501" },
+      specific: {
+        area_m2: 500, frontage_m: 20, price_amount_centimes: 500_000_000,
+        ownership_document_status: value,
+      },
+    }), /ownership_document_status/);
+  }
+});
+
+test("requires a boolean negotiability value when supplied", () => {
+  for (const value of ["true", 1, null]) {
+    assert.throws(() => validateUrbanLandApplicantRequestDetails(2, {
+      common: { wilaya_code: "05", municipality_code: "0501" },
+      specific: {
+        area_m2: 500, frontage_m: 20, price_amount_centimes: 500_000_000,
+        is_negotiable: value,
+      },
+    }), /is_negotiable/);
+  }
 });
 
 test("rejects unsupported request schema versions", () => {
