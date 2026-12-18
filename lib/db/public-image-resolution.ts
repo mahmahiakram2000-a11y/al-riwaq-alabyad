@@ -2,6 +2,8 @@ import "server-only";
 
 import type { QueryResultRow } from "pg";
 
+import type { QueryResultRow } from "pg";
+
 export interface PublicImageResolutionQuery {
   query<T extends QueryResultRow = QueryResultRow>(
     text: string,
@@ -9,7 +11,7 @@ export interface PublicImageResolutionQuery {
   ): Promise<{ rows: T[] }>;
 }
 
-export interface ResolvedPublicImage {
+export interface ResolvedPublicImage extends QueryResultRow {
   /** Internal only. Never serialize, log, or return this value to a browser. */
   storage_path: string;
   mime_type: "image/jpeg" | "image/png" | "image/webp";
