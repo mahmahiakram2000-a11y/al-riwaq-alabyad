@@ -32,7 +32,7 @@ const sample: PublicListingSummary = {
 };
 
 function fakeDatabase(
-  handler: (sql: string, values?: unknown[]) => unknown[],
+  handler: (sql: string, values?: readonly unknown[]) => unknown[],
   role = EXPECTED_DATABASE_ROLE,
 ): { database: PublicListingQuery; calls: Array<{ sql: string; values?: readonly unknown[] }> } {
   const calls: Array<{ sql: string; values?: readonly unknown[] }> = [];
