@@ -60,6 +60,9 @@ export function parsePublicListingFilters(url: URL): PublicListingFilters {
   const categorySlug = singleParameter(url.searchParams, "category");
   const wilayaCode = singleParameter(url.searchParams, "wilaya");
   const communeCode = singleParameter(url.searchParams, "commune");
+  if (communeCode !== null && wilayaCode === null) {
+    throw new TypeError("The commune filter requires a wilaya filter.");
+  }
   const limit = positiveInteger(
     singleParameter(url.searchParams, "limit"),
     "limit",
