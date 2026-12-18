@@ -12,6 +12,7 @@ export interface CloudflareR2PrivateImageStorageConfig {
 }
 
 export interface R2GetObjectInput {
+  endpoint: string;
   Bucket: string;
   Key: string;
   signal: AbortSignal;
@@ -76,22 +77,26 @@ async function collectBoundedBody(
   body: R2GetObjectBody,
   maximumBytes: number,
   declaredLength: number | undefined,
+  signal: AbortSignal,
 ): Promise<Uint8Array> {
   const chunks: Uint8Array[] = [];
   let total = 0;
+  const abortBody = () => destroyBody(body);
+  signal.addEventListener("abort", abortBody, { once: true });
   try {
+    if (signal.aborted) throw new Error("Object read timed out.");
     for await (const chunk of body) {
-      if (!(chunk instanceof Uint8Array)) {
+      if (signal.aborted || !(chunk instanceof Uint8Array)) {
         throw new Error("Invalid object stream.");
       }
       total += chunk.byteLength;
       if (total > maximumBytes) {
-        destroyBody(body);
         throw new Error("Object exceeds the permitted size.");
       }
       chunks.push(chunk);
     }
-    if (total === 0 || (declaredLength !== undefined && total !== declaredLength)) {
+    if (signal.aborted || total === 0 ||
+      (declaredLength !== undefined && total !== declaredLength)) {
       throw new Error("Incomplete object stream.");
     }
     const result = new Uint8Array(total);
@@ -104,12 +109,14 @@ async function collectBoundedBody(
   } catch {
     destroyBody(body);
     throw new Error("Private image object read failed.");
+  } finally {
+    signal.removeEventListener("abort", abortBody);
   }
 }
 
 /**
- * Private, bounded R2 object reader. The sender must be constructed with a
- * fixed endpoint, region and server-only credentials; none are request input.
+ * Private, bounded R2 object reader. The sender must use the supplied fixed
+ * endpoint and a client configured with server-only credentials.
  */
 export function createCloudflareR2PrivateImageStorage(
   config: CloudflareR2PrivateImageStorageConfig,
@@ -121,8 +128,8 @@ export function createCloudflareR2PrivateImageStorage(
     throw new Error("Invalid private image storage configuration.");
   }
 
-  // Freeze the only bucket this adapter can address.
   const bucket = config.bucket;
+  const endpoint = `https://${config.accountId}.r2.cloudflarestorage.com`;
 
   return {
     async readPrivateObject(storagePath, maximumBytes): Promise<Uint8Array> {
@@ -139,6 +146,7 @@ export function createCloudflareR2PrivateImageStorage(
       let object: R2GetObjectOutput;
       try {
         object = await sendGetObject({
+          endpoint,
           Bucket: bucket,
           Key: storagePath,
           signal,
@@ -160,7 +168,7 @@ export function createCloudflareR2PrivateImageStorage(
         throw new Error("Private image object read failed.");
       }
 
-      return collectBoundedBody(object.Body, maximumBytes, object.ContentLength);
+      return collectBoundedBody(object.Body, maximumBytes, object.ContentLength, signal);
     },
   };
 }

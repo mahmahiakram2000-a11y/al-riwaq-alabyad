@@ -20,13 +20,14 @@ function streamOf(chunks: Uint8Array[], onDestroy?: () => void) {
   };
 }
 
-test("reads the exact key from the fixed private bucket", async () => {
+test("reads the exact key from the fixed R2 endpoint and private bucket", async () => {
   let request: R2GetObjectInput | undefined;
   const storage = createCloudflareR2PrivateImageStorage(config, async (input) => {
     request = input;
     return { Body: streamOf([validBytes]), ContentLength: 4 };
   });
   assert.deepEqual(await storage.readPrivateObject("listings/abc/image.webp", 100), validBytes);
+  assert.equal(request?.endpoint, "https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com");
   assert.equal(request?.Bucket, config.bucket);
   assert.equal(request?.Key, "listings/abc/image.webp");
   assert.ok(request?.signal instanceof AbortSignal);
