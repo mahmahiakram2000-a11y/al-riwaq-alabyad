@@ -1,5 +1,7 @@
 # Neon compatibility adapter for migration 0020
 
+The adapter is regression-tested against PostgreSQL 16 and 18 in CI.
+
 The canonical migration remains `database/migrations/0020_public_image_resolution_api.sql`.
 This adapter is provider-specific and does not edit the historical migration.
 
@@ -8,20 +10,27 @@ This adapter is provider-specific and does not edit the historical migration.
 The Neon development endpoint currently connects as `neondb_owner` (not a
 superuser), with `CREATEROLE` and the required schema creation privileges.
 The adapter is pinned to project `young-base-49737872`, development branch
-`br-muddy-unit-bgf5fbtp`, and database `neondb`. It refuses any other branch,
-including production.
+`br-muddy-unit-bgf5fbtp`, and database `neondb`.
+
+Neon rejects an explicit `ALTER ROLE ... NOSUPERUSER` from this non-superuser
+executor. The adapter therefore omits only that attribute from its adapted
+ALTER ROLE statement. The role is created by PostgreSQL with its safe
+`NOSUPERUSER` default, and the postflight query verifies `rolsuper = FALSE`.
+If that default is not present, postflight fails and the transaction rolls back.
+All other hardening attributes remain explicit and are verified:
+- `NOLOGIN`
+- `NOCREATEDB`
+- `NOCREATEROLE`
+- `NOINHERIT`
+- `NOREPLICATION`
+- `NOBYPASSRLS`
 
 Neon's managed role-grant behavior requires the temporary SET-only membership
 used to create the SECURITY DEFINER function to remain recorded. The adapter
-therefore retains that membership, but explicitly sets and verifies:
+retains that membership, but explicitly sets and verifies:
 - `INHERIT FALSE`
 - `SET TRUE`
 - `ADMIN FALSE`
-
-It preserves the full canonical role hardening explicitly: NOLOGIN, NOSUPERUSER,
-NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION, and NOBYPASSRLS. This is
-important because PostgreSQL-created roles default to LOGIN unless NOLOGIN is
-explicitly set. Postflight checks every attribute.
 
 The canonical resolver body, exact column grants, fixed search path, function
 owner, and application execution grant are preserved. The adapter does not
@@ -39,8 +48,8 @@ Required environment variables:
 The script checks the Neon API endpoint host against the direct connection
 hostname, then checks the database, executor, schema/table owners, required
 prior roles, and absence of the new role/function before opening a transaction.
-Postflight verifies owner attributes, exact column-level access, no broad table
-SELECT, no private attachment columns, fixed SECURITY DEFINER search path,
+Postflight verifies every role attribute, exact column-level access, no broad
+table SELECT, no private attachment columns, fixed SECURITY DEFINER search path,
 application role grants, absence of PUBLIC/admin execution, and the retained
 SET-only membership. Any postflight failure rolls back the transaction.
 

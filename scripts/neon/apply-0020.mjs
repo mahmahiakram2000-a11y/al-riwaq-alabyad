@@ -88,16 +88,18 @@ export function buildNeon0020Sql(canonicalSql) {
     throw new Error("0020 resolver must not include payment-proof handling.");
   }
 
-  // Neon-managed role attributes and membership grantors differ from a
-  // self-managed PostgreSQL cluster. The newly created role receives safe
-  // PostgreSQL defaults; NOINHERIT is applied explicitly. Neon requires the
-  // executor's SET-only membership to remain recorded under its managed
-  // grantor, so do not attempt to revoke that membership in this adapter.
+  // Neon does not allow this non-superuser executor to ALTER ROLE ... NOSUPERUSER.
+  // CREATE ROLE uses PostgreSQL's safe NOSUPERUSER default, which postflight verifies.
+  // Neon also requires the executor's SET-only membership to remain recorded.
   const withoutOuterTransaction = canonicalSql
     .slice(canonicalSql.indexOf("BEGIN;") + "BEGIN;".length,
       canonicalSql.lastIndexOf("COMMIT;"))
     .trim();
-  const withoutRoleAlter = withoutOuterTransaction.replace(roleAlter, "ALTER ROLE riwaq_public_image_api_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;");
+  const neonRoleAlter = "ALTER ROLE riwaq_public_image_api_owner NOLOGIN NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;";
+  const withoutRoleAlter = withoutOuterTransaction.replace(roleAlter, neonRoleAlter);
+  if (withoutRoleAlter === withoutOuterTransaction) {
+    throw new Error("0020 canonical role hardening could not be adapted for Neon.");
+  }
   const withoutMembershipRevoke = withoutRoleAlter.replace(
     "REVOKE riwaq_public_image_api_owner FROM CURRENT_USER;",
     "-- Retain Neon-managed SET-only membership; postflight verifies INHERIT=FALSE and ADMIN=FALSE."
