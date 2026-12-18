@@ -29,7 +29,8 @@ export default async function UrbanLandDetailPage({ params }: { params: Promise<
           <p className="mt-2 text-sm text-stone-500">{listing.locality ?? "الموقع التفصيلي غير محدد"} — الولاية: {listingWilaya?.name ?? "غير محددة"} — البلدية: {listingCommune?.name ?? "غير محددة"}</p>
           <section className="mt-7"><h2 className="mb-3 text-lg font-bold">المعلومات المنشورة</h2>{listing.description ? <p className="rounded-xl bg-[#F4F6F4] p-4 text-sm leading-7 text-[#40564A]">{listing.description}</p> : <p className="rounded-xl bg-[#F4F6F4] p-4 text-sm text-stone-500">لا يوجد وصف إضافي منشور.</p>}
             {Object.keys(features).length > 0 && <section className="mt-5 rounded-2xl border border-[#DCE5DE] bg-[#F8FAF8] p-4">
-              <h3 className="font-bold">خصائص الأرض والسعر</h3>
+              <h3 className="font-bold">بيانات الأرض المصرّح بها</h3>
+              <p className="mt-2 text-xs leading-6 text-stone-500">هذه المعلومات حسب بيانات صاحب الإعلان، ولا تعني أن الموقع تحقّق من الوثائق أو الخدمات المذكورة.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {typeof features.area_m2 === "number" && <div className="rounded-xl bg-white p-3"><p className="text-xs text-stone-500">المساحة</p><p className="mt-1 font-bold">{features.area_m2} م²</p></div>}
                 {typeof features.frontage_m === "number" && <div className="rounded-xl bg-white p-3"><p className="text-xs text-stone-500">الواجهة</p><p className="mt-1 font-bold">{features.frontage_m} متر</p></div>}
@@ -38,7 +39,7 @@ export default async function UrbanLandDetailPage({ params }: { params: Promise<
               </div>
               <div className="mt-3 divide-y divide-[#E4EAE5]">
                 {([
-                  ["ownership_document_status", "حالة وثيقة الملكية"],
+                  ["ownership_document_status", "الحالة المصرّح بها لوثيقة الملكية"],
                   ["survey_status", "حالة المسح"],
                   ["permit_status", "حالة رخصة البناء"],
                   ["water_connection", "الماء"],
