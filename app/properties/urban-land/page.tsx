@@ -125,6 +125,7 @@ export default function UrbanLandPage() {
           {listing.description && <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#40564A]">{listing.description}</p>}
           <p className="mt-4 border-t border-[#B8C7BC] pt-3 text-sm font-bold text-[#285C49]">اضغط لعرض التفاصيل ←</p>
         </Link>)}</div>}
+      </div>
 
       <footer className="mt-8 bg-[#1f302b] text-white"><div className="mx-auto max-w-7xl px-5 py-7"><p className="font-bold">الرواق الأبيض</p><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
     </main>
