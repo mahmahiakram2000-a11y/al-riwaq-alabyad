@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "lib/db/**"
+      - "lib/api/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/public-db-tests.yml"
