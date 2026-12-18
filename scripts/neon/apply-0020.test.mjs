@@ -9,14 +9,17 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationPath = path.resolve(here, "../../database/migrations/0020_public_image_resolution_api.sql");
 const canonicalSql = await readFile(migrationPath, "utf8");
 
-test("0020 adapter preserves the resolver security contract while removing outer transaction markers", () => {
+test("0020 adapter preserves resolver security while adapting Neon role alteration", () => {
   const sql = buildNeon0020Sql(canonicalSql);
   assert.ok(!sql.trimStart().startsWith("BEGIN;"));
   assert.ok(!sql.trimEnd().endsWith("COMMIT;"));
-  assert.match(sql, /ALTER ROLE riwaq_public_image_api_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;/);
+  assert.match(sql, /ALTER ROLE riwaq_public_image_api_owner NOLOGIN NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;/);
+  const alter = sql.match(/ALTER ROLE riwaq_public_image_api_owner[^;]+;/)?.[0];
+  assert.ok(alter);
+  assert.doesNotMatch(alter, /NOSUPERUSER/);
   assert.match(sql, /WITH INHERIT FALSE, SET TRUE, ADMIN FALSE;/);
-  assert.match(sql, /CREATE FUNCTION app_api\.resolve_public_listing_image\(/);
-  assert.match(sql, /a\.file_size_bytes <= 15728640/);
+  assert.match(sql, /CREATE FUNCTION app_api\\.resolve_public_listing_image\\(/);
+  assert.match(sql, /a\\.file_size_bytes <= 15728640/);
   assert.match(sql, /SET search_path = pg_catalog, public, app_api, pg_temp/);
 });
 
@@ -27,7 +30,7 @@ test("0020 retains only non-inheriting, non-admin SET membership for Neon", () =
   assert.match(sql, /WITH INHERIT FALSE, SET TRUE, ADMIN FALSE/);
 });
 
-test("0020 adapter fails closed if role hardening, function body, or grants drift", () => {
+test("0020 adapter fails closed if canonical role hardening, resolver body, or grants drift", () => {
   assert.throws(() => buildNeon0020Sql(canonicalSql.replace("NOINHERIT NOREPLICATION", "INHERIT NOREPLICATION")), /role hardening changed/);
   assert.throws(() => buildNeon0020Sql(canonicalSql.replace("a.file_size_bytes <= 15728640", "a.file_size_bytes <= 99999999")), /security contract changed/);
   assert.throws(() => buildNeon0020Sql(canonicalSql.replace("GRANT EXECUTE ON FUNCTION", "GRANT ALL ON FUNCTION")), /missing expected SQL fragment/);
