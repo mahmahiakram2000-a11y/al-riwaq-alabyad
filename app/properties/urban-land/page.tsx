@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { useEffect, useState } from "react";
-import { fetchPublicListings, PublicListingsApiError, type PublicListing } from "../../../lib/api/public-listings-client";
+import { fetchPublicListings, type PublicListing } from "../../../lib/api/public-listings-client";
 import locations from "../../../data/algeria-locations.json";
 
 function Icon({ name }: { name: "search" | "map-pin" | "sliders" | "arrow-left" | "land-plot" }) {
@@ -33,7 +33,7 @@ export default function UrbanLandPage() {
       commune: selectedCommuneCode && selectedCommuneCode !== "all" ? selectedCommuneCode : null,
       limit: 20, offset: 0 })
       .then((result) => { if (active) setListings(result.data); })
-      .catch((error: unknown) => { if (active) { setListings([]); setLoadError(error instanceof PublicListingsApiError); } })
+      .catch(() => { if (active) { setListings([]); setLoadError(true); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [selectedWilayaCode, selectedCommuneCode]);

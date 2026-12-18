@@ -9,6 +9,7 @@ export default async function UrbanLandDetailPage({ params }: { params: Promise<
   let unavailable = false;
   try { listing = await getPublicListingsRepository().detail(id); } catch { unavailable = true; }
   if (!listing && !unavailable) notFound();
+  if (listing && listing.category_slug !== "urban-land") notFound();
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
       <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
