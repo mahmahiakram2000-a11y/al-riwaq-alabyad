@@ -6,6 +6,23 @@ export interface PublicListingFilters {
   offset?: number;
 }
 
+export interface PublicUrbanLandFeatures {
+  area_m2: number;
+  frontage_m: number;
+  price_amount_centimes: number;
+  card_price_amount_centimes: number;
+  card_price_kind: "sale_total";
+  card_price_unit: null;
+  is_negotiable?: boolean;
+  ownership_document_status?: string;
+  survey_status?: string;
+  permit_status?: string;
+  water_connection?: string;
+  electricity_connection?: string;
+  gas_connection?: string;
+  sewer_connection?: string;
+}
+
 export interface PublicListing {
   listing_number: string;
   title: string;
@@ -19,6 +36,7 @@ export interface PublicListing {
   wilaya_code: string | null;
   commune_code: string | null;
   locality: string | null;
+  public_features: Partial<PublicUrbanLandFeatures>;
 }
 
 export interface PublicListingsPagination {
@@ -44,6 +62,32 @@ function nullableString(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
+function isPublicUrbanLandFeatures(value: unknown): value is PublicListing["public_features"] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  const allowed = new Set([
+    "area_m2", "frontage_m", "price_amount_centimes", "card_price_amount_centimes",
+    "card_price_kind", "card_price_unit", "is_negotiable", "ownership_document_status",
+    "survey_status", "permit_status", "water_connection", "electricity_connection",
+    "gas_connection", "sewer_connection",
+  ]);
+  if (Object.keys(item).some((key) => !allowed.has(key))) return false;
+  if (Object.keys(item).length === 0) return true;
+  if (typeof item.area_m2 !== "number" || !Number.isFinite(item.area_m2) || item.area_m2 <= 0
+      || typeof item.frontage_m !== "number" || !Number.isFinite(item.frontage_m) || item.frontage_m <= 0
+      || !Number.isSafeInteger(item.price_amount_centimes) || (item.price_amount_centimes as number) <= 0
+      || item.card_price_amount_centimes !== item.price_amount_centimes
+      || item.card_price_kind !== "sale_total" || item.card_price_unit !== null) return false;
+  if (item.is_negotiable !== undefined && typeof item.is_negotiable !== "boolean") return false;
+  for (const key of [
+    "ownership_document_status", "survey_status", "permit_status",
+    "water_connection", "electricity_connection", "gas_connection", "sewer_connection",
+  ]) {
+    if (item[key] !== undefined && (typeof item[key] !== "string" || !(item[key] as string).trim() || (item[key] as string).length > 500)) return false;
+  }
+  return true;
+}
+
 function isPublicListing(value: unknown): value is PublicListing {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Record<string, unknown>;
@@ -60,7 +104,8 @@ function isPublicListing(value: unknown): value is PublicListing {
     nullableString(item.expires_at) &&
     nullableString(item.wilaya_code) &&
     nullableString(item.commune_code) &&
-    nullableString(item.locality)
+    nullableString(item.locality) &&
+    isPublicUrbanLandFeatures(item.public_features)
   );
 }
 
@@ -79,6 +124,7 @@ function projectListing(item: PublicListing): PublicListing {
     wilaya_code: item.wilaya_code,
     commune_code: item.commune_code,
     locality: item.locality,
+    public_features: item.public_features,
   };
 }
 

@@ -21,6 +21,10 @@ const sample = {
   wilaya_code: "05",
   commune_code: "0501",
   locality: "وسط المدينة",
+  public_features: {
+    area_m2: 500, frontage_m: 20, price_amount_centimes: 250000000,
+    card_price_amount_centimes: 250000000, card_price_kind: "sale_total", card_price_unit: null,
+  },
 };
 
 const payload = {
@@ -81,6 +85,16 @@ test("projects only allowlisted public fields", () => {
   });
   assert.equal("storage_path" in result.data[0], false);
   assert.equal("applicant_phone" in result.data[0], false);
+  assert.equal("applicant_phone" in result.data[0].public_features, false);
+});
+
+test("rejects unknown or malformed public feature fields", () => {
+  assert.throws(() => parsePublicListingsResult({
+    ...payload, data: [{ ...sample, public_features: { area_m2: 500, applicant_phone: "0550000000" } }],
+  }), PublicListingsApiError);
+  assert.throws(() => parsePublicListingsResult({
+    ...payload, data: [{ ...sample, public_features: { ...sample.public_features, price_amount_centimes: -1 } }],
+  }), PublicListingsApiError);
 });
 
 test("rejects malformed listing and pagination data", () => {

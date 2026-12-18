@@ -45,10 +45,15 @@ const summary = {
   wilaya_code: "05",
   commune_code: "0501",
   locality: "وسط المدينة",
+  public_features: {},
 };
 
 test("lists public summaries using parameterized filters and bounded pagination", async () => {
-  const database = new FakeDatabase([role, [{ ...summary, applicant_phone: "0550000000", storage_path: "private/key" }]]);
+  const database = new FakeDatabase([role, [{ ...summary, public_features: {
+    area_m2: 500, frontage_m: 20, price_amount_centimes: 250000000,
+    card_price_amount_centimes: 250000000, card_price_kind: "sale_total", card_price_unit: null,
+    applicant_phone: "0550000000",
+  }, applicant_phone: "0550000000", storage_path: "private/key" }]]);
   const repository = createPublicListingsRepository(database);
 
   const result = await repository.list({
@@ -65,8 +70,27 @@ test("lists public summaries using parameterized filters and bounded pagination"
   assert.deepEqual({ ...result.items[0] }, summary);
   assert.equal("applicant_phone" in result.items[0], false);
   assert.equal("storage_path" in result.items[0], false);
+  assert.deepEqual(result.items[0].public_features, {});
   assert.equal(result.limit, 40);
   assert.equal(result.offset, 20);
+});
+
+test("projects only validated urban-land public features", async () => {
+  const validFeatures = {
+    area_m2: 500, frontage_m: 20, price_amount_centimes: 250000000,
+    card_price_amount_centimes: 250000000, card_price_kind: "sale_total", card_price_unit: null,
+    is_negotiable: true, ownership_document_status: "دفتر عقاري",
+  };
+  const database = new FakeDatabase([role, [{ ...summary, public_features: validFeatures }]]);
+  const repository = createPublicListingsRepository(database);
+  const result = await repository.list({ categorySlug: "urban-land" });
+  assert.deepEqual({ ...result.items[0].public_features }, validFeatures);
+
+  const polluted = new FakeDatabase([role, [{ ...summary, public_features: {
+    ...validFeatures, applicant_phone: "0550000000", storage_path: "private/object",
+  } }]]);
+  const pollutedResult = await createPublicListingsRepository(polluted).list({ categorySlug: "urban-land" });
+  assert.deepEqual({ ...pollutedResult.items[0].public_features }, {});
 });
 
 test("uses the public count function with the same location and category filters", async () => {

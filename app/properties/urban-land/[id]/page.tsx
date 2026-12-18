@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicListingsRepository } from "../../../../lib/db/public-listings";
 import locations from "../../../../data/algeria-locations.json";
+import { formatAlgerianCentimes } from "../../../../lib/format-algerian-centimes";
 
 export default async function UrbanLandDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,6 +14,7 @@ export default async function UrbanLandDetailPage({ params }: { params: Promise<
   if (listing && listing.category_slug !== "urban-land") notFound();
   const listingWilaya = listing ? locations.find((wilaya) => wilaya.code === listing.wilaya_code) : null;
   const listingCommune = listing && listingWilaya ? listingWilaya.communes.find((commune) => commune.code === listing.commune_code) : null;
+  const features = (listing?.public_features ?? {}) as Record<string, unknown>;
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
       <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
@@ -26,6 +28,26 @@ export default async function UrbanLandDetailPage({ params }: { params: Promise<
           <h1 className="mt-4 text-2xl font-bold leading-tight md:text-3xl">{listing.title}</h1>
           <p className="mt-2 text-sm text-stone-500">{listing.locality ?? "الموقع التفصيلي غير محدد"} — الولاية: {listingWilaya?.name ?? "غير محددة"} — البلدية: {listingCommune?.name ?? "غير محددة"}</p>
           <section className="mt-7"><h2 className="mb-3 text-lg font-bold">المعلومات المنشورة</h2>{listing.description ? <p className="rounded-xl bg-[#F4F6F4] p-4 text-sm leading-7 text-[#40564A]">{listing.description}</p> : <p className="rounded-xl bg-[#F4F6F4] p-4 text-sm text-stone-500">لا يوجد وصف إضافي منشور.</p>}
+            {Object.keys(features).length > 0 && <section className="mt-5 rounded-2xl border border-[#DCE5DE] bg-[#F8FAF8] p-4">
+              <h3 className="font-bold">خصائص الأرض والسعر</h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {typeof features.area_m2 === "number" && <div className="rounded-xl bg-white p-3"><p className="text-xs text-stone-500">المساحة</p><p className="mt-1 font-bold">{features.area_m2} م²</p></div>}
+                {typeof features.frontage_m === "number" && <div className="rounded-xl bg-white p-3"><p className="text-xs text-stone-500">الواجهة</p><p className="mt-1 font-bold">{features.frontage_m} متر</p></div>}
+                {typeof features.price_amount_centimes === "number" && <div className="rounded-xl bg-white p-3"><p className="text-xs text-stone-500">السعر الإجمالي</p><p className="mt-1 font-bold">{formatAlgerianCentimes(features.price_amount_centimes)}</p></div>}
+                {typeof features.is_negotiable === "boolean" && <div className="rounded-xl bg-white p-3"><p className="text-xs text-stone-500">قابلية التفاوض</p><p className="mt-1 font-bold">{features.is_negotiable ? "قابل للتفاوض" : "غير قابل للتفاوض"}</p></div>}
+              </div>
+              <div className="mt-3 divide-y divide-[#E4EAE5]">
+                {([
+                  ["ownership_document_status", "حالة وثيقة الملكية"],
+                  ["survey_status", "حالة المسح"],
+                  ["permit_status", "حالة رخصة البناء"],
+                  ["water_connection", "الماء"],
+                  ["electricity_connection", "الكهرباء"],
+                  ["gas_connection", "الغاز"],
+                  ["sewer_connection", "الصرف الصحي"],
+                ] as const).map(([key, label]) => typeof features[key] === "string" ? <div key={key} className="flex justify-between gap-4 py-2 text-sm"><span className="text-stone-500">{label}</span><span className="text-left font-semibold">{features[key] as string}</span></div> : null)}
+              </div>
+            </section>}
             <div className="mt-4 divide-y divide-[#E4EAE5]">
               <div className="flex justify-between gap-4 py-3 text-sm"><span className="text-stone-500">القسم</span><span className="font-semibold">{listing.category_name}</span></div>
               <div className="flex justify-between gap-4 py-3 text-sm"><span className="text-stone-500">المجموعة</span><span className="font-semibold">{listing.group_name}</span></div>

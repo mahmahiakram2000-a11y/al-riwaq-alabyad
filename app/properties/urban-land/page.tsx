@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchPublicListings, type PublicListing } from "../../../lib/api/public-listings-client";
 import locations from "../../../data/algeria-locations.json";
 import { resolvePublicListingLocation } from "../../../lib/public-listing-location-core";
+import { formatAlgerianCentimes } from "../../../lib/format-algerian-centimes";
 
 function Icon({ name }: { name: "search" | "map-pin" | "sliders" | "arrow-left" | "land-plot" }) {
   const paths = {
@@ -182,6 +183,12 @@ export default function UrbanLandPage() {
               </div>
             );
           })()}
+          {(typeof listing.public_features.area_m2 === "number" || typeof listing.public_features.card_price_amount_centimes === "number") && (
+            <div className="mt-4 flex flex-wrap gap-3 border-t border-[#B8C7BC] pt-3 text-sm">
+              {typeof listing.public_features.area_m2 === "number" && <span><span className="font-bold">المساحة:</span> {listing.public_features.area_m2} م²</span>}
+              {typeof listing.public_features.card_price_amount_centimes === "number" && <span><span className="font-bold">السعر:</span> {formatAlgerianCentimes(listing.public_features.card_price_amount_centimes)}</span>}
+            </div>
+          )}
           {listing.description && <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#40564A]">{listing.description}</p>}
           <p className="mt-4 border-t border-[#B8C7BC] pt-3 text-sm font-bold text-[#285C49]">اضغط لعرض التفاصيل ←</p>
         </Link>)}</div>

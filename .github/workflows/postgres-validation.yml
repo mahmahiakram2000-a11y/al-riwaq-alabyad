@@ -208,6 +208,13 @@ jobs:
       - name: Verify public image catalogue size parity and privacy boundary
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0021_public_image_size_parity.sql
 
+      - name: Apply fail-closed urban-land public feature projection
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0022_public_urban_land_features.sql
+
+      - name: Verify urban-land public feature allowlist and privacy boundary
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0022_public_urban_land_features.sql
+
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
