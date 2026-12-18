@@ -1,0 +1,93 @@
+import {
+  validatePublicImageRouteParameters,
+  type ResolvedPublicImage,
+} from "../db/public-image-resolution";
+import type { PrivateImageStorage } from "../storage/private-image-storage";
+
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+
+export interface PublicImageResolver {
+  (listingNumber: string, imageId: string): Promise<ResolvedPublicImage | null>;
+}
+
+function responseError(status: number, code: string): Response {
+  return Response.json({ error: code }, {
+    status,
+    headers: {
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+function hasExpectedSignature(bytes: Uint8Array, mime: string): boolean {
+  if (mime === "image/jpeg") {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mime === "image/png") {
+    const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+    return bytes.length >= 8 && signature.every((value, index) => bytes[index] === value);
+  }
+  if (mime === "image/webp") {
+    return bytes.length >= 12 &&
+      String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+      String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  }
+  return false;
+}
+
+/**
+ * Testable delivery handler. The resolver must authorize the exact listing /
+ * image pair before storage is touched. Storage paths remain inside this
+ * closure and are never copied into a response, header, or diagnostic.
+ */
+export function createPublicImageGetHandler(
+  resolve: PublicImageResolver,
+  storage: PrivateImageStorage,
+): (listingNumber: string, imageId: string) => Promise<Response> {
+  return async (listingNumber, imageId) => {
+    let params: { listingNumber: string; imageId: string };
+    try {
+      params = validatePublicImageRouteParameters(listingNumber, imageId);
+    } catch {
+      return responseError(400, "invalid_image_request");
+    }
+
+    let authorized: ResolvedPublicImage | null;
+    try {
+      authorized = await resolve(params.listingNumber, params.imageId);
+    } catch {
+      return responseError(503, "image_service_unavailable");
+    }
+    if (!authorized) return responseError(404, "image_not_found");
+
+    try {
+      const declaredSize = Number(authorized.file_size_bytes);
+      if (!Number.isSafeInteger(declaredSize) || declaredSize <= 0 || declaredSize > MAX_IMAGE_BYTES) {
+        return responseError(502, "image_unavailable");
+      }
+      const bytes = await storage.readPrivateObject(authorized.storage_path, MAX_IMAGE_BYTES);
+      if (
+        !(bytes instanceof Uint8Array) ||
+        bytes.byteLength !== declaredSize ||
+        bytes.byteLength > MAX_IMAGE_BYTES ||
+        !hasExpectedSignature(bytes, authorized.mime_type)
+      ) {
+        return responseError(502, "image_unavailable");
+      }
+
+      return new Response(bytes, {
+        status: 200,
+        headers: {
+          "Content-Type": authorized.mime_type,
+          "Content-Length": String(bytes.byteLength),
+          "Content-Disposition": "inline",
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    } catch {
+      return responseError(502, "image_unavailable");
+    }
+  };
+}
