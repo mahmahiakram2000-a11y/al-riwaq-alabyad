@@ -2,8 +2,6 @@ import "server-only";
 
 import type { QueryResultRow } from "pg";
 
-import type { QueryResultRow } from "pg";
-
 export interface PublicImageResolutionQuery {
   query<T extends QueryResultRow = QueryResultRow>(
     text: string,

@@ -76,7 +76,9 @@ export function createPublicImageGetHandler(
         return responseError(502, "image_unavailable");
       }
 
-      return new Response(bytes, {
+      const body = new ArrayBuffer(bytes.byteLength);
+      new Uint8Array(body).set(bytes);
+      return new Response(body, {
         status: 200,
         headers: {
           "Content-Type": authorized.mime_type,
