@@ -26,12 +26,14 @@ The public card projection has the following logical fields:
 | `title` | string | Non-empty, trimmed, length-limited. |
 | `location` | object | Wilaya, commune, and optional locality resolved/validated against the canonical location catalog. |
 | `area_m2` | positive decimal or null | Present only for sections with a meaningful physical area. Never present for medical equipment. |
-| `price_amount_centimes` | positive safe integer or null | Meaning is determined by the section schema below. No floating-point money. |
+| `card_price_amount_centimes` | positive safe integer or null | Explicit card-summary amount mapped from the section-specific amount below; no floating-point money. |
+| `card_price_kind` | section enum | Declares whether the card amount is sale total, monthly rent, wedding booking price, CR advance, VE total, or equipment price. |
+| `card_price_unit` | exact enum or null | `monthly`, `per_event`, or `per_day` only where applicable; null for total-price/advance semantics. |
 | `price_kind` | section enum | Explicit semantic discriminator; never infer meaning from a generic amount alone. |
 | `availability` | derived boolean/status | Server-derived from publication, visibility, and active-period eligibility; never applicant-supplied. |
 | `expires_at` | ISO timestamp | Public expiry date for an eligible listing. |
 
-The exact transport envelope and existing shared identity/publication fields remain governed by the public data contract and API contract. Internal UUIDs are not public identifiers.
+The card summary is a deterministic projection, not a second independently stored price. Map sale `price_amount_centimes` to the card amount as `sale_total`; map `rent_amount_centimes` to `monthly_rent` with unit `monthly`; map wedding-hall `rent_amount_centimes` to `wedding_booking` with unit `per_event` or `per_day`; map CR `advance_amount_centimes` to `cr_advance` (and optionally expose `total_price_centimes` separately in details); map VE `total_price_centimes` to `ve_total`; and map ME `price_amount_centimes` to `equipment_price` while its price basis remains unresolved. Do not return an ambiguous generic `price_amount_centimes` without its discriminator and, where relevant, unit. Internal UUIDs are not public identifiers.
 
 ## 3. Money and booking rules
 
@@ -48,7 +50,7 @@ All monetary values are integer Algerian centimes. Reject non-integers, unsafe i
 
 No ordinary rental section may use annual pricing. Wedding-hall pricing may be per event or per day, never per hour. The booking unit is not a rental-period enum and must not be conflated with monthly rent.
 
-For CR, an absent total price is valid; an absent advance is not. For VE, payment method and payment stages are required public details according to the approved section schema. A payment stage may expose only its public label, a defined amount or percentage, and a due description. Do not expose account numbers, transfer references, receipts, buyer identity, or private payment state.
+For CR, an absent total price is valid; an absent advance is not. The card displays the advance amount, clearly labelled as a down payment, not as the full sale price. For VE, the card displays the total price. Payment method and payment stages are required public details according to the approved section schema. A payment stage may expose only its public label, a defined amount or percentage, and a due description. Do not expose account numbers, transfer references, receipts, buyer identity, or private payment state.
 
 ## 4. Section schema registry
 
@@ -103,7 +105,7 @@ No registry entry means the listing is not publicly readable. Do not silently up
 | `reservation-contracts` (CR) | `project_name_or_label`, `unit_type`, `unit_reference`, optional `unit_area_m2`, required `advance_amount_centimes`, optional `total_price_centimes`, optional `payment_terms_description`, optional `expected_delivery_date`. |
 | `plan-sales` (VE) | `project_name_or_label`, `unit_type`, `unit_reference`, optional `unit_area_m2`, required `total_price_centimes`, required `payment_method_description`, required ordered `payment_stages`, optional `expected_delivery_date`. |
 
-The above lists are the public projection allowlists, not a claim that the 18 applicant forms are implemented. A field is emitted only when its corresponding approved source exists and passes validation.
+The above lists are the public projection allowlists, not a claim that the 18 applicant forms are implemented. Section-specific source fields map to the shared card summary only through the explicit mapping in section 2; do not duplicate or independently store card price values. A field is emitted only when its corresponding approved source exists and passes validation.
 
 ## 5. Validation rules
 
