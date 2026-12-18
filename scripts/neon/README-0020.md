@@ -1,5 +1,7 @@
 # Neon compatibility adapter for migration 0020
 
+The adapter is regression-tested against PostgreSQL 16 and 18 in CI.
+
 The canonical migration remains `database/migrations/0020_public_image_resolution_api.sql`.
 This adapter is provider-specific and does not edit the historical migration.
 
