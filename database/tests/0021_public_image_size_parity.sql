@@ -121,7 +121,14 @@ BEGIN
     RAISE EXCEPTION 'Public API owner retained temporary CREATE on app_api.';
   END IF;
 
-  IF has_function_privilege('PUBLIC', function_oid, 'EXECUTE')
+  IF EXISTS (
+       SELECT 1
+       FROM pg_proc p
+       CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+       WHERE p.oid = function_oid
+         AND acl.grantee = 0
+         AND acl.privilege_type = 'EXECUTE'
+     )
      OR NOT has_function_privilege('riwaq_app_public', function_oid, 'EXECUTE')
      OR NOT has_function_privilege('riwaq_app_admin', function_oid, 'EXECUTE') THEN
     RAISE EXCEPTION 'Public image catalogue execution grants changed unexpectedly.';
@@ -151,6 +158,30 @@ BEGIN
     WHERE file_size_bytes <= 0 OR file_size_bytes > 15728640
   ) THEN
     RAISE EXCEPTION 'Image catalogue returned a file that the resolver would reject by size.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99301', '00000000-0000-4000-8000-000000000711'::uuid
+    )
+  ) OR NOT EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99301', '00000000-0000-4000-8000-000000000712'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'The resolver rejected a valid image that the public catalogue accepts.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99301', '00000000-0000-4000-8000-000000000713'::uuid
+    )
+  ) OR EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99301', '00000000-0000-4000-8000-000000000714'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'The resolver accepted an empty or oversized image excluded by the public catalogue.';
   END IF;
 END;
 $behavior$;
