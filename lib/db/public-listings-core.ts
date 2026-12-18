@@ -28,6 +28,7 @@ export interface PublicListingSummary extends QueryResultRow {
   wilaya_code: string | null;
   commune_code: string | null;
   locality: string | null;
+  public_features?: Record<string, unknown>;
 }
 
 export interface PublicListingImage extends QueryResultRow {
@@ -133,6 +134,49 @@ async function assertPublicDatabaseRole(database: PublicListingsQuery): Promise<
   }
 }
 
+const URBAN_LAND_PUBLIC_FEATURE_KEYS = new Set([
+  "area_m2", "frontage_m", "price_amount_centimes",
+  "card_price_amount_centimes", "card_price_kind", "card_price_unit",
+  "is_negotiable", "ownership_document_status", "survey_status", "permit_status",
+  "water_connection", "electricity_connection", "gas_connection", "sewer_connection",
+]);
+
+function safePublicFeatures(value: unknown): Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+  const input = value as Record<string, unknown>;
+  const keys = Object.keys(input);
+  if (keys.length === 0) return {};
+  if (keys.some((key) => !URBAN_LAND_PUBLIC_FEATURE_KEYS.has(key))) return {};
+  const positive = (item: unknown): item is number =>
+    typeof item === "number" && Number.isFinite(item) && item > 0;
+  if (!positive(input.area_m2) || !positive(input.frontage_m)
+      || !Number.isSafeInteger(input.price_amount_centimes)
+      || (input.price_amount_centimes as number) <= 0
+      || input.card_price_amount_centimes !== input.price_amount_centimes
+      || input.card_price_kind !== "sale_total"
+      || (input.card_price_unit !== undefined && input.card_price_unit !== null)) return {};
+  if (input.is_negotiable !== undefined && typeof input.is_negotiable !== "boolean") return {};
+  const output: Record<string, unknown> = {
+    area_m2: input.area_m2,
+    frontage_m: input.frontage_m,
+    price_amount_centimes: input.price_amount_centimes,
+    card_price_amount_centimes: input.card_price_amount_centimes,
+    card_price_kind: input.card_price_kind,
+    card_price_unit: null,
+  };
+  if (input.is_negotiable !== undefined) output.is_negotiable = input.is_negotiable;
+  for (const key of [
+    "ownership_document_status", "survey_status", "permit_status",
+    "water_connection", "electricity_connection", "gas_connection", "sewer_connection",
+  ]) {
+    const item = input[key];
+    if (item === undefined || item === null) continue;
+    if (typeof item !== "string" || item.trim().length === 0 || item.trim().length > 500) return {};
+    output[key] = item.trim();
+  }
+  return output;
+}
+
 function safeSummary(row: PublicListingSummary): PublicListingSummary {
   // Explicit projection: never forward unexpected columns from a query result.
   return {
@@ -148,6 +192,7 @@ function safeSummary(row: PublicListingSummary): PublicListingSummary {
     wilaya_code: row.wilaya_code,
     commune_code: row.commune_code,
     locality: row.locality,
+    public_features: safePublicFeatures(row.public_features),
   };
 }
 

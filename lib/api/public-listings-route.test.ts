@@ -23,6 +23,7 @@ const listing: PublicListingSummary = {
   wilaya_code: "05",
   commune_code: "0501",
   locality: "وسط المدينة",
+  public_features: {},
 };
 
 function fakeRepository(
