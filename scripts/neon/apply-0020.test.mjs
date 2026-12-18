@@ -18,8 +18,8 @@ test("0020 adapter preserves resolver security while adapting Neon role alterati
   assert.ok(alter);
   assert.doesNotMatch(alter, /NOSUPERUSER/);
   assert.match(sql, /WITH INHERIT FALSE, SET TRUE, ADMIN FALSE;/);
-  assert.match(sql, /CREATE FUNCTION app_api\\.resolve_public_listing_image\\(/);
-  assert.match(sql, /a\\.file_size_bytes <= 15728640/);
+  assert.match(sql, /CREATE FUNCTION app_api\.resolve_public_listing_image\(/);
+  assert.match(sql, /a\.file_size_bytes <= 15728640/);
   assert.match(sql, /SET search_path = pg_catalog, public, app_api, pg_temp/);
 });
 
