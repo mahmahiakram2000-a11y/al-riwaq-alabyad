@@ -42,6 +42,27 @@ test("builds a URL using only supported filters", () => {
   assert.equal(buildPublicListingsUrl(), "/api/public/listings");
 });
 
+test("shows all wilayas when the wilaya filter is cleared", () => {
+  assert.equal(
+    buildPublicListingsUrl({ category: "urban-land", wilaya: null, commune: null }),
+    "/api/public/listings?category=urban-land",
+  );
+});
+
+test("filters by wilaya alone when no municipality is selected", () => {
+  assert.equal(
+    buildPublicListingsUrl({ category: "urban-land", wilaya: "05", commune: null }),
+    "/api/public/listings?category=urban-land&wilaya=05",
+  );
+});
+
+test("filters by municipality only together with its selected wilaya", () => {
+  assert.equal(
+    buildPublicListingsUrl({ category: "urban-land", wilaya: "05", commune: "0501" }),
+    "/api/public/listings?category=urban-land&wilaya=05&commune=0501",
+  );
+});
+
 test("refuses a commune filter without its wilaya", () => {
   assert.throws(() => buildPublicListingsUrl({ commune: "0501" }), TypeError);
 });
