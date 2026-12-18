@@ -87,6 +87,9 @@ jobs:
       - name: Test the Neon 0020 compatibility adapter
         run: npm run test:neon-0020
 
+      - name: Test the Neon 0021 compatibility adapter
+        run: npm run test:neon-0021
+
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -198,6 +201,12 @@ jobs:
 
       - name: Verify public image resolver authorization and privacy boundaries
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0020_public_image_resolution_api.sql
+
+      - name: Align public image catalogue with resolver size bounds
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0021_public_image_size_parity.sql
+
+      - name: Verify public image catalogue size parity and privacy boundary
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0021_public_image_size_parity.sql
 
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
