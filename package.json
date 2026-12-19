@@ -20,13 +20,15 @@
     "test:r2-adapter": "node --conditions=react-server --import tsx --test lib/storage/cloudflare-r2-private-image-storage.test.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "next": "^15.5.0",
+    "pg": "^8.16.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "pg": "^8.16.3"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "autoprefixer": "^10.4.21",
@@ -34,8 +36,7 @@
     "eslint-config-next": "^15.5.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.8.3",
-    "@types/pg": "^8.15.5",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "typescript": "^5.8.3"
   }
 }
