@@ -1,0 +1,38 @@
+name: Private R2 adapter validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "lib/storage/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/r2-adapter-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  adapter:
+    name: Typecheck and test private R2 adapter core
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Typecheck adapter
+        run: npm run typecheck:r2-adapter
+
+      - name: Run mocked adapter tests
+        run: npm run test:r2-adapter
