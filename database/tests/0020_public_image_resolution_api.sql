@@ -127,16 +127,34 @@ BEGIN
     (image_oversize, listing_one, NULL, 'listing_image', 'public',
      'oversize.webp', 'private/test/oversize-image.webp',
      'image/webp', 15728641, FALSE, 2),
-    (image_zero, listing_one, NULL, 'listing_image', 'public',
-     'empty.webp', 'private/test/empty-image.webp',
-     'image/webp', 0, FALSE, 3),
     (image_bad_mime, listing_one, NULL, 'listing_image', 'public',
      'document.pdf', 'private/test/document.pdf',
-     'application/pdf', 1000, FALSE, 4);
+     'application/pdf', 1000, FALSE, 3);
 END;
 $fixture$;
 
 SET LOCAL session_replication_role = origin;
+
+-- The table constraint must reject zero-byte files before they can be resolved.
+DO $zero_byte_rejected$
+BEGIN
+  BEGIN
+    INSERT INTO public.attachments (
+      id, listing_id, attachment_type, visibility, file_name,
+      storage_path, mime_type, file_size_bytes, is_primary, sort_order
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000607',
+      '00000000-0000-4000-8000-000000000501',
+      'listing_image', 'public', 'empty.webp',
+      'private/test/empty-image.webp', 'image/webp', 0, FALSE, 3
+    );
+    RAISE EXCEPTION 'The attachments size constraint accepted a zero-byte file.';
+  EXCEPTION
+    WHEN check_violation THEN
+      NULL;
+  END;
+END;
+$zero_byte_rejected$;
 
 DO $schema$
 DECLARE
@@ -307,15 +325,10 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99201',
-      '00000000-0000-4000-8000-000000000607'::uuid
-    )
-  ) OR EXISTS (
-    SELECT 1 FROM app_api.resolve_public_listing_image(
-      'LU-99201',
       '00000000-0000-4000-8000-000000000608'::uuid
     )
   ) THEN
-    RAISE EXCEPTION 'A zero-byte or unsupported-MIME attachment was resolved.';
+    RAISE EXCEPTION 'An unsupported-MIME attachment was resolved.';
   END IF;
 
   IF EXISTS (
