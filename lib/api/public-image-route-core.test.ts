@@ -84,18 +84,14 @@ test("returns generic service failure when authorization backend is unavailable"
 });
 
 
-test("returns not found for expired, hidden, or unrelated listing images without storage access", async (t) => {
-  for (const scenario of ["expired listing", "hidden listing", "image belonging to another listing"]) {
-    await t.test(scenario, async () => {
-      let reads = 0;
-      const handler = createPublicImageGetHandler(async () => null, {
-        async readPrivateObject() { reads++; return webp; },
-      });
-      const response = await handler(listing, image);
-      assert.equal(response.status, 404);
-      assert.equal(reads, 0);
-    });
-  }
+test("returns not found when the resolver denies an image, without storage access", async () => {
+  let reads = 0;
+  const handler = createPublicImageGetHandler(async () => null, {
+    async readPrivateObject() { reads++; return webp; },
+  });
+  const response = await handler(listing, image);
+  assert.equal(response.status, 404);
+  assert.equal(reads, 0);
 });
 
 test("rejects declared image sizes above the route limit before reading storage", async () => {
