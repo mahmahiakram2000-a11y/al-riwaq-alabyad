@@ -1,11 +1,11 @@
 import "server-only";
 
 import { S3Client } from "@aws-sdk/client-s3";
-import type { PrivateImageStorage } from "./private-image-storage.js";
-import { createCloudflareR2PrivateImageStorage } from "./cloudflare-r2-private-image-storage.js";
-import { createCloudflareR2GetObjectSender } from "./cloudflare-r2-client.js";
-import { readCloudflareR2RuntimeConfig } from "./cloudflare-r2-runtime-config.js";
-import { unconfiguredPrivateImageStorage } from "./private-image-storage.js";
+import type { PrivateImageStorage } from "./private-image-storage";
+import { createCloudflareR2PrivateImageStorage } from "./cloudflare-r2-private-image-storage";
+import { createCloudflareR2GetObjectSender } from "./cloudflare-r2-client";
+import { readCloudflareR2RuntimeConfig } from "./cloudflare-r2-runtime-config";
+import { unconfiguredPrivateImageStorage } from "./private-image-storage";
 
 let cachedStorage: PrivateImageStorage | undefined;
 
