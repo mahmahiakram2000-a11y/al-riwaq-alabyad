@@ -82,7 +82,7 @@ async function collectBoundedBody(
   const abortBody = () => destroyBody(body);
   signal.addEventListener("abort", abortBody, { once: true });
   try {
-    if (signal.aborted) throw new Error("Object read timed out.");
+    if (signal.aborted) throw new Error("Object read aborted.");
     for await (const chunk of body) {
       if (signal.aborted || !(chunk instanceof Uint8Array)) {
         throw new Error("Invalid object stream.");
@@ -130,7 +130,7 @@ export function createCloudflareR2PrivateImageStorage(
   const endpoint = `https://${config.accountId}.r2.cloudflarestorage.com`;
 
   return {
-    async readPrivateObject(storagePath, maximumBytes): Promise<Uint8Array> {
+    async readPrivateObject(storagePath, maximumBytes, requestSignal): Promise<Uint8Array> {
       if (
         !Number.isSafeInteger(maximumBytes) ||
         maximumBytes < 1 ||
@@ -139,8 +139,14 @@ export function createCloudflareR2PrivateImageStorage(
         throw new Error("Invalid private image read limit.");
       }
       validateObjectKey(storagePath);
+      if (requestSignal?.aborted) {
+        throw new Error("Private image object read failed.");
+      }
 
-      const signal = AbortSignal.timeout(timeoutMs);
+      const timeoutSignal = AbortSignal.timeout(timeoutMs);
+      const signal = requestSignal
+        ? AbortSignal.any([timeoutSignal, requestSignal])
+        : timeoutSignal;
       let object: R2GetObjectOutput;
       try {
         object = await sendGetObject({
