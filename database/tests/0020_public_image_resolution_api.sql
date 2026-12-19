@@ -22,6 +22,8 @@ DECLARE
   image_other_listing UUID := '00000000-0000-4000-8000-000000000604';
   image_expired UUID := '00000000-0000-4000-8000-000000000605';
   image_oversize UUID := '00000000-0000-4000-8000-000000000606';
+  image_zero UUID := '00000000-0000-4000-8000-000000000607';
+  image_bad_mime UUID := '00000000-0000-4000-8000-000000000608';
   category_id UUID;
   group_name TEXT;
   category_name TEXT;
@@ -124,7 +126,13 @@ BEGIN
      'image/webp', 1000, FALSE, 1),
     (image_oversize, listing_one, NULL, 'listing_image', 'public',
      'oversize.webp', 'private/test/oversize-image.webp',
-     'image/webp', 15728641, FALSE, 2);
+     'image/webp', 15728641, FALSE, 2),
+    (image_zero, listing_one, NULL, 'listing_image', 'public',
+     'empty.webp', 'private/test/empty-image.webp',
+     'image/webp', 0, FALSE, 3),
+    (image_bad_mime, listing_one, NULL, 'listing_image', 'public',
+     'document.pdf', 'private/test/document.pdf',
+     'application/pdf', 1000, FALSE, 4);
 END;
 $fixture$;
 
@@ -233,8 +241,11 @@ BEGIN
   END IF;
 
   IF has_table_privilege('riwaq_app_public', 'public.attachments', 'SELECT')
-     OR has_table_privilege('riwaq_app_public', 'public.listings', 'SELECT') THEN
-    RAISE EXCEPTION 'Public application role unexpectedly has direct table access.';
+     OR has_table_privilege('riwaq_app_public', 'public.listings', 'SELECT')
+     OR has_column_privilege('riwaq_app_public', 'public.attachments', 'storage_path', 'SELECT')
+     OR has_column_privilege('riwaq_app_public', 'public.attachments', 'file_name', 'SELECT')
+     OR has_column_privilege('riwaq_app_public', 'public.attachments', 'payment_id', 'SELECT') THEN
+    RAISE EXCEPTION 'Public application role unexpectedly has direct access to private attachment metadata.';
   END IF;
 END;
 $schema$;
@@ -275,14 +286,26 @@ BEGIN
     RAISE EXCEPTION 'Payment proof was resolved.';
   END IF;
 
+  -- Make the other listing eligible first, proving the rejection is due to
+  -- the attachment/listing association rather than that listing being expired.
+  UPDATE public.listing_periods
+  SET starts_at = statement_timestamp() - interval '1 day',
+      ends_at = statement_timestamp() + interval '30 days'
+  WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99201',
       '00000000-0000-4000-8000-000000000604'::uuid
     )
   ) THEN
-    RAISE EXCEPTION 'An image belonging to another listing was resolved.';
+    RAISE EXCEPTION 'An image belonging to another eligible listing was resolved.';
   END IF;
+
+  UPDATE public.listing_periods
+  SET starts_at = statement_timestamp() - interval '60 days',
+      ends_at = statement_timestamp() - interval '1 day'
+  WHERE listing_id = '00000000-0000-4000-8000-000000000502';
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
@@ -304,12 +327,43 @@ BEGIN
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000607'::uuid
+    )
+  ) OR EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000608'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'A zero-byte or unsupported-MIME attachment was resolved.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99999',
       gen_random_uuid()
     )
   ) THEN
     RAISE EXCEPTION 'An unknown listing/image pair unexpectedly resolved.';
   END IF;
+
+  UPDATE public.listings
+  SET listing_status = 'draft'
+  WHERE id = '00000000-0000-4000-8000-000000000501';
+
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An unpublished listing image was resolved.';
+  END IF;
+
+  UPDATE public.listings
+  SET listing_status = 'published'
+  WHERE id = '00000000-0000-4000-8000-000000000501';
 
   BEGIN
     PERFORM 1 FROM public.attachments;
@@ -375,6 +429,29 @@ WHERE slug = 'urban-land';
 
 UPDATE public.categories
 SET is_active = FALSE
+WHERE slug = 'urban-land';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $inactive_section$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image in an inactive section was resolved.';
+  END IF;
+END;
+$inactive_section$;
+RESET ROLE;
+
+UPDATE public.categories
+SET is_active = TRUE
+WHERE slug = 'urban-land';
+
+UPDATE public.categories
+SET is_active = FALSE
 WHERE slug = 'lands-for-sale';
 
 SET LOCAL ROLE riwaq_app_public;
@@ -390,6 +467,29 @@ BEGIN
   END IF;
 END;
 $hidden_group$;
+RESET ROLE;
+
+UPDATE public.categories
+SET is_active = TRUE
+WHERE slug = 'lands-for-sale';
+
+UPDATE public.categories
+SET is_visible = FALSE
+WHERE slug = 'lands-for-sale';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $hidden_parent_group$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image in a hidden parent group was resolved.';
+  END IF;
+END;
+$hidden_parent_group$;
 RESET ROLE;
 
 ROLLBACK;
