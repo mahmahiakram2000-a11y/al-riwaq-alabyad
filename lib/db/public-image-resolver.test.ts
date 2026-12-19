@@ -25,9 +25,9 @@ function fakeDatabase(role = "riwaq_app_public"): {
     ) {
       calls.push({ sql, values });
       if (sql.includes("current_user")) {
-        return { rows: [{ role } as T] };
+        return { rows: [{ role } as unknown as T] };
       }
-      return { rows: [resolved as T] };
+      return { rows: [resolved as unknown as T] };
     },
   };
   return { database, calls };
