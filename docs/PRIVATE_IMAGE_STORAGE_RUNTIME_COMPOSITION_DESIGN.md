@@ -15,7 +15,7 @@ The current `main` branch contains:
 - `lib/api/public-image-route-core.ts`: testable handler that authorizes through the resolver before touching storage, checks exact size and image signature, and emits restrictive response headers.
 - `lib/db/pool.ts`: server-only public database pool sourced from `RIWAQ_PUBLIC_DATABASE_URL`.
 
-The following wiring is not present yet:
+Current implementation and remaining gaps:
 
 - The server-only database resolver wrapper and Next.js image Route Handler are present on the current branch.
 - The private storage runtime lazily composes the R2 adapter when all server-side configuration is present; without configuration it remains unconfigured and fails closed.
