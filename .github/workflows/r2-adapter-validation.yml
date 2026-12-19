@@ -11,7 +11,7 @@ on:
       - ".github/workflows/r2-adapter-validation.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   adapter:
@@ -21,28 +21,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Refresh patched Next.js lockfile and print audit report
-        run: |
-          npm install --package-lock-only --ignore-scripts
-          npm audit --json > npm-audit-report.json || true
-          node -e 'const r=require("./npm-audit-report.json"); console.log(JSON.stringify({metadata:r.metadata?.vulnerabilities, vulnerabilities:Object.entries(r.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,url:x.url,range:x.range,severity:x.severity})}))},null,2))'
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "fix(deps): patch Next.js security release"
-            git push origin HEAD:${{ github.event.pull_request.head.ref }}
-          fi
 
       - name: Install locked dependencies
         run: npm ci
