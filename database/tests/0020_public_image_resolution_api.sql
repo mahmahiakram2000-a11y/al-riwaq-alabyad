@@ -396,7 +396,9 @@ SET LOCAL session_replication_role = origin;
 -- A paused listing with a paused period must not resolve images.
 SET LOCAL session_replication_role = replica;
 UPDATE public.listing_periods
-SET period_status = 'paused'
+SET period_status = 'paused',
+    paused_at = statement_timestamp(),
+    remaining_seconds = 2592000
 WHERE listing_id = '00000000-0000-4000-8000-000000000501';
 SET LOCAL session_replication_role = origin;
 
@@ -421,7 +423,9 @@ RESET ROLE;
 
 SET LOCAL session_replication_role = replica;
 UPDATE public.listing_periods
-SET period_status = 'active'
+SET period_status = 'active',
+    paused_at = NULL,
+    remaining_seconds = NULL
 WHERE listing_id = '00000000-0000-4000-8000-000000000501';
 SET LOCAL session_replication_role = origin;
 
