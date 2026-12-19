@@ -9,7 +9,7 @@ import type {
   R2GetObjectInput,
   R2GetObjectOutput,
   R2GetObjectSender,
-} from "./cloudflare-r2-private-image-storage.js";
+} from "./cloudflare-r2-private-image-storage";
 
 type SendGetObjectCommand = (
   command: GetObjectCommand,

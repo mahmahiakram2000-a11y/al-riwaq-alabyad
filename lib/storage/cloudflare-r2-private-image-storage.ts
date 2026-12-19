@@ -1,4 +1,4 @@
-import type { PrivateImageStorage } from "./private-image-storage.js";
+import type { PrivateImageStorage } from "./private-image-storage";
 
 const HARD_MAXIMUM_BYTES = 15 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 10_000;
