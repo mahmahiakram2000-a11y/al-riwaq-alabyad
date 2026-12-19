@@ -1,8 +1,8 @@
 import "server-only";
 
-import { createPublicImageGetHandler } from "@/lib/api/public-image-route-core";
-import { resolvePublicListingImage } from "@/lib/db/public-image-resolver";
-import { getPrivateImageStorage } from "@/lib/storage/private-image-storage-runtime";
+import { createPublicImageGetHandler } from "../../../../../../../lib/api/public-image-route-core";
+import { resolvePublicListingImage } from "../../../../../../../lib/db/public-image-resolver";
+import { getPrivateImageStorage } from "../../../../../../../lib/storage/private-image-storage-runtime";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
