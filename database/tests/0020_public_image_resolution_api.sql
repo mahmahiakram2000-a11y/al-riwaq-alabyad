@@ -126,10 +126,7 @@ BEGIN
      'image/webp', 1000, FALSE, 1),
     (image_oversize, listing_one, NULL, 'listing_image', 'public',
      'oversize.webp', 'private/test/oversize-image.webp',
-     'image/webp', 15728641, FALSE, 2),
-    (image_bad_mime, listing_one, NULL, 'listing_image', 'public',
-     'document.pdf', 'private/test/document.pdf',
-     'application/pdf', 1000, FALSE, 3);
+     'image/webp', 15728641, FALSE, 2);
 END;
 $fixture$;
 
@@ -155,6 +152,27 @@ BEGIN
   END;
 END;
 $zero_byte_rejected$;
+
+-- The MIME allow-list must reject non-image content types at insert time.
+DO $unsupported_mime_rejected$
+BEGIN
+  BEGIN
+    INSERT INTO public.attachments (
+      id, listing_id, attachment_type, visibility, file_name,
+      storage_path, mime_type, file_size_bytes, is_primary, sort_order
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000608',
+      '00000000-0000-4000-8000-000000000501',
+      'listing_image', 'public', 'document.pdf',
+      'private/test/document.pdf', 'application/pdf', 1000, FALSE, 3
+    );
+    RAISE EXCEPTION 'The attachments MIME constraint accepted application/pdf as a listing image.';
+  EXCEPTION
+    WHEN check_violation THEN
+      NULL;
+  END;
+END;
+$unsupported_mime_rejected$;
 
 DO $schema$
 DECLARE
@@ -322,14 +340,6 @@ BEGIN
     RAISE EXCEPTION 'An image one byte above the 15 MiB ceiling was resolved.';
   END IF;
 
-  IF EXISTS (
-    SELECT 1 FROM app_api.resolve_public_listing_image(
-      'LU-99201',
-      '00000000-0000-4000-8000-000000000608'::uuid
-    )
-  ) THEN
-    RAISE EXCEPTION 'An unsupported-MIME attachment was resolved.';
-  END IF;
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
