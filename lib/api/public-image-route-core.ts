@@ -5,17 +5,23 @@ import {
 import type { PrivateImageStorage } from "../storage/private-image-storage";
 
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+const MAX_CONCURRENT_STORAGE_READS = 8;
 
 export interface PublicImageResolver {
   (listingNumber: string, imageId: string): Promise<ResolvedPublicImage | null>;
 }
 
-function responseError(status: number, code: string): Response {
+function responseError(
+  status: number,
+  code: string,
+  extraHeaders: HeadersInit = {},
+): Response {
   return Response.json({ error: code }, {
     status,
     headers: {
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
+      ...extraHeaders,
     },
   });
 }
@@ -40,11 +46,16 @@ function hasExpectedSignature(bytes: Uint8Array, mime: string): boolean {
  * Testable delivery handler. The resolver must authorize the exact listing /
  * image pair before storage is touched. Storage paths remain inside this
  * closure and are never copied into a response, header, or diagnostic.
+ *
+ * The per-handler semaphore bounds concurrent object reads in each server
+ * process. An edge-level rate limit is still required for global protection.
  */
 export function createPublicImageGetHandler(
   resolve: PublicImageResolver,
   storage: PrivateImageStorage,
 ): (listingNumber: string, imageId: string) => Promise<Response> {
+  let activeStorageReads = 0;
+
   return async (listingNumber, imageId) => {
     let params: { listingNumber: string; imageId: string };
     try {
@@ -61,11 +72,17 @@ export function createPublicImageGetHandler(
     }
     if (!authorized) return responseError(404, "image_not_found");
 
+    const declaredSize = Number(authorized.file_size_bytes);
+    if (!Number.isSafeInteger(declaredSize) || declaredSize <= 0 || declaredSize > MAX_IMAGE_BYTES) {
+      return responseError(502, "image_unavailable");
+    }
+
+    if (activeStorageReads >= MAX_CONCURRENT_STORAGE_READS) {
+      return responseError(503, "image_service_busy", { "Retry-After": "2" });
+    }
+
+    activeStorageReads += 1;
     try {
-      const declaredSize = Number(authorized.file_size_bytes);
-      if (!Number.isSafeInteger(declaredSize) || declaredSize <= 0 || declaredSize > MAX_IMAGE_BYTES) {
-        return responseError(502, "image_unavailable");
-      }
       const bytes = await storage.readPrivateObject(authorized.storage_path, MAX_IMAGE_BYTES);
       if (
         !(bytes instanceof Uint8Array) ||
@@ -76,6 +93,8 @@ export function createPublicImageGetHandler(
         return responseError(502, "image_unavailable");
       }
 
+      // Copy into an exact ArrayBuffer so the response cannot expose a larger
+      // backing buffer or unrelated bytes from a pooled Uint8Array.
       const body = new ArrayBuffer(bytes.byteLength);
       new Uint8Array(body).set(bytes);
       return new Response(body, {
@@ -90,6 +109,8 @@ export function createPublicImageGetHandler(
       });
     } catch {
       return responseError(502, "image_unavailable");
+    } finally {
+      activeStorageReads -= 1;
     }
   };
 }
