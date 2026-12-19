@@ -10,10 +10,10 @@ export const runtime = "nodejs";
 const handlePublicImageGet = createPublicImageGetHandler(
   resolvePublicListingImage,
   {
-    readPrivateObject(storagePath, maximumBytes) {
+    readPrivateObject(storagePath, maximumBytes, signal) {
       // R2 configuration and client creation remain lazy until an authorized
       // image is actually requested. Missing configuration fails closed.
-      return getPrivateImageStorage().readPrivateObject(storagePath, maximumBytes);
+      return getPrivateImageStorage().readPrivateObject(storagePath, maximumBytes, signal);
     },
   },
 );
@@ -26,9 +26,9 @@ interface PublicImageRouteContext {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: PublicImageRouteContext,
 ): Promise<Response> {
   const { listingNumber, imageId } = await context.params;
-  return handlePublicImageGet(listingNumber, imageId);
+  return handlePublicImageGet(listingNumber, imageId, request.signal);
 }

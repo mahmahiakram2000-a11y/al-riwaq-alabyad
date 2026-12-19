@@ -83,7 +83,6 @@ test("returns generic service failure when authorization backend is unavailable"
   assert.equal((await response.text()).includes("database details"), false);
 });
 
-
 test("returns not found when the resolver denies an image, without storage access", async () => {
   let reads = 0;
   const handler = createPublicImageGetHandler(async () => null, {
@@ -180,6 +179,68 @@ test("releases a concurrency slot after a storage failure", async () => {
     },
   });
   assert.equal((await handler(listing, image)).status, 502);
+  assert.equal((await handler(listing, image)).status, 200);
+  assert.equal(reads, 2);
+});
+
+test("does not begin resolution when the request is already aborted", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let resolutions = 0;
+  const handler = createPublicImageGetHandler(async () => {
+    resolutions += 1;
+    return authorized;
+  }, { async readPrivateObject() { throw new Error("must not run"); } });
+
+  const response = await handler(listing, image, controller.signal);
+  assert.equal(response.status, 499);
+  assert.equal(resolutions, 0);
+});
+
+test("does not start object storage if the request aborts while database resolution is pending", async () => {
+  const controller = new AbortController();
+  let finishResolution!: (value: typeof authorized) => void;
+  const resolution = new Promise<typeof authorized>((resolve) => { finishResolution = resolve; });
+  let reads = 0;
+  const handler = createPublicImageGetHandler(async () => resolution, {
+    async readPrivateObject() { reads += 1; return webp; },
+  });
+
+  const pending = handler(listing, image, controller.signal);
+  controller.abort();
+  finishResolution(authorized);
+  const response = await pending;
+  assert.equal(response.status, 499);
+  assert.equal(reads, 0);
+});
+
+test("passes the request abort signal to storage and releases the same handler's semaphore slot", async () => {
+  const controller = new AbortController();
+  let receivedSignal: AbortSignal | undefined;
+  let started!: () => void;
+  const hasStarted = new Promise<void>((resolve) => { started = resolve; });
+  let reads = 0;
+  const handler = createPublicImageGetHandler(async () => authorized, {
+    async readPrivateObject(_path, _maximumBytes, signal) {
+      reads += 1;
+      if (reads === 1) {
+        receivedSignal = signal;
+        started();
+        await new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        });
+      }
+      return webp;
+    },
+  });
+
+  const pending = handler(listing, image, controller.signal);
+  await hasStarted;
+  assert.equal(receivedSignal, controller.signal);
+  controller.abort();
+  assert.equal((await pending).status, 499);
+
+  // Reuse the original handler: success proves its aborted read released the slot.
   assert.equal((await handler(listing, image)).status, 200);
   assert.equal(reads, 2);
 });

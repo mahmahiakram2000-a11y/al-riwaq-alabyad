@@ -6,7 +6,11 @@ import "server-only";
  * accept a URL, bucket name, or object key from request parameters.
  */
 export interface PrivateImageStorage {
-  readPrivateObject(storagePath: string, maximumBytes: number): Promise<Uint8Array>;
+  readPrivateObject(
+    storagePath: string,
+    maximumBytes: number,
+    signal?: AbortSignal,
+  ): Promise<Uint8Array>;
 }
 
 /** Deliberately unavailable until a storage provider is selected and configured. */

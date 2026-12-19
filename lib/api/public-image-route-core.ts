@@ -53,10 +53,12 @@ function hasExpectedSignature(bytes: Uint8Array, mime: string): boolean {
 export function createPublicImageGetHandler(
   resolve: PublicImageResolver,
   storage: PrivateImageStorage,
-): (listingNumber: string, imageId: string) => Promise<Response> {
+): (listingNumber: string, imageId: string, signal?: AbortSignal) => Promise<Response> {
   let activeStorageReads = 0;
 
-  return async (listingNumber, imageId) => {
+  return async (listingNumber, imageId, signal) => {
+    if (signal?.aborted) return responseError(499, "image_request_cancelled");
+
     let params: { listingNumber: string; imageId: string };
     try {
       params = validatePublicImageRouteParameters(listingNumber, imageId);
@@ -66,10 +68,14 @@ export function createPublicImageGetHandler(
 
     let authorized: ResolvedPublicImage | null;
     try {
+      // pg's current query path is bounded by the pool's 10s statement_timeout.
+      // The driver query is not actively cancelled; check again immediately
+      // after it settles so an abandoned request never proceeds to object storage.
       authorized = await resolve(params.listingNumber, params.imageId);
     } catch {
       return responseError(503, "image_service_unavailable");
     }
+    if (signal?.aborted) return responseError(499, "image_request_cancelled");
     if (!authorized) return responseError(404, "image_not_found");
 
     const declaredSize = Number(authorized.file_size_bytes);
@@ -83,7 +89,12 @@ export function createPublicImageGetHandler(
 
     activeStorageReads += 1;
     try {
-      const bytes = await storage.readPrivateObject(authorized.storage_path, MAX_IMAGE_BYTES);
+      const bytes = await storage.readPrivateObject(
+        authorized.storage_path,
+        MAX_IMAGE_BYTES,
+        signal,
+      );
+      if (signal?.aborted) return responseError(499, "image_request_cancelled");
       if (
         !(bytes instanceof Uint8Array) ||
         bytes.byteLength !== declaredSize ||
@@ -108,7 +119,9 @@ export function createPublicImageGetHandler(
         },
       });
     } catch {
-      return responseError(502, "image_unavailable");
+      return signal?.aborted
+        ? responseError(499, "image_request_cancelled")
+        : responseError(502, "image_unavailable");
     } finally {
       activeStorageReads -= 1;
     }
