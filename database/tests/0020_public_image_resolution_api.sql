@@ -286,27 +286,6 @@ BEGIN
     RAISE EXCEPTION 'Payment proof was resolved.';
   END IF;
 
-  -- Make the other listing eligible first, proving the rejection is due to
-  -- the attachment/listing association rather than that listing being expired.
-  UPDATE public.listing_periods
-  SET starts_at = statement_timestamp() - interval '1 day',
-      ends_at = statement_timestamp() + interval '30 days'
-  WHERE listing_id = '00000000-0000-4000-8000-000000000502';
-
-  IF EXISTS (
-    SELECT 1 FROM app_api.resolve_public_listing_image(
-      'LU-99201',
-      '00000000-0000-4000-8000-000000000604'::uuid
-    )
-  ) THEN
-    RAISE EXCEPTION 'An image belonging to another eligible listing was resolved.';
-  END IF;
-
-  UPDATE public.listing_periods
-  SET starts_at = statement_timestamp() - interval '60 days',
-      ends_at = statement_timestamp() - interval '1 day'
-  WHERE listing_id = '00000000-0000-4000-8000-000000000502';
-
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99202',
@@ -348,23 +327,6 @@ BEGIN
     RAISE EXCEPTION 'An unknown listing/image pair unexpectedly resolved.';
   END IF;
 
-  UPDATE public.listings
-  SET listing_status = 'draft'
-  WHERE id = '00000000-0000-4000-8000-000000000501';
-
-  IF EXISTS (
-    SELECT 1 FROM app_api.resolve_public_listing_image(
-      'LU-99201',
-      '00000000-0000-4000-8000-000000000601'::uuid
-    )
-  ) THEN
-    RAISE EXCEPTION 'An unpublished listing image was resolved.';
-  END IF;
-
-  UPDATE public.listings
-  SET listing_status = 'published'
-  WHERE id = '00000000-0000-4000-8000-000000000501';
-
   BEGIN
     PERFORM 1 FROM public.attachments;
     RAISE EXCEPTION 'Public application role unexpectedly selected attachments directly.';
@@ -375,6 +337,56 @@ END;
 $authorization$;
 
 RESET ROLE;
+
+-- Isolate the cross-listing check by making the other listing eligible.
+UPDATE public.listing_periods
+SET starts_at = statement_timestamp() - interval '1 day',
+    ends_at = statement_timestamp() + interval '30 days'
+WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $cross_listing$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000604'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image belonging to another eligible listing was resolved.';
+  END IF;
+END;
+$cross_listing$;
+RESET ROLE;
+
+UPDATE public.listing_periods
+SET starts_at = statement_timestamp() - interval '60 days',
+    ends_at = statement_timestamp() - interval '1 day'
+WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+
+-- Unpublished listings must not resolve images even when their period is active.
+UPDATE public.listings
+SET listing_status = 'draft'
+WHERE id = '00000000-0000-4000-8000-000000000501';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $unpublished_listing$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An unpublished listing image was resolved.';
+  END IF;
+END;
+$unpublished_listing$;
+RESET ROLE;
+
+UPDATE public.listings
+SET listing_status = 'published'
+WHERE id = '00000000-0000-4000-8000-000000000501';
 
 -- The resolver must reject a publication period that has not started and
 -- must remain aligned with section/group visibility changes.
