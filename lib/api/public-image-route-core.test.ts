@@ -82,3 +82,62 @@ test("returns generic service failure when authorization backend is unavailable"
   assert.equal(response.status, 503);
   assert.equal((await response.text()).includes("database details"), false);
 });
+
+
+test("returns not found for expired, hidden, or unrelated listing images without storage access", async (t) => {
+  for (const scenario of ["expired listing", "hidden listing", "image belonging to another listing"]) {
+    await t.test(scenario, async () => {
+      let reads = 0;
+      const handler = createPublicImageGetHandler(async () => null, {
+        async readPrivateObject() { reads++; return webp; },
+      });
+      const response = await handler(listing, image);
+      assert.equal(response.status, 404);
+      assert.equal(reads, 0);
+    });
+  }
+});
+
+test("rejects declared image sizes above the route limit before reading storage", async () => {
+  let reads = 0;
+  const oversized = createPublicImageGetHandler(async () => ({
+    ...authorized,
+    file_size_bytes: 15 * 1024 * 1024 + 1,
+  }), {
+    async readPrivateObject() { reads++; return webp; },
+  });
+  const response = await oversized(listing, image);
+  assert.equal(response.status, 502);
+  assert.equal(reads, 0);
+});
+
+test("rejects empty image bodies and unsupported MIME types", async () => {
+  const empty = createPublicImageGetHandler(async () => ({
+    ...authorized,
+    file_size_bytes: 0,
+  }), {
+    async readPrivateObject() { throw new Error("must not run"); },
+  });
+  assert.equal((await empty(listing, image)).status, 502);
+
+  const unsupported = createPublicImageGetHandler(async () => ({
+    ...authorized,
+    mime_type: "image/gif" as never,
+  }), {
+    async readPrivateObject() { return webp; },
+  });
+  assert.equal((await unsupported(listing, image)).status, 502);
+});
+
+test("fails closed when private storage is unconfigured", async () => {
+  const handler = createPublicImageGetHandler(async () => authorized, {
+    async readPrivateObject() {
+      throw new Error("Private image storage is not configured.");
+    },
+  });
+  const response = await handler(listing, image);
+  assert.equal(response.status, 502);
+  const body = await response.text();
+  assert.equal(body.includes("not configured"), false);
+  assert.equal(body.includes(authorized.storage_path), false);
+});
