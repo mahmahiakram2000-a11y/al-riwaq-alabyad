@@ -21,7 +21,7 @@ export default async function CommercialShopDetailPage({ params }: { params: Pro
       </div></header>
 
       <div className="mx-auto max-w-5xl px-5 py-8">
-        <nav aria-label="مسار التصفح" className="mb-6 text-sm text-stone-500"><Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span><Link href="/properties/commercial-shops" className="hover:text-brand">منازل مستقلة</Link><span className="mx-2">/</span><span className="font-semibold text-brand">تفاصيل العرض</span></nav>
+        <nav aria-label="مسار التصفح" className="mb-6 text-sm text-stone-500"><Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span><Link href="/properties/commercial-shops" className="hover:text-brand">محلات تجارية</Link><span className="mx-2">/</span><span className="font-semibold text-brand">تفاصيل العرض</span></nav>
 
         <section className="rounded-3xl border border-[#C7D2C9] bg-white p-5 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full border border-[#D9C99C] bg-[#F8F2DF] px-3 py-1.5 text-xs font-bold text-[#80672A]">معاينة تجريبية – غير منشور</span><span className="text-sm font-bold tracking-wide text-[#52675B]">CS-00001</span></div>
