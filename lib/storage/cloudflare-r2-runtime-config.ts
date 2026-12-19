@@ -31,7 +31,18 @@ export function readCloudflareR2RuntimeConfig(
   }
 
   const [accountId, bucket, accessKeyId, secretAccessKey] = values as [string, string, string, string];
-  if (!/^[a-f0-9]{32}$/i.test(accountId) || accessKeyId.trim() !== accessKeyId || secretAccessKey.trim() !== secretAccessKey) {
+  const validBucket =
+    bucket.length >= 3 &&
+    bucket.length <= 63 &&
+    /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])$/.test(bucket) &&
+    !bucket.includes("..") &&
+    !/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(bucket);
+  if (
+    !/^[a-f0-9]{32}$/i.test(accountId) ||
+    !validBucket ||
+    accessKeyId.trim() !== accessKeyId ||
+    secretAccessKey.trim() !== secretAccessKey
+  ) {
     throw new Error("Private image storage configuration is invalid.");
   }
   return { accountId, bucket, accessKeyId, secretAccessKey };
