@@ -123,3 +123,56 @@ test("sanitizes provider failures without exposing key or provider details", asy
     },
   );
 });
+
+test("passes a caller abort signal to the R2 request and aborts the SDK operation", async () => {
+  const controller = new AbortController();
+  let received: AbortSignal | undefined;
+  const storage = createCloudflareR2PrivateImageStorage(config, async (input) => {
+    received = input.signal;
+    return await new Promise((resolve, reject) => {
+      input.signal.addEventListener("abort", () => reject(new Error("cancelled")), { once: true });
+    });
+  }, 10_000);
+
+  const pending = storage.readPrivateObject("listing/image.webp", 100, controller.signal);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(received);
+  controller.abort();
+  await assert.rejects(pending, /Private image object read failed/);
+});
+
+test("destroys an active response body when the caller aborts during streaming", async () => {
+  const controller = new AbortController();
+  let destroyed = false;
+  let started!: () => void;
+  const streamStarted = new Promise<void>((resolve) => { started = resolve; });
+  const body = {
+    async *[Symbol.asyncIterator]() {
+      started();
+      await new Promise<never>((_resolve, reject) => {
+        controller.signal.addEventListener("abort", () => reject(new Error("cancelled")), { once: true });
+      });
+      yield validBytes;
+    },
+    destroy() { destroyed = true; },
+  };
+  const storage = createCloudflareR2PrivateImageStorage(config, async () => ({ Body: body }), 10_000);
+
+  const pending = storage.readPrivateObject("listing/image.webp", 100, controller.signal);
+  await streamStarted;
+  controller.abort();
+  await assert.rejects(pending, /Private image object read failed/);
+  assert.equal(destroyed, true);
+});
+
+test("rejects an already-aborted request before contacting R2", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let calls = 0;
+  const storage = createCloudflareR2PrivateImageStorage(config, async () => {
+    calls++;
+    return { Body: streamOf([validBytes]) };
+  });
+  await assert.rejects(storage.readPrivateObject("listing/image.webp", 100, controller.signal));
+  assert.equal(calls, 0);
+});
