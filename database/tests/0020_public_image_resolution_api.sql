@@ -22,6 +22,8 @@ DECLARE
   image_other_listing UUID := '00000000-0000-4000-8000-000000000604';
   image_expired UUID := '00000000-0000-4000-8000-000000000605';
   image_oversize UUID := '00000000-0000-4000-8000-000000000606';
+  image_zero UUID := '00000000-0000-4000-8000-000000000607';
+  image_bad_mime UUID := '00000000-0000-4000-8000-000000000608';
   category_id UUID;
   group_name TEXT;
   category_name TEXT;
@@ -130,6 +132,48 @@ $fixture$;
 
 SET LOCAL session_replication_role = origin;
 
+-- The table constraint must reject zero-byte files before they can be resolved.
+DO $zero_byte_rejected$
+BEGIN
+  BEGIN
+    INSERT INTO public.attachments (
+      id, listing_id, attachment_type, visibility, file_name,
+      storage_path, mime_type, file_size_bytes, is_primary, sort_order
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000607',
+      '00000000-0000-4000-8000-000000000501',
+      'listing_image', 'public', 'empty.webp',
+      'private/test/empty-image.webp', 'image/webp', 0, FALSE, 3
+    );
+    RAISE EXCEPTION 'The attachments size constraint accepted a zero-byte file.';
+  EXCEPTION
+    WHEN check_violation THEN
+      NULL;
+  END;
+END;
+$zero_byte_rejected$;
+
+-- The MIME allow-list must reject non-image content types at insert time.
+DO $unsupported_mime_rejected$
+BEGIN
+  BEGIN
+    INSERT INTO public.attachments (
+      id, listing_id, attachment_type, visibility, file_name,
+      storage_path, mime_type, file_size_bytes, is_primary, sort_order
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000608',
+      '00000000-0000-4000-8000-000000000501',
+      'listing_image', 'public', 'document.pdf',
+      'private/test/document.pdf', 'application/pdf', 1000, FALSE, 3
+    );
+    RAISE EXCEPTION 'The attachments MIME constraint accepted application/pdf as a listing image.';
+  EXCEPTION
+    WHEN check_violation THEN
+      NULL;
+  END;
+END;
+$unsupported_mime_rejected$;
+
 DO $schema$
 DECLARE
   function_oid OID;
@@ -233,8 +277,11 @@ BEGIN
   END IF;
 
   IF has_table_privilege('riwaq_app_public', 'public.attachments', 'SELECT')
-     OR has_table_privilege('riwaq_app_public', 'public.listings', 'SELECT') THEN
-    RAISE EXCEPTION 'Public application role unexpectedly has direct table access.';
+     OR has_table_privilege('riwaq_app_public', 'public.listings', 'SELECT')
+     OR has_column_privilege('riwaq_app_public', 'public.attachments', 'storage_path', 'SELECT')
+     OR has_column_privilege('riwaq_app_public', 'public.attachments', 'file_name', 'SELECT')
+     OR has_column_privilege('riwaq_app_public', 'public.attachments', 'payment_id', 'SELECT') THEN
+    RAISE EXCEPTION 'Public application role unexpectedly has direct access to private attachment metadata.';
   END IF;
 END;
 $schema$;
@@ -277,15 +324,6 @@ BEGIN
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
-      'LU-99201',
-      '00000000-0000-4000-8000-000000000604'::uuid
-    )
-  ) THEN
-    RAISE EXCEPTION 'An image belonging to another listing was resolved.';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM app_api.resolve_public_listing_image(
       'LU-99202',
       '00000000-0000-4000-8000-000000000605'::uuid
     )
@@ -301,6 +339,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'An image one byte above the 15 MiB ceiling was resolved.';
   END IF;
+
 
   IF EXISTS (
     SELECT 1 FROM app_api.resolve_public_listing_image(
@@ -321,6 +360,78 @@ END;
 $authorization$;
 
 RESET ROLE;
+
+-- Isolate the cross-listing check by making the other listing eligible.
+-- This test-only fixture transition bypasses the production period guard,
+-- matching the not-yet-started-period case below.
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET starts_at = statement_timestamp() - interval '1 day',
+    ends_at = statement_timestamp() + interval '30 days'
+WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+SET LOCAL session_replication_role = origin;
+
+SET LOCAL ROLE riwaq_app_public;
+DO $cross_listing$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000604'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image belonging to another eligible listing was resolved.';
+  END IF;
+END;
+$cross_listing$;
+RESET ROLE;
+
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET starts_at = statement_timestamp() - interval '60 days',
+    ends_at = statement_timestamp() - interval '1 day'
+WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+SET LOCAL session_replication_role = origin;
+
+-- A paused listing with a paused period must not resolve images.
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET period_status = 'paused',
+    paused_at = statement_timestamp(),
+    remaining_seconds = 2592000
+WHERE listing_id = '00000000-0000-4000-8000-000000000501';
+SET LOCAL session_replication_role = origin;
+
+UPDATE public.listings
+SET listing_status = 'paused'
+WHERE id = '00000000-0000-4000-8000-000000000501';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $unpublished_listing$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An unpublished listing image was resolved.';
+  END IF;
+END;
+$unpublished_listing$;
+RESET ROLE;
+
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET period_status = 'active',
+    paused_at = NULL,
+    remaining_seconds = NULL
+WHERE listing_id = '00000000-0000-4000-8000-000000000501';
+SET LOCAL session_replication_role = origin;
+
+UPDATE public.listings
+SET listing_status = 'published'
+WHERE id = '00000000-0000-4000-8000-000000000501';
 
 -- The resolver must reject a publication period that has not started and
 -- must remain aligned with section/group visibility changes.
@@ -375,6 +486,29 @@ WHERE slug = 'urban-land';
 
 UPDATE public.categories
 SET is_active = FALSE
+WHERE slug = 'urban-land';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $inactive_section$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image in an inactive section was resolved.';
+  END IF;
+END;
+$inactive_section$;
+RESET ROLE;
+
+UPDATE public.categories
+SET is_active = TRUE
+WHERE slug = 'urban-land';
+
+UPDATE public.categories
+SET is_active = FALSE
 WHERE slug = 'lands-for-sale';
 
 SET LOCAL ROLE riwaq_app_public;
@@ -390,6 +524,29 @@ BEGIN
   END IF;
 END;
 $hidden_group$;
+RESET ROLE;
+
+UPDATE public.categories
+SET is_active = TRUE
+WHERE slug = 'lands-for-sale';
+
+UPDATE public.categories
+SET is_visible = FALSE
+WHERE slug = 'lands-for-sale';
+
+SET LOCAL ROLE riwaq_app_public;
+DO $hidden_parent_group$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app_api.resolve_public_listing_image(
+      'LU-99201',
+      '00000000-0000-4000-8000-000000000601'::uuid
+    )
+  ) THEN
+    RAISE EXCEPTION 'An image in a hidden parent group was resolved.';
+  END IF;
+END;
+$hidden_parent_group$;
 RESET ROLE;
 
 ROLLBACK;
