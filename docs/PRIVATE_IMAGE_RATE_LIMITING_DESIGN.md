@@ -49,8 +49,9 @@ Initial values for controlled load testing, not production commitments:
 | Sustained | 180 requests per 60 seconds per normalized client network key |
 
 Requirements:
-- Use an atomic distributed counter/token-bucket/sliding-window primitive supplied by the chosen edge platform.
-- The two windows must be evaluated atomically or with well-defined independent counters.
+- Select and document one concrete algorithm (for example, token bucket or sliding window) before implementation; specify its boundary semantics, clock assumptions, burst behavior, and how concurrent requests are serialized.
+- Use an atomic distributed primitive supplied by the chosen edge platform. The two windows must be evaluated atomically or with well-defined independent counters, so simultaneous requests cannot exceed the intended thresholds through race conditions.
+- Define how the implementation calculates the next permitted request time when more than one window is exceeded; `Retry-After` must reflect the earliest instant at which all enforced windows permit another request.
 - The edge must key only from the client address observed by the trusted edge, not an arbitrary client-supplied header.
 - The origin must not be directly reachable in a way that bypasses the edge policy. If direct-origin access is required for operations, it must use a separate authenticated path, not a client-controlled forwarding header.
 - Return 429 with `Retry-After` when a client-specific limit is exceeded.
@@ -97,7 +98,7 @@ Requirements:
 
 For a limit rejection:
 - HTTP status: `429 Too Many Requests`.
-- `Retry-After`: integer seconds until the earliest relevant window permits another request.
+- `Retry-After`: integer seconds, rounded up, until the earliest instant at which all currently enforced windows permit another request under the selected algorithm. If multiple windows are exceeded, calculate against all of them rather than reporting only one window.
 - `Cache-Control: private, no-store`.
 - `X-Content-Type-Options: nosniff`.
 - Generic response body, for example: `{"error":"rate_limited","message":"طلبات كثيرة، يرجى المحاولة بعد قليل."}`.
@@ -105,7 +106,7 @@ For a limit rejection:
 
 For limiter infrastructure failure:
 - The image route must not silently bypass the edge control.
-- Prefer fail-closed for this sensitive resource: return a generic 503 with `Cache-Control: no-store` if the trusted limiter cannot determine a decision.
+- Prefer fail-closed for this sensitive resource: return a generic 503 with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff` if the trusted limiter cannot determine a decision.
 - The hosting design must provide health/alerting for limiter failure. Do not turn a fail-closed response into a permanent outage without monitoring and an operator recovery path.
 
 For ordinary authorization outcomes, preserve the current generic 404/503 behavior and never let rate-limit handling weaken the resolver contract.
@@ -151,7 +152,7 @@ Alert on sustained 429 spikes, limiter errors, unusual 503 rates, and sustained 
 5. Aborted clients cancel upstream reads and release concurrency slots.
 6. A storage timeout releases resources and returns a generic failure.
 7. Oversized or invalid image bodies remain rejected.
-8. 429 and 503 responses carry no-store and nosniff headers and expose no internal identifiers.
+8. 429 and 503 responses carry `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`, and expose no internal identifiers.
 9. Ordinary requests below the threshold continue to work across multiple visitors.
 
 Tests should use deterministic fake clocks and in-memory test doubles for unit tests, plus a platform-specific staging test for distributed edge behavior. Do not connect staging tests to production resources.
