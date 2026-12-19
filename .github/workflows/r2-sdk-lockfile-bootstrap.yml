@@ -4,23 +4,25 @@ on:
     branches:
       - codex/r2-lockfile-bootstrap
 permissions:
-  contents: read
+  contents: write
 jobs:
   generate-lockfile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: codex/r2-lockfile-bootstrap
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - name: Generate npm lockfile without running lifecycle scripts
         run: npm install --save @aws-sdk/client-s3@^3 --package-lock-only --ignore-scripts --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with:
-          name: r2-sdk-lockfile-bootstrap
-          path: |
-            package.json
-            package-lock.json
-          if-no-files-found: error
-          retention-days: 1
+      - name: Commit npm-generated package files to the isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore(storage): add AWS SDK S3 dependency and npm lockfile"
+          git push origin HEAD:codex/r2-lockfile-bootstrap
