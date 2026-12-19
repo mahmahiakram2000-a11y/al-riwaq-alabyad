@@ -30,14 +30,27 @@ The previously discussed 180 requests per 60 seconds threshold is not configured
 
 Vercel rate-limit counters are regional, not one globally shared counter. Requests distributed across regions may therefore exceed the nominal threshold in aggregate. This limitation must be included in any interpretation of the observations.
 
+## Cost and included-usage guardrail
+
+The current Vercel documentation lists **1,000,000 allowed rate-limited requests as included on Hobby**. It separately lists a regional reference price of **$0.50 per 1,000,000 allowed requests**. Do not interpret that reference price as proof that Hobby automatically bills overages: Hobby is a usage-capped plan, and Vercel states that exceeded usage limits generally require waiting for the relevant reset period rather than purchasing additional usage.
+
+Before any rule is enabled, verify the current project's actual plan, the WAF rate-limiting usage meter, the applicable region, and the current pricing/limit presentation in the Vercel dashboard. Do not assume that Log mode is cost-free or exempt from the rate-limiting usage meter: the rule evaluates matching requests, and the documentation describes pricing by allowed requests. Treat the dashboard meter as authoritative for observed consumption.
+
+References (re-check before production approval):
+
+- [Vercel WAF Rate Limiting — limits, Log action, regional counters, and included requests](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+- [Vercel WAF Usage & Pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing)
+- [Vercel Hobby Plan — usage caps](https://vercel.com/docs/plans/hobby)
+
 ## Observation procedure
 
 1. Confirm that the rule matches only the private image API route and does not match public pages, listing metadata, or unrelated APIs.
 2. Configure the candidate rule in Log mode only after a separate production-change approval.
 3. Observe representative traffic across normal visitor periods and peak periods.
 4. Record aggregate counts, timestamps, rule outcomes, and region-level information where available.
-5. Do not place raw IP addresses, image UUIDs, listing codes, storage paths, or secrets in ordinary application logs.
-6. Review apparent repeat-request patterns and likely shared-IP effects before proposing enforcement.
+5. Review the WAF rate-limiting usage meter and included-usage consumption during the observation period; do not infer billing from raw request totals alone.
+6. Do not place raw IP addresses, image UUIDs, listing codes, storage paths, or secrets in ordinary application logs.
+7. Review apparent repeat-request patterns and likely shared-IP effects before proposing enforcement.
 
 ## Test cases
 
@@ -59,7 +72,7 @@ Vercel rate-limit counters are regional, not one globally shared counter. Reques
 - Retain strict validation of listing identifiers and image identifiers.
 - Retain database authorization checks before storage access.
 - Retain the 15 MiB image size limit and content/type validation.
-- Add or verify bounded timeouts and cancellation when the client disconnects before enforcement is enabled.
+- Verify bounded timeouts and cancellation when the client disconnects before enforcement is enabled.
 - Do not introduce a PostgreSQL counter for every image request.
 
 ## Enforcement readiness criteria
@@ -71,6 +84,7 @@ Do not change the rule from Log to blocking until all of the following are revie
 - Route matching is verified to be narrowly scoped.
 - The response behavior for blocked requests is verified: HTTP 429, a correct `Retry-After`, `Cache-Control: private, no-store`, and `X-Content-Type-Options: nosniff`.
 - The response body is generic and does not reveal internal identifiers or storage details.
+- Included-usage consumption and any applicable pricing are reviewed against the dashboard.
 - Rollback steps are documented and tested operationally.
 
 ## Failure and privacy requirements
@@ -101,6 +115,7 @@ Before enforcement is proposed, record:
 - Observation period:
 - Approximate matching request volume:
 - Rule events by time window and region:
+- WAF rate-limiting usage-meter consumption:
 - Suspected false positives / shared-IP effects:
 - Route-scope verification:
 - Application safeguards verification:
