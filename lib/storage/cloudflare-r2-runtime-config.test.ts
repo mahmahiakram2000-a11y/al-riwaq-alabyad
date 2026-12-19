@@ -25,5 +25,5 @@ test("accepts a complete non-empty server configuration", () => {
 test("fails closed for partial or malformed configuration", () => {
   assert.throws(() => readCloudflareR2RuntimeConfig({ R2_ACCOUNT_ID: complete.R2_ACCOUNT_ID }), /incomplete/);
   assert.throws(() => readCloudflareR2RuntimeConfig({ ...complete, R2_ACCESS_KEY_ID: " " }), /invalid/);
-  assert.throws(() => readCloudflareR2RuntimeConfig({ ...complete, R2_ACCOUNT_ID: "bad" }), /invalid/);
+  assert.throws(() => readCloudflareR2RuntimeConfig({ ...complete, R2_ACCOUNT_ID: "bad" }), /invalid/);\n  assert.throws(() => readCloudflareR2RuntimeConfig({ ...complete, R2_PRIVATE_BUCKET: "Invalid_Bucket" }), /invalid/);
 });
