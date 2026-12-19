@@ -214,18 +214,23 @@ test("does not start object storage if the request aborts while database resolut
   assert.equal(reads, 0);
 });
 
-test("passes the request abort signal to storage and releases the semaphore on cancellation", async () => {
+test("passes the request abort signal to storage and releases the same handler's semaphore slot", async () => {
   const controller = new AbortController();
   let receivedSignal: AbortSignal | undefined;
   let started!: () => void;
   const hasStarted = new Promise<void>((resolve) => { started = resolve; });
+  let reads = 0;
   const handler = createPublicImageGetHandler(async () => authorized, {
     async readPrivateObject(_path, _maximumBytes, signal) {
-      receivedSignal = signal;
-      started();
-      await new Promise<never>((_resolve, reject) => {
-        signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
-      });
+      reads += 1;
+      if (reads === 1) {
+        receivedSignal = signal;
+        started();
+        await new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        });
+      }
+      return webp;
     },
   });
 
@@ -235,8 +240,7 @@ test("passes the request abort signal to storage and releases the semaphore on c
   controller.abort();
   assert.equal((await pending).status, 499);
 
-  const next = createPublicImageGetHandler(async () => authorized, {
-    async readPrivateObject() { return webp; },
-  });
-  assert.equal((await next(listing, image)).status, 200);
+  // Reuse the original handler: success proves its aborted read released the slot.
+  assert.equal((await handler(listing, image)).status, 200);
+  assert.equal(reads, 2);
 });
