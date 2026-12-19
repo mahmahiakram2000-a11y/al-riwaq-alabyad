@@ -18,6 +18,7 @@ test("sends only GetObject to the fixed private bucket and forwards abort signal
         async *[Symbol.asyncIterator]() { yield new Uint8Array([1, 2, 3]); },
       } as never,
       ContentLength: 3,
+      $metadata: {},
     };
   }, endpoint, bucket);
 
@@ -32,7 +33,7 @@ test("refuses a different endpoint or bucket before sending", async () => {
   let calls = 0;
   const sender = createCloudflareR2GetObjectSender(async () => {
     calls++;
-    return {};
+    return { $metadata: {} };
   }, endpoint, bucket);
   await assert.rejects(sender({ endpoint: "https://attacker.invalid", Bucket: bucket, Key: "a/b", signal }));
   await assert.rejects(sender({ endpoint, Bucket: "other-bucket", Key: "a/b", signal }));
@@ -40,6 +41,6 @@ test("refuses a different endpoint or bucket before sending", async () => {
 });
 
 test("rejects a response body that is not an async byte stream", async () => {
-  const sender = createCloudflareR2GetObjectSender(async () => ({ Body: "not-a-stream" as never }), endpoint, bucket);
+  const sender = createCloudflareR2GetObjectSender(async () => ({ Body: "not-a-stream" as never, $metadata: {} }), endpoint, bucket);
   await assert.rejects(sender({ endpoint, Bucket: bucket, Key: "a/b", signal }), /response is invalid/);
 });
