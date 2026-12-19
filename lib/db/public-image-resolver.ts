@@ -1,11 +1,11 @@
 import "server-only";
 
-import { getPublicDatabasePool } from "./pool.js";
+import { getPublicDatabasePool } from "./pool";
 import {
   resolvePublicImage,
   type PublicImageResolutionQuery,
   type ResolvedPublicImage,
-} from "./public-image-resolution.js";
+} from "./public-image-resolution";
 
 /**
  * Creates the narrow resolver used by the public image delivery route.
