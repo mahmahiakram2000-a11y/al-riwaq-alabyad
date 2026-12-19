@@ -84,18 +84,14 @@ test("returns generic service failure when authorization backend is unavailable"
 });
 
 
-test("returns not found for expired, hidden, or unrelated listing images without storage access", async (t) => {
-  for (const scenario of ["expired listing", "hidden listing", "image belonging to another listing"]) {
-    await t.test(scenario, async () => {
-      let reads = 0;
-      const handler = createPublicImageGetHandler(async () => null, {
-        async readPrivateObject() { reads++; return webp; },
-      });
-      const response = await handler(listing, image);
-      assert.equal(response.status, 404);
-      assert.equal(reads, 0);
-    });
-  }
+test("returns not found when the resolver denies an image, without storage access", async () => {
+  let reads = 0;
+  const handler = createPublicImageGetHandler(async () => null, {
+    async readPrivateObject() { reads++; return webp; },
+  });
+  const response = await handler(listing, image);
+  assert.equal(response.status, 404);
+  assert.equal(reads, 0);
 });
 
 test("rejects declared image sizes above the route limit before reading storage", async () => {
@@ -140,4 +136,50 @@ test("fails closed when private storage is unconfigured", async () => {
   const body = await response.text();
   assert.equal(body.includes("not configured"), false);
   assert.equal(body.includes(authorized.storage_path), false);
+});
+
+test("bounds concurrent private object reads per server process", async () => {
+  let reads = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const handler = createPublicImageGetHandler(async () => authorized, {
+    async readPrivateObject() {
+      reads += 1;
+      await gate;
+      return webp;
+    },
+  });
+
+  const firstWave = Array.from({ length: 8 }, () => handler(listing, image));
+  for (let attempt = 0; attempt < 10 && reads < 8; attempt += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.equal(reads, 8);
+
+  const overflow = await handler(listing, image);
+  assert.equal(overflow.status, 503);
+  assert.equal(overflow.headers.get("Retry-After"), "2");
+  assert.equal(reads, 8);
+
+  release();
+  const responses = await Promise.all(firstWave);
+  assert.ok(responses.every((response) => response.status === 200));
+
+  const afterRelease = await handler(listing, image);
+  assert.equal(afterRelease.status, 200);
+  assert.equal(reads, 9);
+});
+
+test("releases a concurrency slot after a storage failure", async () => {
+  let reads = 0;
+  const handler = createPublicImageGetHandler(async () => authorized, {
+    async readPrivateObject() {
+      reads += 1;
+      if (reads === 1) throw new Error("provider unavailable");
+      return webp;
+    },
+  });
+  assert.equal((await handler(listing, image)).status, 502);
+  assert.equal((await handler(listing, image)).status, 200);
+  assert.equal(reads, 2);
 });

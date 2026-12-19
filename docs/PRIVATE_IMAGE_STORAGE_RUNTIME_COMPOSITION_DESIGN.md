@@ -1,6 +1,6 @@
 # Private Image Storage Runtime Composition — Design
 
-> Status: proposed implementation boundary for review.
+> Status: partially implemented; provider activation remains separately gated.
 > Provider status: Cloudflare R2 remains a provisional candidate, not a final provider selection or activation.
 > Scope: define how the application may compose the existing private-image resolver, storage adapter, and Next.js route.
 > This document adds no runtime code, dependency, credential, bucket, migration, route, or deployment change.
@@ -15,15 +15,14 @@ The current `main` branch contains:
 - `lib/api/public-image-route-core.ts`: testable handler that authorizes through the resolver before touching storage, checks exact size and image signature, and emits restrictive response headers.
 - `lib/db/pool.ts`: server-only public database pool sourced from `RIWAQ_PUBLIC_DATABASE_URL`.
 
-The following wiring is not present yet:
+Current implementation and remaining gaps:
 
-- No production repository wrapper calls `resolvePublicImage`.
-- No Next.js image Route Handler exists at the documented public image URL.
-- No storage factory creates an SDK client.
-- No AWS SDK dependency is installed.
-- No R2 environment variables, credentials, account, or bucket are configured.
+- The server-only database resolver wrapper and Next.js image Route Handler are present on the current branch.
+- The private storage runtime lazily composes the R2 adapter when all server-side configuration is present; without configuration it remains unconfigured and fails closed.
+- The AWS SDK v3 dependency and GetObject-only sender are present.
+- No R2 account, credentials, or bucket are provisioned/configured by this repository change.
 
-The route core and resolver are currently exercised through injected test doubles; they are not live public image delivery.
+The route core, resolver, and storage adapter are exercised through injected test doubles. The production route is wired, but real object delivery remains unavailable unless a separately approved private provider is configured.
 
 ## 2. Required architecture
 
@@ -42,9 +41,9 @@ The browser must never supply or receive an object key, bucket, provider endpoin
 
 Proposed modules for a later implementation PR:
 
-- `lib/db/public-image-resolver.ts`
+- `lib/db/public-image-resolver.ts` (implemented)
   - Imports `server-only`.
-  - Exposes a small factory/wrapper around `resolvePublicImage(getPublicDatabasePool(), listingNumber, imageId)`.
+  - Wraps `resolvePublicImage(getPublicDatabasePool(), listingNumber, imageId)`.
   - Does not expose the database pool or storage path to client code.
 
 - `lib/storage/cloudflare-r2-client.ts`
@@ -55,16 +54,15 @@ Proposed modules for a later implementation PR:
   - Creates a `GetObjectCommand` sender and passes the adapter's abort signal to the SDK request.
   - Does not implement upload, delete, list, public URL, or presigning operations.
 
-- `lib/storage/private-image-storage-runtime.ts`
+- `lib/storage/private-image-storage-runtime.ts` (implemented)
   - Imports `server-only`.
-  - Is the single explicit composition point selecting a configured provider.
-  - Defaults to `unconfiguredPrivateImageStorage` until a separate activation change is approved.
-  - Does not silently fall back to a public URL, another bucket, or another provider.
+  - Is the single explicit composition point for the configured R2 reader.
+  - Remains unconfigured when required environment values are absent; no fallback to a public URL, bucket, or provider.
 
-- `app/api/public/listings/[listingNumber]/images/[imageId]/route.ts`
+- `app/api/public/listings/[listingNumber]/images/[imageId]/route.ts` (implemented)
   - Imports `server-only`.
   - Adapts Next.js route params to `createPublicImageGetHandler`.
-  - Contains no provider SDK logic and no authorization SQL.
+  - Contains no provider SDK logic or authorization SQL.
   - Uses the existing public database role only.
 
 The route must remain server-side. Provider modules must not be imported by client components, browser utilities, shared DTOs, or client-side data modules.
@@ -148,9 +146,9 @@ The SDK integration PR must generate and commit `package-lock.json` using npm to
 ## 8. Implementation sequence and approval gates
 
 1. Review this composition design and its current-repository findings.
-2. In a separate implementation PR, add the server-only resolver wrapper, lazy SDK client factory, unconfigured-by-default storage runtime, dependency/lockfile, and focused mocked tests. Do not add real credentials or provision R2.
-3. Review CI and security diffs before merging that PR.
-4. In a separate route-wiring PR, add the Next.js image Route Handler while keeping storage unconfigured by default. Verify that requests fail closed until a provider is explicitly activated.
+2. Review the existing resolver wrapper, lazy SDK client factory, storage runtime, dependency/lockfile, and mocked tests.
+3. Complete the route and disposable PostgreSQL integration test matrix before real delivery is enabled.
+4. Review CI and security diffs in the current and any follow-up PRs.
 5. Separately decide whether R2 is the final provider and review current official pricing and operational requirements.
 6. Only after explicit approval, provision a private bucket and least-privilege read credential, configure server-side secrets, and perform controlled end-to-end tests.
 7. Production activation and any real image migration require their own explicit approval.

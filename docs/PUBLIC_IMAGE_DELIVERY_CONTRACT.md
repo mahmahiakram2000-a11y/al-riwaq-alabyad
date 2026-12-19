@@ -1,8 +1,8 @@
 # Public Image Delivery Contract
 
-> Status: proposed security contract for review.
+> Status: implemented in part; this contract remains the security baseline for the current route.
 > Scope: anonymous delivery of approved property photographs through the application server.
-> This document is documentation only. It does not add a database migration, runtime route, storage provider, credential, bucket, or production change.
+> The route and database resolver are implemented. This contract itself does not provision a provider, credential, bucket, or production storage configuration.
 
 ## 1. Security objectives
 
@@ -24,7 +24,7 @@ The URL must not contain the listing's internal database UUID, storage path, pro
 
 ## 3. Request processing order
 
-The Route Handler must perform these steps in order:
+The implemented Route Handler performs these steps in order:
 
 1. Validate and normalize the route parameters. Reject malformed values.
 2. Call a narrowly scoped server-only database resolver with the listing code and attachment UUID.
