@@ -104,7 +104,7 @@ export default function RuralLandPage() {
         </div>
 
         {showSampleListing ? (
-          <Link href="/properties/rural-land/LA-00001" className="group block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#789783] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2 sm:p-6">
+          <Link href="/properties/agricultural-land/LA-00001" className="group block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#789783] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div><p className="text-xs font-semibold text-[#52675B]">الأراضي المعروضة للبيع</p><h3 className="mt-1 text-lg font-bold">أرض للبيع – منطقة فلاحية</h3></div>
               <span className="shrink-0 rounded-full border border-[#9BB5A2] bg-[#E9F1EA] px-3 py-1 text-xs font-bold text-[#285C49]">نموذج تجريبي</span>
