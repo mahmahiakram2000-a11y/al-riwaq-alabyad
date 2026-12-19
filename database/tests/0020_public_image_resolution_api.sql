@@ -393,7 +393,13 @@ SET starts_at = statement_timestamp() - interval '60 days',
 WHERE listing_id = '00000000-0000-4000-8000-000000000502';
 SET LOCAL session_replication_role = origin;
 
--- Unpublished listings must not resolve images even when their period is active.
+-- A paused listing with a paused period must not resolve images.
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET period_status = 'paused'
+WHERE listing_id = '00000000-0000-4000-8000-000000000501';
+SET LOCAL session_replication_role = origin;
+
 UPDATE public.listings
 SET listing_status = 'paused'
 WHERE id = '00000000-0000-4000-8000-000000000501';
@@ -412,6 +418,12 @@ BEGIN
 END;
 $unpublished_listing$;
 RESET ROLE;
+
+SET LOCAL session_replication_role = replica;
+UPDATE public.listing_periods
+SET period_status = 'active'
+WHERE listing_id = '00000000-0000-4000-8000-000000000501';
+SET LOCAL session_replication_role = origin;
 
 UPDATE public.listings
 SET listing_status = 'published'
