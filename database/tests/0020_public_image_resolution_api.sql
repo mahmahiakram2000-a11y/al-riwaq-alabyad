@@ -362,10 +362,14 @@ $authorization$;
 RESET ROLE;
 
 -- Isolate the cross-listing check by making the other listing eligible.
+-- This test-only fixture transition bypasses the production period guard,
+-- matching the not-yet-started-period case below.
+SET LOCAL session_replication_role = replica;
 UPDATE public.listing_periods
 SET starts_at = statement_timestamp() - interval '1 day',
     ends_at = statement_timestamp() + interval '30 days'
 WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+SET LOCAL session_replication_role = origin;
 
 SET LOCAL ROLE riwaq_app_public;
 DO $cross_listing$
@@ -382,10 +386,12 @@ END;
 $cross_listing$;
 RESET ROLE;
 
+SET LOCAL session_replication_role = replica;
 UPDATE public.listing_periods
 SET starts_at = statement_timestamp() - interval '60 days',
     ends_at = statement_timestamp() - interval '1 day'
 WHERE listing_id = '00000000-0000-4000-8000-000000000502';
+SET LOCAL session_replication_role = origin;
 
 -- Unpublished listings must not resolve images even when their period is active.
 UPDATE public.listings
