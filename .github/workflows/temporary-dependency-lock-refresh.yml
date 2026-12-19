@@ -1,0 +1,41 @@
+name: Temporary dependency lock refresh
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/temporary-dependency-lock-refresh.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-lock:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Update patched Next.js packages and lockfile
+        run: npm install --package-lock-only --ignore-scripts next@15.5.31 eslint-config-next@15.5.31
+      - name: Print detailed npm audit findings
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node -e 'const r=require("./npm-audit-report.json"); console.log(JSON.stringify({metadata:r.metadata?.vulnerabilities, vulnerabilities:Object.entries(r.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,url:x.url,range:x.range,severity:x.severity})}))},null,2))'
+      - name: Commit npm-generated manifest and lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency changes were necessary."
+            exit 0
+          fi
+          git commit -m "fix(deps): patch Next.js security release"
+          git push origin HEAD:${{ github.event.pull_request.head.ref }}
