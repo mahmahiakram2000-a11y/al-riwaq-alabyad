@@ -1,0 +1,26 @@
+name: R2 SDK lockfile bootstrap
+on:
+  push:
+    branches:
+      - codex/r2-lockfile-bootstrap
+permissions:
+  contents: read
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Generate npm lockfile without running lifecycle scripts
+        run: npm install --save @aws-sdk/client-s3@^3 --package-lock-only --ignore-scripts --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-sdk-lockfile-bootstrap
+          path: |
+            package.json
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 1
