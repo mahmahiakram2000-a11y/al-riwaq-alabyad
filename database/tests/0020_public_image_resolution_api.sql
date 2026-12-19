@@ -395,7 +395,7 @@ SET LOCAL session_replication_role = origin;
 
 -- Unpublished listings must not resolve images even when their period is active.
 UPDATE public.listings
-SET listing_status = 'withdrawn'
+SET listing_status = 'paused'
 WHERE id = '00000000-0000-4000-8000-000000000501';
 
 SET LOCAL ROLE riwaq_app_public;
