@@ -42,7 +42,7 @@ export default async function RentalIndependentHouseDetailPage({ params }: { par
 
           <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">4. صور المنزل</h2><div className="mt-4 grid gap-3 sm:grid-cols-3"><PhotoPlaceholder number={1} label="الواجهة الخارجية"/><PhotoPlaceholder number={2} label="الصالون والغرف"/><PhotoPlaceholder number={3} label="المطبخ والحمامات"/><PhotoPlaceholder number={4} label="الحديقة أو المرآب"/></div><p className="mt-2 text-xs text-stone-500">ستظهر هنا الصور التي يرفقها صاحب العرض.</p></section>
 
-          <section className="mt-8 rounded-2xl border border-[#C7D2C9] bg-[#F7F9F7] p-4"><h2 className="font-bold">5. التواصل مع صاحب العرض</h2><DetailRow label="رقم الهاتف" value="يُضاف عند نشر العرض"/><DetailRow label="رقم العرض" value="RH-00001"/><p className="mt-2 text-xs leading-6 text-stone-500">لن يظهر رقم الهاتف أو زر التواصل عبر واتساب إلا عند نشر إعلان حقيقي وإضافة رقم صاحب العرض.</p></section>
+          <section className="mt-8 rounded-2xl border border-[#C7D2C9] bg-[#F7F9F7] p-4"><h2 className="font-bold">5. التواصل مع صاحب العرض</h2><DetailRow label="رقم العرض" value="RH-00001"/><p className="mt-2 text-xs leading-6 text-stone-500">يكون التواصل مع صاحب العرض عبر واتساب فقط عند نشر إعلان حقيقي وتوفير رقم واتساب مخصص بموافقته.</p></section>
         </section>
         <p className="mt-5 text-center text-xs leading-6 text-stone-500">هذه الصفحة نموذج تصميم فقط، ولا تمثل عرضاً حقيقياً.</p>
       </div>
