@@ -4,19 +4,29 @@ The Next.js application accesses PostgreSQL only from server-side modules under
 `lib/db`. Browser components must never import these modules or receive a
 database connection string.
 
-## Environment variable
+## Environment variable and database identity
 
 Configure `RIWAQ_PUBLIC_DATABASE_URL` in the server runtime environment (for
-local development, use an ignored `.env.local` file). It must contain a
-connection URL for the dedicated `riwaq_app_public` role only.
+local development, use an ignored `.env.local` file). It must authenticate
+as the dedicated `riwaq_public_login` LOGIN role.
 
 - Do not prefix it with `NEXT_PUBLIC_`.
 - Do not use a database owner, admin, migration, or worker connection.
 - Do not commit the URL or place it in client-side code.
-- This phase does not create the role, issue credentials, or connect to Neon.
+- The login role has `NOINHERIT` and no direct table or API privileges.
+- On each new pooled connection, the server verifies `session_user` is
+  `riwaq_public_login`, then executes `SET ROLE riwaq_app_public`.
+- The non-login `riwaq_app_public` role supplies the exact public API grants.
+  Application queries verify `current_user` is `riwaq_app_public`.
+- Migration `0023_public_web_login_role.sql` creates this restricted LOGIN
+  identity without embedding a password. A credential must be provisioned
+  separately through the Neon role controls after the migration is reviewed
+  and explicitly approved for the intended branch.
 
 The pool is created lazily, uses a small connection limit, and applies a
-statement timeout. It is reused across Next.js server module reloads.
+statement timeout. It is reused across Next.js server module reloads. If the
+connection authenticates with any other login role, pool connection setup
+fails before the client is handed to application code.
 
 ## Public category catalogue
 
