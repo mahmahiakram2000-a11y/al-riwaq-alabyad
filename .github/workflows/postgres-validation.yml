@@ -17,6 +17,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/postgres-validation.yml"
+      - "docs/DATABASE_POSTGRESQL_VERSION_POLICY.md"
+      - "docs/DATABASE_POSTGRESQL_VERSION_POLICY.md"
   pull_request:
     branches:
       - main
