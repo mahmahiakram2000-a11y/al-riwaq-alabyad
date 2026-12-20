@@ -216,6 +216,12 @@ jobs:
       - name: Verify urban-land public feature allowlist and privacy boundary
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0022_public_urban_land_features.sql
 
+      - name: Create dedicated public web LOGIN identity
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0023_public_web_login_role.sql
+
+      - name: Verify public web LOGIN and SET ROLE boundary
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0023_public_web_login_role.sql
+
 
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
