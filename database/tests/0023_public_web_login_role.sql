@@ -29,7 +29,15 @@ BEGIN
   IF NOT pg_has_role('riwaq_public_login', 'riwaq_app_public', 'MEMBER')
      OR NOT pg_has_role('riwaq_public_login', 'riwaq_app_public', 'SET')
      OR pg_has_role('riwaq_public_login', 'riwaq_app_public', 'USAGE')
-     OR pg_has_role('riwaq_public_login', 'riwaq_app_public', 'ADMIN') THEN
+     OR EXISTS (
+       SELECT 1
+       FROM pg_auth_members m
+       JOIN pg_roles granted ON granted.oid = m.roleid
+       JOIN pg_roles member ON member.oid = m.member
+       WHERE granted.rolname = 'riwaq_app_public'
+         AND member.rolname = 'riwaq_public_login'
+         AND m.admin_option
+     ) THEN
     RAISE EXCEPTION 'The public LOGIN role membership options are incorrect.';
   END IF;
 
