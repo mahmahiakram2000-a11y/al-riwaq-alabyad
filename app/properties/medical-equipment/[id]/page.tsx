@@ -38,7 +38,7 @@ export default async function MedicalEquipmentDetailPage({ params }: { params: P
 
           <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">صور الجهاز</h2><div className="mt-3 grid gap-3 sm:grid-cols-3"><PhotoPlaceholder number={1}/><PhotoPlaceholder number={2}/><PhotoPlaceholder number={3}/></div><p className="mt-2 text-xs text-stone-500">تُرفق الصور اختيارياً من صاحب العرض.</p></section>
 
-          <section className="mt-8 rounded-2xl border border-[#C7D2C9] bg-[#F7F9F7] p-4"><h2 className="font-bold">التواصل مع صاحب العرض</h2><div className="mt-3"><DetailRow label="رقم الهاتف" value="يضاف عند نشر الإعلان"/></div></section>
+          <section className="mt-8 rounded-2xl border border-[#C7D2C9] bg-[#F7F9F7] p-4"><h2 className="font-bold">التواصل مع صاحب العرض</h2><p className="mt-2 text-sm leading-7 text-stone-500">يكون التواصل مع صاحب العرض عبر واتساب فقط عند نشر إعلان حقيقي وتوفير رقم واتساب مخصص بموافقته.</p></section>
         </section>
         <p className="mt-5 text-center text-xs leading-6 text-stone-500">هذه الصفحة نموذج تصميم فقط، ولا تمثل عرض بيع حقيقياً.</p>
       </div>
