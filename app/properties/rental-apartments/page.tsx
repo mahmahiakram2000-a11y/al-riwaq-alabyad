@@ -93,7 +93,7 @@ export default function RentalApartmentsPage() {
               <div><p className="text-xs text-[#52675B]">الإيجار الشهري</p><p className="mt-1 text-lg font-extrabold">45 ألف دج</p></div>
               <div><p className="text-xs text-[#52675B]">التسبيق</p><p className="mt-1 text-lg font-extrabold">6 أشهر</p></div>
             </div>
-            <div className="mt-4 border-t border-[#B8C7BC] pt-3 space-y-1"><p className="text-sm"><span className="font-bold">الموقع:</span> باتنة – بلدية باتنة – المنطقة</p><p className="text-sm"><span className="font-bold">رقم الهاتف:</span> يضاف عند نشر العرض</p></div>
+            <div className="mt-4 border-t border-[#B8C7BC] pt-3 space-y-1"><p className="text-sm"><span className="font-bold">الموقع:</span> باتنة – بلدية باتنة – المنطقة</p></div>
             <div className="mt-4 flex items-center justify-between gap-3 text-sm font-bold text-[#285C49]"><span>اضغط لعرض التفاصيل والصور</span><Icon name="arrow-left" /></div>
           </Link>
         ) : (
