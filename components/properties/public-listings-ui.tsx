@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import * as React from "react";
 import type { ReactNode } from "react";
 import type { PublicListing } from "../../lib/api/public-listings-client";
 import { formatAlgerianCentimes } from "../../lib/format-algerian-centimes";
