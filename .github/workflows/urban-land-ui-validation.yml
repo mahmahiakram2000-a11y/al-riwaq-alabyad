@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/public-db-login-bootstrap
     paths:
       - "app/properties/urban-land/**"
       - "components/properties/**"
@@ -13,7 +14,6 @@ on:
       - "lib/db/public-listings-core.ts"
       - "package.json"
       - "package-lock.json"
-      - "components/properties/**"
       - "tsconfig.json"
       - ".github/workflows/urban-land-ui-validation.yml"
   push:
@@ -21,6 +21,7 @@ on:
       - main
     paths:
       - "app/properties/urban-land/**"
+      - "components/properties/**"
       - "lib/api/public-listings-client.ts"
       - "lib/db/public-listings.ts"
       - "lib/db/public-listings-core.ts"
