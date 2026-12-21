@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/public-db-login-bootstrap
     paths:
       - "lib/db/**"
       - "lib/api/**"
