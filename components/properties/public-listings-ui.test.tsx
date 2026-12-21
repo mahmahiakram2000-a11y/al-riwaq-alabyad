@@ -59,8 +59,14 @@ test("filters preserve disabled state and helper text", () => {
 });
 
 test("listing card renders public details and location without private fields", () => {
+  const listingWithPrivateFields = {
+    ...listing,
+    owner_email: "private@example.invalid",
+    bank_account: "PRIVATE-BANK-ACCOUNT",
+    private_document: "PRIVATE-DOCUMENT-REFERENCE",
+  } as unknown as PublicListing;
   const html = renderToStaticMarkup(createElement(PublicListingCard, {
-    listing,
+    listing: listingWithPrivateFields,
     href: "/properties/urban-land/UA-00001",
     wilayaName: "باتنة",
     communeName: "باتنة",
