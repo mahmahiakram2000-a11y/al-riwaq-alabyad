@@ -4,8 +4,11 @@ on:
   pull_request:
     branches:
       - main
+      - feat/public-db-login-bootstrap
     paths:
       - "app/properties/urban-land/**"
+      - "components/properties/**"
+      - "lib/db/pool.ts"
       - "lib/api/public-listings-client.ts"
       - "lib/db/public-listings.ts"
       - "lib/db/public-listings-core.ts"
