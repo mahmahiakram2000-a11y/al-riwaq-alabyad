@@ -167,7 +167,8 @@ export default function UrbanLandPage() {
                   key={listing.listing_number}
                   listing={listing}
                   href={`/properties/urban-land/${listing.listing_number}`}
-                  locationLabel={[location.wilayaName, location.communeName].filter(Boolean).join(" – ")}
+                  wilayaName={location.wilayaName}
+                  communeName={location.communeName}
                   attributes={urbanLandCardAttributes(listing)}
                 />
               );
