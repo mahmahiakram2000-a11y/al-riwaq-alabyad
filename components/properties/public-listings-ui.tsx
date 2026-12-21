@@ -62,12 +62,14 @@ export function PublicListingsFilters({
 export function PublicListingCard({
   listing,
   href,
-  locationLabel,
+  wilayaName,
+  communeName,
   attributes = [],
 }: {
   listing: PublicListing;
   href: string;
-  locationLabel?: string | null;
+  wilayaName?: string | null;
+  communeName?: string | null;
   attributes?: { label: string; value: ReactNode }[];
 }) {
   return (
@@ -84,12 +86,13 @@ export function PublicListingCard({
       </div>
       <p className="mt-3 text-xs font-bold tracking-wide text-[#52675B]">{listing.listing_number}</p>
       {listing.locality ? <p className="mt-3 text-sm"><span className="font-bold">المنطقة:</span> {listing.locality}</p> : null}
-      {locationLabel ? (
+      {wilayaName ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-label="موقع العقار">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#AFC2B4] bg-[#E9F1EA] px-3 py-1.5 font-semibold text-[#285C49]">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#3F7957]" />
-            <span>{locationLabel}</span>
+            <span>{wilayaName}</span>
           </span>
+          {communeName ? <span className="text-[#52675B]">– {communeName}</span> : null}
         </div>
       ) : null}
       {attributes.length > 0 ? (
