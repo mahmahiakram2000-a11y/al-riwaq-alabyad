@@ -7,11 +7,13 @@ on:
       - main
     paths:
       - "app/properties/urban-land/**"
+      - "components/properties/**"
       - "lib/api/public-listings-client.ts"
       - "lib/db/public-listings.ts"
       - "lib/db/public-listings-core.ts"
       - "package.json"
       - "package-lock.json"
+      - "components/properties/**"
       - "tsconfig.json"
       - ".github/workflows/urban-land-ui-validation.yml"
   push:
@@ -52,6 +54,9 @@ jobs:
 
       - name: Run public database and API contract tests
         run: npm run test:public-db
+
+      - name: Run shared public listings UI tests
+        run: npm run test:public-ui
 
       - name: Build Next.js application
         run: npm run build
