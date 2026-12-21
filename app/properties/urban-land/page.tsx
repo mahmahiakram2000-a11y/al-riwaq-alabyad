@@ -6,7 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { fetchPublicListings, type PublicListing } from "../../../lib/api/public-listings-client";
 import locations from "../../../data/algeria-locations.json";
 import { resolvePublicListingLocation } from "../../../lib/public-listing-location-core";
-import {\n  PublicListingCard,\n  PublicListingsFeedback,\n  PublicListingsFilters,\n  PublicListingsLoadMore,\n  urbanLandCardAttributes,\n} from "../../../components/properties/public-listings-ui";
+import {
+  PublicListingCard,
+  PublicListingsFeedback,
+  PublicListingsFilters,
+  PublicListingsLoadMore,
+  urbanLandCardAttributes,
+} from "../../../components/properties/public-listings-ui";
 
 function Icon({ name }: { name: "search" | "map-pin" | "sliders" | "arrow-left" | "land-plot" }) {
   const paths = {
