@@ -80,6 +80,30 @@ export function parsePublicListingFilters(url: URL): PublicListingFilters {
 }
 
 /**
+ * Log only allow-listed diagnostic metadata. Never log error messages,
+ * stack traces, SQL, connection details, or arbitrary driver properties.
+ */
+function logPublicListingsFailure(error: unknown): void {
+  const rawName = error instanceof Error ? error.name : "UnknownError";
+  const errorName = /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(rawName)
+    ? rawName
+    : "Error";
+  const rawCode =
+    typeof error === "object" && error !== null && "code" in error
+      ? (error as { code?: unknown }).code
+      : undefined;
+  const errorCode =
+    typeof rawCode === "string" && /^[A-Z0-9]{5}$/.test(rawCode)
+      ? rawCode
+      : undefined;
+
+  console.error("[public-listings] request failed", {
+    errorName,
+    ...(errorCode ? { errorCode } : {}),
+  });
+}
+
+/**
  * Creates a testable GET handler. Production supplies the server-only
  * repository factory; tests inject a fake repository and never open a DB connection.
  */
@@ -120,8 +144,9 @@ export function createPublicListingsGetHandler(
         },
         200,
       );
-    } catch {
-      // Do not expose database errors, SQL, connection details, or secrets.
+    } catch (error) {
+      logPublicListingsFailure(error);
+      // Keep the public response generic; diagnostic metadata stays server-side.
       return jsonResponse(
         { error: "catalogue_unavailable", message: "تعذر تحميل العروض حالياً." },
         503,
