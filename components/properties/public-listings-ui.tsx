@@ -160,11 +160,13 @@ export function PublicListingsLoadMore({
 
 export function urbanLandCardAttributes(listing: PublicListing): { label: string; value: ReactNode }[] {
   const attributes: { label: string; value: ReactNode }[] = [];
-  if (typeof listing.public_features.area_m2 === "number") {
-    attributes.push({ label: "المساحة", value: `${listing.public_features.area_m2} م²` });
+  const area = listing.public_features.area_m2;
+  if (typeof area === "number" && Number.isFinite(area) && area > 0) {
+    attributes.push({ label: "المساحة", value: `${area} م²` });
   }
-  if (typeof listing.public_features.card_price_amount_centimes === "number") {
-    attributes.push({ label: "السعر", value: formatAlgerianCentimes(listing.public_features.card_price_amount_centimes) });
+  const price = listing.public_features.card_price_amount_centimes;
+  if (typeof price === "number" && Number.isSafeInteger(price) && price > 0) {
+    attributes.push({ label: "السعر", value: formatAlgerianCentimes(price) });
   }
   return attributes;
 }
