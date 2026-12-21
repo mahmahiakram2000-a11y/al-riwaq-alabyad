@@ -114,21 +114,41 @@ test("returns 400 and does not request a repository for invalid input", async ()
   assert.equal(repositoryFactoryCalls, 0);
 });
 
-test("returns a generic 503 without leaking database error details", async () => {
-  const handler = createPublicListingsGetHandler(() =>
-    fakeRepository({
-      list: async () => {
-        throw new Error("secret host and SQL details");
-      },
-    }),
-  );
+test("logs only a safe error name and SQLSTATE while keeping the response generic", async () => {
+  const originalConsoleError = console.error;
+  const logged: unknown[][] = [];
+  console.error = (...args: unknown[]) => logged.push(args);
 
-  const response = await handler(
-    new Request("https://example.test/api/public/listings"),
-  );
-  const body = await response.json();
+  try {
+    const failure = Object.assign(
+      new Error("secret host, password, SQL text, and private detail"),
+      { code: "42501", detail: "sensitive database detail" },
+    );
+    const handler = createPublicListingsGetHandler(() =>
+      fakeRepository({
+        list: async () => {
+          throw failure;
+        },
+      }),
+    );
 
-  assert.equal(response.status, 503);
-  assert.equal(body.error, "catalogue_unavailable");
-  assert.equal(JSON.stringify(body).includes("secret host"), false);
+    const response = await handler(
+      new Request("https://example.test/api/public/listings"),
+    );
+    const body = await response.json();
+    const serializedLogs = JSON.stringify(logged);
+
+    assert.equal(response.status, 503);
+    assert.equal(body.error, "catalogue_unavailable");
+    assert.equal(logged.length, 1);
+    assert.deepEqual(logged[0], [
+      "[public-listings] request failed",
+      { errorName: "Error", errorCode: "42501" },
+    ]);
+    assert.equal(serializedLogs.includes("secret host"), false);
+    assert.equal(serializedLogs.includes("sensitive database detail"), false);
+    assert.equal(JSON.stringify(body).includes("secret host"), false);
+  } finally {
+    console.error = originalConsoleError;
+  }
 });
