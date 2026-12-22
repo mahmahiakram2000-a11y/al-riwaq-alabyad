@@ -218,9 +218,64 @@ function safeAgriculturalLandPublicFeatures(value: unknown): Record<string, unkn
   return output;
 }
 
+function safeApartmentPublicFeatures(value: unknown): Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+  const input = value as Record<string, unknown>;
+  const allowed = new Set([
+    "area_m2", "room_count", "floor_number", "building_floors", "bathroom_count",
+    "has_elevator", "has_balcony", "has_parking", "heating_cooling", "condition_status",
+    "ownership_document_status", "survey_status", "building_permit_status",
+    "price_amount_centimes", "card_price_amount_centimes", "card_price_kind",
+    "card_price_unit", "is_negotiable",
+  ]);
+  const keys = Object.keys(input);
+  if (keys.length === 0 || keys.some((key) => !allowed.has(key))) return {};
+  const positive = (item: unknown): item is number =>
+    typeof item === "number" && Number.isFinite(item) && item > 0;
+  if (!positive(input.area_m2)
+      || !Number.isSafeInteger(input.room_count) || (input.room_count as number) < 1 || (input.room_count as number) > 30
+      || !Number.isSafeInteger(input.floor_number) || (input.floor_number as number) < 0 || (input.floor_number as number) > 200
+      || !Number.isSafeInteger(input.building_floors) || (input.building_floors as number) < 1
+      || (input.building_floors as number) > 200 || (input.floor_number as number) > (input.building_floors as number)
+      || !Number.isSafeInteger(input.price_amount_centimes) || (input.price_amount_centimes as number) <= 0
+      || input.card_price_amount_centimes !== input.price_amount_centimes
+      || input.card_price_kind !== "sale_total"
+      || (input.card_price_unit !== undefined && input.card_price_unit !== null)) return {};
+  if (input.bathroom_count !== undefined &&
+      (!Number.isSafeInteger(input.bathroom_count) || (input.bathroom_count as number) < 0 || (input.bathroom_count as number) > 50)) return {};
+  for (const key of ["has_elevator", "has_balcony", "has_parking", "is_negotiable"]) {
+    if (input[key] !== undefined && typeof input[key] !== "boolean") return {};
+  }
+  const output: Record<string, unknown> = {
+    area_m2: input.area_m2,
+    room_count: input.room_count,
+    floor_number: input.floor_number,
+    building_floors: input.building_floors,
+    price_amount_centimes: input.price_amount_centimes,
+    card_price_amount_centimes: input.card_price_amount_centimes,
+    card_price_kind: input.card_price_kind,
+    card_price_unit: null,
+  };
+  if (input.bathroom_count !== undefined) output.bathroom_count = input.bathroom_count;
+  for (const key of ["has_elevator", "has_balcony", "has_parking", "is_negotiable"]) {
+    if (input[key] !== undefined) output[key] = input[key];
+  }
+  for (const key of [
+    "heating_cooling", "condition_status", "ownership_document_status",
+    "survey_status", "building_permit_status",
+  ]) {
+    const item = input[key];
+    if (item === undefined || item === null) continue;
+    if (typeof item !== "string" || !item.trim() || item.trim().length > 500) return {};
+    output[key] = item.trim();
+  }
+  return output;
+}
+
 function safePublicFeatures(categorySlug: string, value: unknown): Record<string, unknown> {
   if (categorySlug === "urban-land") return safeUrbanLandPublicFeatures(value);
   if (categorySlug === "agricultural-land") return safeAgriculturalLandPublicFeatures(value);
+  if (categorySlug === "apartments-for-sale") return safeApartmentPublicFeatures(value);
   return {};
 }
 
