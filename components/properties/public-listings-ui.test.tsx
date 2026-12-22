@@ -8,6 +8,7 @@ import {
   PublicListingsFilters,
   PublicListingsLoadMore,
   agriculturalLandCardAttributes,
+  apartmentCardAttributes,
   urbanLandCardAttributes,
 } from "./public-listings-ui";
 import type { PublicListing } from "../../lib/api/public-listings-client";
@@ -136,4 +137,45 @@ test("load more button reflects pending and retryable error states", () => {
   assert.match(pending, /disabled=""/);
   assert.match(pending, /جارٍ تحميل المزيد/);
   assert.match(failed, /تعذر تحميل بقية العروض/);
+});
+
+test("apartment card attributes show area, room count, floor and total price", () => {
+  const apartment: PublicListing = {
+    ...listing,
+    listing_number: "AP-00001",
+    category_slug: "apartments-for-sale",
+    category_name: "شقق داخل العمارات",
+    public_features: {
+      area_m2: 110,
+      room_count: 4,
+      floor_number: 2,
+      building_floors: 6,
+      price_amount_centimes: 18000000000,
+      card_price_amount_centimes: 18000000000,
+      card_price_kind: "sale_total",
+      card_price_unit: null,
+    },
+  };
+  const attributes = apartmentCardAttributes(apartment);
+  assert.deepEqual(attributes.map((item) => item.label), ["المساحة", "الغرف", "الطابق", "السعر"]);
+  assert.match(String(attributes[0].value), /110/);
+  assert.equal(String(attributes[1].value), "4");
+  assert.equal(String(attributes[2].value), "2");
+});
+
+test("apartment card attributes label the ground floor and omit invalid values", () => {
+  const apartment: PublicListing = {
+    ...listing,
+    listing_number: "AP-00002",
+    category_slug: "apartments-for-sale",
+    public_features: {
+      area_m2: 0,
+      room_count: 0,
+      floor_number: 0,
+      building_floors: 4,
+      card_price_amount_centimes: -1,
+    },
+  };
+  assert.deepEqual(apartmentCardAttributes(apartment).map((item) => item.label), ["الطابق"]);
+  assert.equal(String(apartmentCardAttributes(apartment)[0].value), "أرضي");
 });

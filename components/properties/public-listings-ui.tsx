@@ -185,3 +185,25 @@ export function agriculturalLandCardAttributes(listing: PublicListing): { label:
   }
   return attributes;
 }
+
+export function apartmentCardAttributes(listing: PublicListing): { label: string; value: ReactNode }[] {
+  const attributes: { label: string; value: ReactNode }[] = [];
+  const features = listing.public_features as unknown as Record<string, unknown>;
+  const area = features.area_m2;
+  const rooms = features.room_count;
+  const floor = features.floor_number;
+  const price = features.card_price_amount_centimes;
+  if (typeof area === "number" && Number.isFinite(area) && area > 0) {
+    attributes.push({ label: "المساحة", value: `${area} م²` });
+  }
+  if (typeof rooms === "number" && Number.isSafeInteger(rooms) && rooms > 0) {
+    attributes.push({ label: "الغرف", value: String(rooms) });
+  }
+  if (typeof floor === "number" && Number.isSafeInteger(floor) && floor >= 0) {
+    attributes.push({ label: "الطابق", value: floor === 0 ? "أرضي" : String(floor) });
+  }
+  if (typeof price === "number" && Number.isSafeInteger(price) && price > 0) {
+    attributes.push({ label: "السعر", value: formatAlgerianCentimes(price) });
+  }
+  return attributes;
+}
