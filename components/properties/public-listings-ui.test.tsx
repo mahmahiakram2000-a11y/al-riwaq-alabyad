@@ -22,7 +22,6 @@ const listing: PublicListing = {
   group_name: "الأراضي المعروضة للبيع",
   first_published_at: null,
   last_published_at: null,
-  expires_at: null,
   wilaya_code: "05",
   commune_code: "0501",
   locality: "وسط المدينة",
