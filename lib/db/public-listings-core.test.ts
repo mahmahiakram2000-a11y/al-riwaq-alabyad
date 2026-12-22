@@ -41,7 +41,6 @@ const summary = {
   group_name: "الأراضي المعروضة للبيع",
   first_published_at: "2026-12-01T10:00:00Z",
   last_published_at: "2026-12-02T10:00:00Z",
-  expires_at: "2027-06-01T10:00:00Z",
   wilaya_code: "05",
   commune_code: "0501",
   locality: "وسط المدينة",

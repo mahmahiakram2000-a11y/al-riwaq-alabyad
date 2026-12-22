@@ -24,7 +24,6 @@ export interface PublicListingSummary extends QueryResultRow {
   group_name: string;
   first_published_at: Date | string | null;
   last_published_at: Date | string | null;
-  expires_at: Date | string | null;
   wilaya_code: string | null;
   commune_code: string | null;
   locality: string | null;
@@ -55,7 +54,7 @@ export interface PublicListingsRepository {
 export const PUBLIC_LISTING_PAGE_SQL = `
   SELECT
     listing_number, title, description, category_slug, category_name,
-    group_name, first_published_at, last_published_at, expires_at,
+    group_name, first_published_at, last_published_at,
     wilaya_code, commune_code, locality, public_features
   FROM app_api.public_listing_page($1::varchar, $2::varchar, $3::varchar, $4::integer, $5::integer)
 `;
@@ -67,7 +66,7 @@ export const PUBLIC_LISTINGS_COUNT_SQL = `
 export const PUBLIC_LISTING_DETAIL_SQL = `
   SELECT
     listing_number, title, description, category_slug, category_name,
-    group_name, first_published_at, last_published_at, expires_at,
+    group_name, first_published_at, last_published_at,
     wilaya_code, commune_code, locality, public_features
   FROM app_api.public_listing_detail($1::varchar)
 `;
@@ -290,7 +289,6 @@ function safeSummary(row: PublicListingSummary): PublicListingSummary {
     group_name: row.group_name,
     first_published_at: row.first_published_at,
     last_published_at: row.last_published_at,
-    expires_at: row.expires_at,
     wilaya_code: row.wilaya_code,
     commune_code: row.commune_code,
     locality: row.locality,

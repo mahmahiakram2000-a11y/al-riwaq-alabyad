@@ -35,7 +35,7 @@ No separate detailed-location field is introduced. The shared location is repres
 
 ## Applicant, contact, and consent separation
 
-Applicant identity, applicant phone, applicant role, public WhatsApp contact, consent timestamps/version, payment evidence, request state, and admin metadata do not belong in `common` or `specific`. They must be stored in their dedicated protected columns/relations and handled by the request service. The applicant phone is not automatically the public WhatsApp number. Public contact requires its separate explicit consent and administrative approval, as already specified in the public listing contract.
+Applicant identity, the single applicant phone number, applicant role, phone-publication consent, payment evidence, request state, and admin metadata do not belong in `common` or `specific`. They are maintained in protected request/applicant records and handled by the request service. The same phone number is used for applicant communication and, only after explicit consent and administrative approval, public WhatsApp contact. Do not collect or store a second public-contact number.
 
 ## LU-specific fields
 
@@ -44,7 +44,7 @@ The v1 LU-specific field set is retained unchanged: required `area_m2`, `frontag
 ## Safety and non-goals
 
 - Strictly reject unknown fields.
-- Keep applicant identity/contact/consent/payment/admin/storage data outside this JSON.
+- Keep applicant identity, the single phone number, consent, payment, admin, and storage data outside this JSON.
 - This change does not create a form, submission route, mapper to `listing_data`, public read API change, migration, or database operation.
 - The listing-card wilaya label and browsing filters are a separate public-read/UI change. The shared codes make location available for that later work; display names must be resolved from the canonical catalog.
 

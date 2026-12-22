@@ -71,7 +71,6 @@ export interface PublicListing {
   group_name: string;
   first_published_at: string | null;
   last_published_at: string | null;
-  expires_at: string | null;
   wilaya_code: string | null;
   commune_code: string | null;
   locality: string | null;
@@ -210,7 +209,6 @@ function isPublicListing(value: unknown): value is PublicListing {
     typeof item.group_name === "string" &&
     nullableString(item.first_published_at) &&
     nullableString(item.last_published_at) &&
-    nullableString(item.expires_at) &&
     nullableString(item.wilaya_code) &&
     nullableString(item.commune_code) &&
     nullableString(item.locality) &&
@@ -235,7 +233,6 @@ function projectListing(item: PublicListing): PublicListing {
     group_name: item.group_name,
     first_published_at: item.first_published_at,
     last_published_at: item.last_published_at,
-    expires_at: item.expires_at,
     wilaya_code: item.wilaya_code,
     commune_code: item.commune_code,
     locality: item.locality,

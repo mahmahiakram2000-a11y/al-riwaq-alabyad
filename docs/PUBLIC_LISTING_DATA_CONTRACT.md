@@ -77,7 +77,7 @@ There is currently no verified, end-to-end source mapping for area or price from
 5. Keep the card summary separately constrained to fields that are meaningful for that section. A nullable shared area field is acceptable only where the section actually measures area; it must not be fabricated for equipment or other non-area listings.
 6. Define price semantics by section rather than assuming one universal amount: sale total; ordinary rent monthly only; wedding-hall price per event or per day only (never hourly); CR advance plus optional total price; VE total price with payment method/stages; and medical-equipment price, quantity, and condition without an area field. Store money as integer centimes; never use floating-point values. The price basis for medical equipment (whole listed quantity versus per unit) remains unresolved and must not be guessed.
 7. Derive the card's «متاح» indicator from the same public eligibility predicate used by list/count/detail (published listing, visible active category and parent, and a currently active period). Do not trust an applicant-supplied availability flag.
-8. Continue to exclude applicant contact data, payment proof, internal notes, legal-document files, storage paths, and all unknown fields. WhatsApp contact remains a separately consented and reviewed public value, not the applicant's private phone.
+8. Continue to exclude applicant identity, payment proof, internal notes, legal-document files, storage paths, and all unknown fields. Collect one applicant phone number only; it remains private during review and becomes the public WhatsApp number only after explicit consent and administrative approval.
 
 ### Safe implementation order
 
@@ -134,7 +134,7 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `group_name` | string | CONFIRMED | Current public group label. |
 | `first_published_at` | ISO timestamp | CONFIRMED | Existing publication timestamp. |
 | `last_published_at` | ISO timestamp | CONFIRMED | Existing latest publication timestamp. |
-| `expires_at` | ISO timestamp | CONFIRMED | Existing expiry timestamp; only return for a currently eligible listing. |
+| `expires_at` | excluded from public payload | CONFIRMED | Internal/admin-only timestamp used for expiry management and reminders; never return it from anonymous list or detail APIs. |
 | `wilaya_code` | string | CONFIRMED DESIGN | Stored as a string code from the canonical `data/algeria-locations.json` catalog. |
 | `wilaya_name` | string | DERIVED | Resolved server-side from the canonical catalog; do not accept a client-supplied display name as authority. |
 | `commune_code` | string | CONFIRMED DESIGN | Stored as a string code and validated as a child of the selected wilaya in the canonical catalog. |
@@ -153,7 +153,7 @@ No public response may contain database UUIDs unless a specific route design req
 |---|---|---|---|
 | `public_features` | section-specific object | PROPOSED | Constructed from that section's allowlist only. |
 | `public_disclaimer` | fixed server-authored text or null | PROPOSED | Used for legal-document declaration caveats; never applicant-authored policy text. |
-| `whatsapp_url` | URL string or null | CONFIRMED DESIGN | Optional public contact, independent from the applicant phone. A dedicated listing-level number is stored only after explicit consent; administration reviews it before publication. The public API returns a server-generated `wa.me` URL only when consent and listing eligibility are valid; never return or copy the applicant's private phone. |
+| `public_phone` and `whatsapp_url` | string/URL or null | CONFIRMED DESIGN | One phone number is collected from the applicant. It remains private during review. With explicit consent and administrative approval, the public API may return that same number and a server-generated `wa.me` URL only for an eligible published listing. Do not collect or store a second public-contact number. |
 | `images` | array of `PublicListingImage` | PROPOSED | Contains opaque image IDs or mediated URLs, never storage paths. |
 
 ## 5. Section-specific allowlist registry
@@ -350,7 +350,7 @@ The test suite must contain at least one positive fixture and negative privacy/v
 These items are intentionally not guessed:
 
 1. **Canonical location catalog — DECIDED:** use `data/algeria-locations.json`; store wilaya/commune codes as strings on listings, resolve names from the catalog, and validate parent membership without code-prefix inference. Do not create duplicate location tables now.
-2. **WhatsApp contact — DECIDED:** do not reuse `applicants.phone_number`. Add listing-level `public_whatsapp_number`, `public_whatsapp_consent_at`, and `public_whatsapp_consent_version` fields in the future schema. The applicant may optionally provide a separate public contact number and explicit consent; an administrator reviews and copies/approves it onto the listing. No consent means no public contact link. The public read API returns only a server-generated `whatsapp_url`, never the raw applicant phone. This does not enable automated WhatsApp messaging.
+2. **WhatsApp contact — UPDATED DECISION:** collect one applicant phone number only. Do not create a second public WhatsApp number. Keep the phone private while the request is pending; after explicit consent and administrative approval, the public projection may expose that same number and a server-generated `wa.me` URL for an eligible published listing. No consent means no public contact fields. This does not enable automated WhatsApp messaging.
 3. **Section field sets — APPROVED IN PRINCIPLE:** the proposed 18-section fields in section 5 are accepted as the public-data baseline. Each field still requires a matching input source, validation, and deterministic schema test when the section forms are implemented; fields that do not exist in the approved form must not be fabricated.
 4. **Money semantics — DECIDED:** store money as integer centimes (no floating-point money). Sale prices are total property prices; ordinary rent is monthly only; wedding-hall booking price is per event or per day only (never hourly). Deposits and advances are separate amounts and never merged into the advertised price. CR displays the advance separately from the total price. VE payment stages expose only their public label, amount or percentage (as defined by the source), and due description; no bank/payment references.
 5. **Legal-status vocabulary — DECIDED:** document status is a seller declaration, not platform verification. Public wording must attribute it to the advertiser, e.g. «صرّح صاحب الإعلان بتوفر دفتر عقاري» or «صرّح صاحب الإعلان بتوفر CC6». No legal/property document files are requested or accepted.
@@ -371,4 +371,4 @@ These decisions are sufficient to continue contract tests. They do not authorize
 
 ## 14. Adopted decisions and remaining review
 
-The canonical location catalog, separate consent-based WhatsApp contact, proposed section field baseline, money semantics, seller-declared legal-status wording, restricted upload purposes, provider-neutral mediated image route, and permanent listing-code detail URL have been approved. The contract remains a specification only: no section allowlist is wired into a live API, and no migration or live database change is authorized.
+The canonical location catalog, single consent-based applicant/public phone number, proposed section field baseline, money semantics, seller-declared legal-status wording, restricted upload purposes, provider-neutral mediated image route, and permanent listing-code detail URL have been approved. The contract remains a specification only: no section allowlist is wired into a live API, and no migration or live database change is authorized.

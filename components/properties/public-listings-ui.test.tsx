@@ -22,7 +22,6 @@ const listing: PublicListing = {
   group_name: "الأراضي المعروضة للبيع",
   first_published_at: null,
   last_published_at: null,
-  expires_at: null,
   wilaya_code: "05",
   commune_code: "0501",
   locality: "وسط المدينة",
@@ -79,7 +78,11 @@ test("listing card renders public details and location without private fields", 
   assert.match(html, /باتنة/);
   assert.match(html, /600 م²/);
   assert.match(html, /السعر/);
+  assert.match(html, /متاح/);
+  assert.match(html, /اضغط لعرض التفاصيل والصور/);
+  assert.ok(html.includes("border-[#326B50]"));
   assert.doesNotMatch(html, /owner_email|bank_account|private_document/);
+  assert.doesNotMatch(html, /expires_at|2027-/);
 });
 
 test("urban land card attributes omit invalid optional values", () => {
