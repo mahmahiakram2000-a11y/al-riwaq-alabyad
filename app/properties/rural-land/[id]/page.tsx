@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getPublicListingsRepository } from "../../../../lib/db/public-listings";
 import { resolvePublicListingLocation } from "../../../../lib/public-listing-location-core";
 import { formatAlgerianCentimes } from "../../../../lib/format-algerian-centimes";
-import type { PublicAgriculturalLandFeatures } from "../../../../lib/api/public-listings-client";
 import locations from "../../../../data/algeria-locations.json";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +24,27 @@ export default async function RuralLandDetailPage({ params }: { params: Promise<
   }
   if (!listing || listing.category_slug !== "agricultural-land") notFound();
 
-  const features = listing.public_features as PublicAgriculturalLandFeatures;
+  const publicFeatures = listing.public_features ?? {};
+  const priceAmount = publicFeatures.price_amount_centimes;
+  if (typeof priceAmount !== "number" || !Number.isSafeInteger(priceAmount) || priceAmount <= 0) {
+    throw new Error("بيانات السعر العام للعرض غير صالحة.");
+  }
+  const optionalString = (key: string) =>
+    typeof publicFeatures[key] === "string" ? publicFeatures[key] as string : undefined;
+  const features = {
+    area_m2: typeof publicFeatures.area_m2 === "number" && Number.isFinite(publicFeatures.area_m2)
+      ? publicFeatures.area_m2
+      : undefined,
+    land_use_description: optionalString("land_use_description"),
+    water_source: optionalString("water_source"),
+    ownership_document_status: optionalString("ownership_document_status"),
+    survey_status: optionalString("survey_status"),
+    is_negotiable: typeof publicFeatures.is_negotiable === "boolean"
+      ? publicFeatures.is_negotiable
+      : undefined,
+  };
   const location = resolvePublicListingLocation(listing.wilaya_code, listing.commune_code, locations);
-  const price = formatAlgerianCentimes(features.price_amount_centimes);
+  const price = formatAlgerianCentimes(priceAmount);
   const expiry = listing.expires_at
     ? new Intl.DateTimeFormat("ar-DZ", { dateStyle: "long" }).format(new Date(listing.expires_at))
     : "غير متاح";
