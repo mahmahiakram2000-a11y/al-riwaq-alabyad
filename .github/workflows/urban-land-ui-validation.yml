@@ -8,7 +8,9 @@ on:
       - feat/public-db-login-bootstrap
     paths:
       - "app/properties/urban-land/**"
+      - "app/properties/apartments/**"
       - "app/properties/rural-land/**"
+      - "app/properties/apartments/**"
       - "components/properties/**"
       - "lib/db/pool.ts"
       - "lib/api/public-listings-client.ts"
