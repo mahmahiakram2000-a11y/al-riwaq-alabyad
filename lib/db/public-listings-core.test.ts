@@ -248,3 +248,48 @@ test("validates permanent listing numbers before database access", async () => {
   await assert.rejects(repository.images("LU-123456"), /Invalid listing number/);
   assert.equal(database.calls.length, 0);
 });
+
+test("projects only validated apartment public features and rejects private or malformed keys", async () => {
+  const apartmentSummary = {
+    ...summary,
+    listing_number: "AP-00001",
+    category_slug: "apartments-for-sale",
+    category_name: "شقق داخل العمارات",
+    public_features: {
+      area_m2: 110,
+      room_count: 4,
+      floor_number: 2,
+      building_floors: 6,
+      bathroom_count: 2,
+      has_elevator: true,
+      has_balcony: true,
+      has_parking: false,
+      heating_cooling: "تدفئة مركزية",
+      condition_status: "جيدة",
+      ownership_document_status: "دفتر عقاري",
+      survey_status: "ممسوح",
+      building_permit_status: "متوفرة",
+      price_amount_centimes: 18000000000,
+      card_price_amount_centimes: 18000000000,
+      card_price_kind: "sale_total",
+      card_price_unit: null,
+      is_negotiable: true,
+    },
+  };
+  const valid = new FakeDatabase([role, [apartmentSummary]]);
+  const validResult = await createPublicListingsRepository(valid).list({ categorySlug: "apartments-for-sale" });
+  assert.deepEqual({ ...validResult.items[0].public_features }, apartmentSummary.public_features);
+
+  for (const invalidFeatures of [
+    { ...apartmentSummary.public_features, applicant_phone: "0550000000" },
+    { ...apartmentSummary.public_features, floor_number: 7 },
+    { ...apartmentSummary.public_features, room_count: 0 },
+    { ...apartmentSummary.public_features, bathroom_count: 51 },
+    { ...apartmentSummary.public_features, price_amount_centimes: -1 },
+    { ...apartmentSummary.public_features, building_permit_status: "x".repeat(501) },
+  ]) {
+    const invalid = new FakeDatabase([role, [{ ...apartmentSummary, public_features: invalidFeatures }]]);
+    const invalidResult = await createPublicListingsRepository(invalid).list({ categorySlug: "apartments-for-sale" });
+    assert.deepEqual({ ...invalidResult.items[0].public_features }, {});
+  }
+});
