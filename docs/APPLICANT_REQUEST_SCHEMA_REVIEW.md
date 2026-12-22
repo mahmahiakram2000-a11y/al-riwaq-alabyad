@@ -47,7 +47,7 @@ This is the storage envelope only. It is not permission to accept arbitrary keys
 
 The following are not fields to copy into `common` or `specific`:
 
-- Applicant identity and phone snapshots: maintained by the request/applicant records.
+- Applicant identity and the single phone number: maintained by protected request/applicant records. The phone remains private until explicit consent and publication approval.
 - Applicant role declaration: maintained by the request record.
 - Transfer receipt: a private `payment_proof` attachment linked to the payment workflow.
 - Payment verification, bank/post-office references, and administrator notes: private payment/admin records.
@@ -55,7 +55,7 @@ The following are not fields to copy into `common` or `specific`:
 - Legal-document scans: not requested or accepted by this product.
 - Internal IDs, storage paths, access tokens, and system-derived publication state.
 
-The applicant's private phone must never be reused as the public WhatsApp contact. A separate public contact requires explicit consent and administrative review.
+The applicant provides one phone number only. It remains private while the request is under review. The same number becomes the public WhatsApp contact only after explicit applicant consent and administrative approval; do not collect or store a second public-contact number.
 
 ## 3. Field status vocabulary
 
@@ -189,10 +189,10 @@ An approved request must not be copied wholesale into `listings.listing_data`.
 The future publication workflow must explicitly map:
 - approved common location/title/description fields to the listing's dedicated columns or approved snapshot fields;
 - only approved section-specific values to the versioned listing snapshot;
-- separately consented public WhatsApp contact to its dedicated reviewed public-contact field, if that feature is implemented;
+- the same applicant phone number to the curated public contact projection only when explicit consent and administrative approval are recorded; do not duplicate it into a second phone field;
 - listing photographs through the moderated attachment workflow.
 
-It must never map private applicant identity, private phone, payment receipt, payment verification, admin notes, request/revision IDs, or private storage metadata into public listing data.
+It must never map applicant identity, payment receipt, payment verification, admin notes, request/revision IDs, or private storage metadata into public listing data. The one phone number is exposed only through the dedicated curated contact projection after consent and approval.
 
 ## 6. Validation and regression test plan
 
