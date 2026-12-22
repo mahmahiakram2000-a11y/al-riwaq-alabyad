@@ -22,6 +22,7 @@ on:
     branches:
       - main
       - feat/agricultural-land-public-contract
+      - feat/public-db-login-bootstrap
       - database-0009-notification-dispatch-20261214
     paths:
       - "docs/DATABASE_POSTGRESQL_VERSION_POLICY.md"
@@ -223,6 +224,11 @@ jobs:
       - name: Verify public web LOGIN and SET ROLE boundary
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0023_public_web_login_role.sql
 
+      - name: Apply fail-closed agricultural-land public feature projection
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0024_public_agricultural_land_features.sql
+
+      - name: Verify agricultural-land public feature allowlist and privacy boundary
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0024_public_agricultural_land_features.sql
 
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
