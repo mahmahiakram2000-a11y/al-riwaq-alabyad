@@ -236,6 +236,12 @@ jobs:
       - name: Verify apartment public feature allowlist and privacy boundary
         run: psql --set ON_ERROR_STOP=1 --file database/tests/0025_public_apartment_features.sql
 
+      - name: Apply permanent oldest-first public listing ordering
+        run: psql --set ON_ERROR_STOP=1 --file database/migrations/0026_public_listing_first_publication_order.sql
+
+      - name: Verify permanent oldest-first public listing ordering
+        run: psql --set ON_ERROR_STOP=1 --file database/tests/0026_public_listing_first_publication_order.sql
+
       - name: Run the real TypeScript completion worker against PostgreSQL
         run: npm run test:worker:integration
         env:
