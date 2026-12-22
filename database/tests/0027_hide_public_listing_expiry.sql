@@ -39,15 +39,16 @@ BEGIN
     RAISE EXCEPTION 'Public application role lost listing read function access.';
   END IF;
 
-  IF has_function_privilege(
-      'PUBLIC',
-      'app_api.public_listing_page(character varying,character varying,character varying,integer,integer)',
-      'EXECUTE'
-    ) OR has_function_privilege(
-      'PUBLIC',
-      'app_api.public_listing_detail(character varying)',
-      'EXECUTE'
-    ) THEN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE n.nspname = 'app_api'
+      AND p.proname IN ('public_listing_page', 'public_listing_detail')
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ) THEN
     RAISE EXCEPTION 'PUBLIC must not execute public listing read functions directly.';
   END IF;
 END;
