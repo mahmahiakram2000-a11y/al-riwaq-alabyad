@@ -73,38 +73,46 @@ export function PublicListingCard({
   communeName?: string | null;
   attributes?: { label: string; value: ReactNode }[];
 }) {
+  const groupTheme =
+    listing.group_name.includes("الأراضي")
+      ? { border: "border-[#326B50]", accent: "bg-[#326B50]", soft: "bg-[#E8F0EA]", text: "text-[#28563F]", divider: "border-[#C5D5C9]" }
+      : listing.group_name.includes("المباني")
+        ? { border: "border-[#B96C47]", accent: "bg-[#B96C47]", soft: "bg-[#F6ECE7]", text: "text-[#8D4E32]", divider: "border-[#E5CFC4]" }
+        : listing.group_name.includes("المشاريع")
+          ? { border: "border-[#426A91]", accent: "bg-[#426A91]", soft: "bg-[#EAF0F6]", text: "text-[#365979]", divider: "border-[#CCD8E4]" }
+          : listing.group_name.includes("الكراء")
+            ? { border: "border-[#A98536]", accent: "bg-[#A98536]", soft: "bg-[#F5F0E4]", text: "text-[#806427]", divider: "border-[#E4D9BB]" }
+            : { border: "border-[#765878]", accent: "bg-[#765878]", soft: "bg-[#F1ECF2]", text: "text-[#654B67]", divider: "border-[#D9CBDC]" };
+
   return (
     <Link
       href={href}
-      className="block max-w-2xl rounded-2xl border border-[#B8C7BC] bg-[#D4DCD6] p-5 text-[#203D31] shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+      className={`group block w-full rounded-2xl border-r-4 ${groupTheme.border} border-y border-l border-y-stone-200 border-l-stone-200 bg-white p-5 text-[#203D31] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 md:p-6`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold text-[#52675B]">{listing.category_name}</p>
-          <h3 className="mt-1 text-lg font-bold">{listing.title}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${groupTheme.soft} ${groupTheme.text}`}>{listing.category_name}</p>
+          <h3 className="mt-2 text-lg font-bold leading-8 text-[#203D31]">{listing.title}</h3>
         </div>
-        <span className="rounded-full border border-[#9BB5A2] bg-[#E9F1EA] px-3 py-1 text-xs font-bold text-[#285C49]">منشور</span>
+        <span className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${groupTheme.soft} ${groupTheme.text}`}>
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${groupTheme.accent}`} />
+          متاح
+        </span>
       </div>
-      <p className="mt-3 text-xs font-bold tracking-wide text-[#52675B]">{listing.listing_number}</p>
-      {listing.locality ? <p className="mt-3 text-sm"><span className="font-bold">المنطقة:</span> {listing.locality}</p> : null}
-      {wilayaName ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-label="موقع العقار">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#AFC2B4] bg-[#E9F1EA] px-3 py-1.5 font-semibold text-[#285C49]">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#3F7957]" />
-            <span>{wilayaName}</span>
-          </span>
-          {communeName ? <span className="text-[#52675B]">– {communeName}</span> : null}
-        </div>
-      ) : null}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold tracking-wide text-stone-500">{listing.listing_number}</p>
+        {wilayaName ? <p className="text-sm font-semibold text-[#52675B]">{wilayaName}{communeName ? ` – ${communeName}` : ""}</p> : null}
+      </div>
+      {listing.locality ? <p className="mt-2 text-sm text-stone-600"><span className="font-bold">المنطقة:</span> {listing.locality}</p> : null}
       {attributes.length > 0 ? (
-        <div className="mt-4 flex flex-wrap gap-3 border-t border-[#B8C7BC] pt-3 text-sm">
+        <div className={`mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t ${groupTheme.divider} pt-4 text-sm text-[#40564A]`}>
           {attributes.map((attribute) => (
-            <span key={attribute.label}><span className="font-bold">{attribute.label}:</span> {attribute.value}</span>
+            <span key={attribute.label}><span className="font-bold text-[#203D31]">{attribute.label}:</span> {attribute.value}</span>
           ))}
         </div>
       ) : null}
-      {listing.description ? <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#40564A]">{listing.description}</p> : null}
-      <p className="mt-4 border-t border-[#B8C7BC] pt-3 text-sm font-bold text-[#285C49]">اضغط لعرض التفاصيل ←</p>
+      {listing.description ? <p className="mt-3 line-clamp-2 text-sm leading-7 text-stone-600">{listing.description}</p> : null}
+      <p className={`mt-4 border-t ${groupTheme.divider} pt-3 text-sm font-bold ${groupTheme.text}`}>اضغط لعرض التفاصيل والصور ←</p>
     </Link>
   );
 }
