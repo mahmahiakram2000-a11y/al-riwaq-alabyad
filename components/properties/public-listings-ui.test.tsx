@@ -80,7 +80,7 @@ test("listing card renders public details and location without private fields", 
   assert.match(html, /السعر/);
   assert.match(html, /متاح/);
   assert.match(html, /اضغط لعرض التفاصيل والصور/);
-  assert.match(html, /border-\\[\#326B50\\]/);
+  assert.ok(html.includes("border-[#326B50]"));
   assert.doesNotMatch(html, /owner_email|bank_account|private_document/);
   assert.doesNotMatch(html, /expires_at|2027-/);
 });
