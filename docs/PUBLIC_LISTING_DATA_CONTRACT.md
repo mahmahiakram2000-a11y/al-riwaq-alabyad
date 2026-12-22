@@ -134,7 +134,7 @@ The detail read model should return one `PublicListingDetail` with the same iden
 | `group_name` | string | CONFIRMED | Current public group label. |
 | `first_published_at` | ISO timestamp | CONFIRMED | Existing publication timestamp. |
 | `last_published_at` | ISO timestamp | CONFIRMED | Existing latest publication timestamp. |
-| `expires_at` | ISO timestamp | CONFIRMED | Existing expiry timestamp; only return for a currently eligible listing. |
+| `expires_at` | excluded from public payload | CONFIRMED | Internal/admin-only timestamp used for expiry management and reminders; never return it from anonymous list or detail APIs. |
 | `wilaya_code` | string | CONFIRMED DESIGN | Stored as a string code from the canonical `data/algeria-locations.json` catalog. |
 | `wilaya_name` | string | DERIVED | Resolved server-side from the canonical catalog; do not accept a client-supplied display name as authority. |
 | `commune_code` | string | CONFIRMED DESIGN | Stored as a string code and validated as a child of the selected wilaya in the canonical catalog. |
