@@ -28,7 +28,7 @@ BEGIN
      OR projected ->> 'price_amount_centimes' <> '750000000'
      OR projected ->> 'card_price_amount_centimes' <> '750000000'
      OR projected ->> 'card_price_kind' <> 'sale_total'
-     OR projected -> 'card_price_unit' <> 'null'::JSONB
+     OR projected ? 'card_price_unit'
      OR projected ->> 'is_negotiable' <> 'true' THEN
     RAISE EXCEPTION 'Valid agricultural-land snapshot was not projected correctly: %', projected;
   END IF;
@@ -112,8 +112,12 @@ SET LOCAL session_replication_role = replica;
 DO $fixture$
 DECLARE
   applicant_id UUID := gen_random_uuid();
-  request_id UUID := gen_random_uuid();
-  payment_order_id UUID := gen_random_uuid();
+  valid_request_id UUID := gen_random_uuid();
+  malformed_request_id UUID := gen_random_uuid();
+  paused_request_id UUID := gen_random_uuid();
+  valid_order_id UUID := gen_random_uuid();
+  malformed_order_id UUID := gen_random_uuid();
+  paused_order_id UUID := gen_random_uuid();
   valid_listing_id UUID := gen_random_uuid();
   malformed_listing_id UUID := gen_random_uuid();
   draft_listing_id UUID := gen_random_uuid();
@@ -140,17 +144,25 @@ BEGIN
     group_name_snapshot, category_name_snapshot, category_code_snapshot,
     request_status
   )
-  VALUES (
-    request_id, applicant_id, agricultural_category_id,
-    'Private Agricultural Fixture', '+213000000099', 'owner',
-    group_name, category_name, 'LA', 'approved'
-  );
+  VALUES
+    (valid_request_id, applicant_id, agricultural_category_id,
+     'Private Agricultural Fixture', '+213000000099', 'owner',
+     group_name, category_name, 'LA', 'approved'),
+    (malformed_request_id, applicant_id, agricultural_category_id,
+     'Private Agricultural Fixture', '+213000000099', 'owner',
+     group_name, category_name, 'LA', 'approved'),
+    (paused_request_id, applicant_id, agricultural_category_id,
+     'Private Agricultural Fixture', '+213000000099', 'owner',
+     group_name, category_name, 'LA', 'approved');
 
   INSERT INTO public.payment_orders (
     id, request_id, duration_months, base_amount_dzd,
     discount_amount_dzd, total_amount_dzd, payment_status
   )
-  VALUES (payment_order_id, request_id, 6, 10000, 0, 10000, 'paid');
+  VALUES
+    (valid_order_id, valid_request_id, 6, 10000, 0, 10000, 'paid'),
+    (malformed_order_id, malformed_request_id, 6, 10000, 0, 10000, 'paid'),
+    (paused_order_id, paused_request_id, 6, 10000, 0, 10000, 'paid');
 
   INSERT INTO public.listings (
     id, request_id, category_id, listing_number,
@@ -161,7 +173,7 @@ BEGIN
   )
   VALUES
     (
-      valid_listing_id, request_id, agricultural_category_id, 'LA-99001',
+      valid_listing_id, valid_request_id, agricultural_category_id, 'LA-99001',
       group_name, category_name, 'LA',
       'Agricultural public fixture', 'Public agricultural description.',
       jsonb_build_object(
@@ -184,7 +196,7 @@ BEGIN
       '06', '0101', 'منطقة فلاحية - اختبار'
     ),
     (
-      malformed_listing_id, request_id, agricultural_category_id, 'LA-99002',
+      malformed_listing_id, malformed_request_id, agricultural_category_id, 'LA-99002',
       group_name, category_name, 'LA',
       'Malformed agricultural fixture', NULL,
       jsonb_build_object(
@@ -199,11 +211,11 @@ BEGIN
       '06', '0101', 'منطقة فلاحية - اختبار'
     ),
     (
-      draft_listing_id, request_id, agricultural_category_id, 'LA-99003',
+      draft_listing_id, paused_request_id, agricultural_category_id, 'LA-99003',
       group_name, category_name, 'LA',
       'Unpublished agricultural fixture', NULL,
       jsonb_build_object('price_amount_centimes', 100000000),
-      1, 'draft',
+      1, 'paused',
       NULL, NULL, NULL,
       '06', '0101', 'منطقة فلاحية - اختبار'
     );
@@ -213,11 +225,11 @@ BEGIN
     starts_at, ends_at, duration_months, period_status
   )
   VALUES
-    (gen_random_uuid(), valid_listing_id, 1, payment_order_id,
+    (gen_random_uuid(), valid_listing_id, 1, valid_order_id,
      statement_timestamp() - interval '1 day', statement_timestamp() + interval '30 days', 6, 'active'),
-    (gen_random_uuid(), malformed_listing_id, 1, payment_order_id,
+    (gen_random_uuid(), malformed_listing_id, 1, malformed_order_id,
      statement_timestamp() - interval '1 day', statement_timestamp() + interval '30 days', 6, 'active'),
-    (gen_random_uuid(), draft_listing_id, 1, payment_order_id,
+    (gen_random_uuid(), draft_listing_id, 1, paused_order_id,
      statement_timestamp() - interval '1 day', statement_timestamp() + interval '30 days', 6, 'active');
 END;
 $fixture$;
