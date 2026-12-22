@@ -116,7 +116,7 @@ The above lists are the public projection allowlists, not a claim that the 18 ap
 - Dates: valid ISO calendar dates/timestamps and no impossible dates.
 - Arrays: enforce item count limits, item shape, ordering, and nested allowlists.
 - Optional absent fields: omit or return null consistently; never fabricate values.
-- Public contact: never reuse applicant phone. A separate number requires explicit consent and administrative approval under the main contract.
+- Public contact: use the applicant's single phone number. It remains private during review and is exposed as the WhatsApp contact only after explicit consent and administrative approval. Do not collect or store a second public-contact number.
 - Legal statuses: advertiser declarations only, with attribution wording; no claim of platform verification.
 - Images: only moderated public listing photographs via mediated URLs; payment proofs and legal documents remain private/excluded.
 
