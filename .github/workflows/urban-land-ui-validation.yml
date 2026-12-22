@@ -1,4 +1,4 @@
-name: Urban land UI validation
+name: Public property pages validation
 
 on:
   workflow_dispatch:
@@ -8,9 +8,12 @@ on:
       - feat/public-db-login-bootstrap
     paths:
       - "app/properties/urban-land/**"
+      - "app/properties/rural-land/**"
       - "components/properties/**"
       - "lib/db/pool.ts"
       - "lib/api/public-listings-client.ts"
+      - "lib/public-listing-location-core.ts"
+      - "lib/format-algerian-centimes.ts"
       - "lib/db/public-listings.ts"
       - "lib/db/public-listings-core.ts"
       - "package.json"
@@ -37,7 +40,7 @@ permissions:
 
 jobs:
   build:
-    name: Typecheck and build urban land pages
+    name: Typecheck and build public property pages
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

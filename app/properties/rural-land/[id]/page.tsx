@@ -1,52 +1,81 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getPublicListingsRepository } from "../../../../lib/db/public-listings";
+import { resolvePublicListingLocation } from "../../../../lib/public-listing-location-core";
+import { formatAlgerianCentimes } from "../../../../lib/format-algerian-centimes";
+import locations from "../../../../data/algeria-locations.json";
 
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return <div className="flex flex-col gap-1 border-b border-[#E4EAE5] py-3 sm:flex-row sm:items-center sm:justify-between"><span className="text-sm text-stone-500">{label}</span><span className="text-sm font-semibold text-[#30483D]">{value}</span></div>;
-}
+export const dynamic = "force-dynamic";
 
-function PhotoPlaceholder({ number }: { number: number }) {
-  return <div className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-dashed border-[#AFC2B4] bg-[#E8EEE9] text-center"><div><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#527B63]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div><p className="mt-2 text-xs font-semibold text-[#52675B]">مساحة الصورة {number}</p></div></div>;
+function Row({ label, value }: { label: string; value?: string | null }) {
+  return value ? <div className="flex flex-wrap justify-between gap-2 border-b border-[#E4EAE5] py-3 text-sm"><span className="text-stone-500">{label}</span><strong className="text-[#30483D]">{value}</strong></div> : null;
 }
 
 export default async function RuralLandDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (id !== "LA-00001") notFound();
+  if (!/^[A-Z]{2}-[0-9]{5}$/.test(id)) notFound();
+  let listing;
+  let images;
+  try {
+    const repository = getPublicListingsRepository();
+    [listing, images] = await Promise.all([repository.detail(id), repository.images(id)]);
+  } catch {
+    throw new Error("تعذر تحميل تفاصيل العرض حالياً.");
+  }
+  if (!listing || listing.category_slug !== "agricultural-land") notFound();
+
+  const publicFeatures = listing.public_features ?? {};
+  const priceAmount = publicFeatures.price_amount_centimes;
+  if (typeof priceAmount !== "number" || !Number.isSafeInteger(priceAmount) || priceAmount <= 0) {
+    throw new Error("بيانات السعر العام للعرض غير صالحة.");
+  }
+  const optionalString = (key: string) =>
+    typeof publicFeatures[key] === "string" ? publicFeatures[key] as string : undefined;
+  const features = {
+    area_m2: typeof publicFeatures.area_m2 === "number" && Number.isFinite(publicFeatures.area_m2)
+      ? publicFeatures.area_m2
+      : undefined,
+    land_use_description: optionalString("land_use_description"),
+    water_source: optionalString("water_source"),
+    ownership_document_status: optionalString("ownership_document_status"),
+    survey_status: optionalString("survey_status"),
+    is_negotiable: typeof publicFeatures.is_negotiable === "boolean"
+      ? publicFeatures.is_negotiable
+      : undefined,
+  };
+  const location = resolvePublicListingLocation(listing.wilaya_code, listing.commune_code, locations);
+  const price = formatAlgerianCentimes(priceAmount);
+  const expiry = listing.expires_at
+    ? new Intl.DateTimeFormat("ar-DZ", { dateStyle: "long" }).format(new Date(listing.expires_at))
+    : "غير متاح";
 
   return (
-    <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
+    <main className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
       <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-2xl font-bold text-white">ر</span><span><span className="block text-lg font-bold text-ink">الرواق الأبيض</span><span className="block text-xs text-stone-500">للترقية العقارية</span></span></Link>
-        <Link href="/properties/agricultural-land" className="rounded-lg px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand-soft">العودة إلى العروض</Link>
+        <Link href="/" className="font-bold text-brand">الرواق الأبيض</Link>
+        <Link href="/properties/rural-land" className="text-sm font-semibold text-brand">العودة إلى العروض</Link>
       </div></header>
-
       <div className="mx-auto max-w-5xl px-5 py-8">
-        <nav aria-label="مسار التصفح" className="mb-6 text-sm text-stone-500"><Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span><Link href="/properties/agricultural-land" className="hover:text-brand">أراضٍ في منطقة فلاحية</Link><span className="mx-2">/</span><span className="font-semibold text-brand">تفاصيل العرض</span></nav>
-
-        <section className="rounded-3xl border border-[#C7D2C9] bg-white p-5 shadow-sm sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full border border-[#D9C99C] bg-[#F8F2DF] px-3 py-1.5 text-xs font-bold text-[#80672A]">معاينة تجريبية – غير منشور</span><span className="text-sm font-bold tracking-wide text-[#52675B]">LA-00001</span></div>
-          <h1 className="mt-4 text-2xl font-bold leading-tight md:text-3xl">أرض للبيع – منطقة فلاحية</h1>
-          <p className="mt-2 flex items-center gap-2 text-sm text-stone-500"><span className="text-[#527B63]">●</span> باتنة – بلدية سريانة</p>
-
-          <div className="mt-7"><h2 className="mb-3 text-lg font-bold">صور العقار</h2><div className="grid gap-3 sm:grid-cols-3"><PhotoPlaceholder number={1}/><PhotoPlaceholder number={2}/><PhotoPlaceholder number={3}/></div><p className="mt-2 text-xs text-stone-500">ستظهر صور الأرض التي يرفقها صاحب العرض بعد نشر الإعلان.</p></div>
-
+        <nav className="mb-6 text-sm text-stone-500"><Link href="/">الرئيسية</Link> / <Link href="/properties">العروض العقارية</Link> / <Link href="/properties/rural-land">الأراضي الفلاحية</Link> / تفاصيل العرض</nav>
+        <article className="rounded-3xl border border-[#C7D2C9] bg-white p-5 shadow-sm sm:p-8">
+          <div className="flex flex-wrap justify-between gap-3"><span className="rounded-full bg-[#E9F1EA] px-3 py-1.5 text-xs font-bold text-[#285C49]">عرض منشور</span><strong className="text-sm">{listing.listing_number}</strong></div>
+          <h1 className="mt-4 text-2xl font-bold md:text-3xl">{listing.title}</h1>
+          <p className="mt-2 text-sm text-stone-500">{location.wilayaName}{location.communeName ? ` – ${location.communeName}` : ""}{listing.locality ? ` – ${listing.locality}` : ""}</p>
+          {images.length ? <section className="mt-7"><h2 className="mb-3 font-bold">صور العقار</h2><div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">{images.map((photo) => <img key={photo.image_id} src={`/api/public/listings/${listing.listing_number}/images/${photo.image_id}`} alt={`صورة للعقار ${listing.listing_number}`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl border object-cover" />)}</div></section> : <p className="mt-7 rounded-xl bg-[#F4F6F4] p-4 text-sm text-stone-500">لا توجد صور متاحة لهذا العرض حالياً.</p>}
           <div className="mt-8 grid gap-4 rounded-2xl bg-[#E8EEE9] p-4 sm:grid-cols-2">
-            <div><p className="text-xs font-semibold text-[#52675B]">المساحة</p><p className="mt-1 text-2xl font-extrabold">1000 م²</p></div>
-            <div><p className="text-xs font-semibold text-[#52675B]">السعر الإجمالي</p><p className="mt-1 text-xl font-extrabold">300 مليون سنتيم</p></div>
+            {typeof features.area_m2 === "number" ? <div><p className="text-xs text-stone-500">المساحة</p><p className="mt-1 text-2xl font-extrabold">{features.area_m2} م²</p></div> : null}
+            <div><p className="text-xs text-stone-500">السعر الإجمالي</p><p className="mt-1 text-xl font-extrabold">{price}</p></div>
           </div>
-
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">1. الموقع الجغرافي</h2><div className="mt-2"><DetailRow label="الولاية" value="باتنة"/><DetailRow label="البلدية" value="سريانة"/><DetailRow label="المنطقة والحي" value="يُحدد عند نشر العرض"/></div></section>
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">2. الوضعية القانونية والعمرانية</h2><div className="mt-2"><DetailRow label="وثائق الملكية" value="يُحددها صاحب العرض"/><DetailRow label="وثائق المسح" value="يُحددها صاحب العرض"/><DetailRow label="الرخص والشهادات" value="يُحددها صاحب العرض"/></div><p className="mt-3 rounded-xl bg-[#F4F6F4] p-3 text-xs leading-6 text-stone-500">المعلومات المتعلقة بالوثائق هي تصريحات صاحب العرض، ولا تمثل مصادقة من الموقع على صحتها أو صلاحيتها. يُنصح بالتحقق منها لدى الموثق والجهات المختصة.</p></section>
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">3. الخصائص التقنية</h2><div className="mt-2"><DetailRow label="الربط بشبكة الماء" value="يُحدد عند نشر العرض"/><DetailRow label="الربط بشبكة الكهرباء" value="يُحدد عند نشر العرض"/><DetailRow label="الربط بشبكة الغاز" value="يُحدد عند نشر العرض"/><DetailRow label="الربط بشبكة الصرف الصحي" value="يُحدد عند نشر العرض"/></div></section>
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">4. المعلومات المالية</h2><div className="mt-2"><DetailRow label="السعر الإجمالي" value="300 مليون سنتيم"/><DetailRow label="قابلية التفاوض" value="يُحدد عند نشر العرض"/></div></section>
-          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 text-lg font-bold">5. معلومات إضافية</h2><p className="mt-3 rounded-xl bg-[#F4F6F4] p-4 text-sm leading-7 text-stone-500">يظهر هنا الوصف الإضافي الذي يقدمه صاحب العرض، إن توفر.</p></section>
-
-          <section className="mt-8 rounded-2xl border border-[#C7D2C9] bg-[#F7F9F7] p-4"><h2 className="font-bold">التواصل مع صاحب العرض</h2><p className="mt-2 text-sm leading-7 text-stone-500">يظهر زر التواصل عبر واتساب هنا عند نشر إعلان حقيقي وإضافة رقم صاحب العرض.</p></section>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4EAE5] pt-5"><span className="text-sm font-semibold text-stone-500">تاريخ انتهاء الإعلان</span><span className="text-sm font-bold text-[#30483D]">يُحدد عند النشر</span></div>
-        </section>
-        <p className="mt-5 text-center text-xs leading-6 text-stone-500">هذه الصفحة نموذج تصميم فقط، ولا تمثل عرضاً عقارياً حقيقياً.</p>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 font-bold">1. الموقع الجغرافي</h2><Row label="الولاية" value={location.wilayaName}/><Row label="البلدية" value={location.communeName}/><Row label="المنطقة والحي" value={listing.locality}/></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 font-bold">2. خصائص الأرض الفلاحية</h2><Row label="وصف الاستعمال الفلاحي" value={features.land_use_description}/><Row label="مصدر المياه" value={features.water_source}/></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 font-bold">3. الوضعية القانونية والمسح</h2><Row label="وثائق الملكية" value={features.ownership_document_status}/><Row label="وثائق المسح" value={features.survey_status}/><p className="mt-3 rounded-xl bg-[#F4F6F4] p-3 text-xs leading-6 text-stone-500">هذه المعلومات تصريحات صاحب العرض ولا تمثل مصادقة من الموقع على صحتها أو صلاحيتها. يُنصح بالتحقق منها لدى الموثق والجهات المختصة.</p></section>
+          <section className="mt-8"><h2 className="border-r-4 border-[#527B63] pr-3 font-bold">4. المعلومات المالية</h2><Row label="السعر الإجمالي" value={price}/><Row label="قابلية التفاوض" value={features.is_negotiable === undefined ? undefined : features.is_negotiable ? "قابل للتفاوض" : "غير قابل للتفاوض"}/></section>
+          {listing.description ? <section className="mt-8"><h2 className="font-bold">وصف العرض</h2><p className="mt-3 whitespace-pre-wrap rounded-xl bg-[#F4F6F4] p-4 text-sm leading-7">{listing.description}</p></section> : null}
+          <section className="mt-8 rounded-2xl border border-[#C7D2C9] bg-[#F7F9F7] p-4"><h2 className="font-bold">التواصل مع صاحب العرض</h2><p className="mt-2 text-sm text-stone-500">سيُضاف زر التواصل عبر واتساب بعد استكمال مسار وسيلة الاتصال العامة المعتمدة.</p></section>
+          <div className="mt-8 flex justify-between gap-3 border-t pt-5 text-sm"><span className="text-stone-500">تاريخ انتهاء الإعلان</span><strong>{expiry}</strong></div>
+        </article>
       </div>
-      <footer className="bg-[#1f302b] text-white"><div className="mx-auto max-w-7xl px-5 py-7"><p className="font-bold">الرواق الأبيض</p><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
+      <footer className="bg-[#1f302b] px-5 py-7 text-white"><div className="mx-auto max-w-7xl"><strong>الرواق الأبيض</strong><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
     </main>
   );
 }
