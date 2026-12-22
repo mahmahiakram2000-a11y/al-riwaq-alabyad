@@ -66,7 +66,7 @@ export const PUBLIC_LISTINGS_COUNT_SQL = `
 export const PUBLIC_LISTING_DETAIL_SQL = `
   SELECT
     listing_number, title, description, category_slug, category_name,
-    group_name, first_published_at, last_published_at, expires_at,
+    group_name, first_published_at, last_published_at,
     wilaya_code, commune_code, locality, public_features
   FROM app_api.public_listing_detail($1::varchar)
 `;
