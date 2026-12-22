@@ -188,7 +188,7 @@ export function agriculturalLandCardAttributes(listing: PublicListing): { label:
 
 export function apartmentCardAttributes(listing: PublicListing): { label: string; value: ReactNode }[] {
   const attributes: { label: string; value: ReactNode }[] = [];
-  const features = listing.public_features;
+  const features = listing.public_features as unknown as Record<string, unknown>;
   const area = features.area_m2;
   const rooms = features.room_count;
   const floor = features.floor_number;
