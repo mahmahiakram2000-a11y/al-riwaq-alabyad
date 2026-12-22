@@ -30,7 +30,7 @@ The public card projection has the following logical fields:
 | `card_price_kind` | section enum | Declares whether the card amount is sale total, monthly rent, wedding booking price, CR advance, VE total, or equipment price. |
 | `card_price_unit` | exact enum or null | `monthly`, `per_event`, or `per_day` only where applicable; null for total-price/advance semantics. |
 | `availability` | derived boolean/status | Server-derived from publication, visibility, and active-period eligibility; never applicant-supplied. |
-| `expires_at` | ISO timestamp | Public expiry date for an eligible listing. |
+| `expires_at` | excluded from public payload | Retained for administrative expiry management and reminders only; never returned by anonymous list or detail APIs. |
 
 The card summary is a deterministic projection, not a second independently stored price. Map sale `price_amount_centimes` to the card amount as `sale_total`; map `rent_amount_centimes` to `monthly_rent` with unit `monthly`; map wedding-hall `rent_amount_centimes` to `wedding_booking` with unit `per_event` or `per_day`; map CR `advance_amount_centimes` to `cr_advance` (and optionally expose `total_price_centimes` separately in details); map VE `total_price_centimes` to `ve_total`; and map ME `price_amount_centimes` to `equipment_price` while its price basis remains unresolved. Do not return an ambiguous generic `price_amount_centimes` without its discriminator and, where relevant, unit. Internal UUIDs are not public identifiers.
 
