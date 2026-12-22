@@ -99,6 +99,71 @@ test("projects only validated urban-land public features", async () => {
   assert.deepEqual({ ...pollutedResult.items[0].public_features }, {});
 });
 
+test("projects only allowlisted agricultural-land public features", async () => {
+  const agriculturalSummary = {
+    ...summary,
+    listing_number: "LA-00001",
+    category_slug: "agricultural-land",
+    category_name: "أراضٍ في منطقة فلاحية",
+    public_features: {
+      area_m2: 2500,
+      land_use_description: "أرض صالحة للزراعة",
+      water_source: "بئر مرخص",
+      ownership_document_status: "دفتر عقاري",
+      survey_status: "ممسوح",
+      price_amount_centimes: 750000000,
+      card_price_amount_centimes: 750000000,
+      card_price_kind: "sale_total",
+      card_price_unit: null,
+      is_negotiable: true,
+    },
+  };
+  const database = new FakeDatabase([role, [agriculturalSummary]]);
+  const result = await createPublicListingsRepository(database).list({ categorySlug: "agricultural-land" });
+  assert.deepEqual({ ...result.items[0].public_features }, agriculturalSummary.public_features);
+
+  const polluted = new FakeDatabase([role, [{
+    ...agriculturalSummary,
+    public_features: { ...agriculturalSummary.public_features, applicant_phone: "0550000000" },
+  }]]);
+  const pollutedResult = await createPublicListingsRepository(polluted).list({ categorySlug: "agricultural-land" });
+  assert.deepEqual({ ...pollutedResult.items[0].public_features }, {});
+});
+
+test("agricultural-land projection accepts optional land details but requires a valid sale price", async () => {
+  const minimalFeatures = {
+    price_amount_centimes: 750000000,
+    card_price_amount_centimes: 750000000,
+    card_price_kind: "sale_total",
+    card_price_unit: null,
+  };
+  const agriculturalSummary = {
+    ...summary,
+    listing_number: "LA-00002",
+    category_slug: "agricultural-land",
+    public_features: minimalFeatures,
+  };
+  const valid = new FakeDatabase([role, [agriculturalSummary]]);
+  const validResult = await createPublicListingsRepository(valid).list({ categorySlug: "agricultural-land" });
+  assert.deepEqual({ ...validResult.items[0].public_features }, minimalFeatures);
+
+  for (const invalidFeatures of [
+    { ...minimalFeatures, area_m2: 0 },
+    { ...minimalFeatures, price_amount_centimes: -1 },
+    { ...minimalFeatures, card_price_amount_centimes: 1 },
+    { ...minimalFeatures, water_source: " ".repeat(3) },
+    { ...minimalFeatures, ownership_document_status: "x".repeat(501) },
+    { ...minimalFeatures, private_document: "private" },
+  ]) {
+    const invalid = new FakeDatabase([role, [{
+      ...agriculturalSummary,
+      public_features: invalidFeatures,
+    }]]);
+    const invalidResult = await createPublicListingsRepository(invalid).list({ categorySlug: "agricultural-land" });
+    assert.deepEqual({ ...invalidResult.items[0].public_features }, {});
+  }
+});
+
 test("uses the public count function with the same location and category filters", async () => {
   const database = new FakeDatabase([role, [{ total: "17" }]]);
   const repository = createPublicListingsRepository(database);

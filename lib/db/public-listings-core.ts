@@ -141,7 +141,7 @@ const URBAN_LAND_PUBLIC_FEATURE_KEYS = new Set([
   "water_connection", "electricity_connection", "gas_connection", "sewer_connection",
 ]);
 
-function safePublicFeatures(value: unknown): Record<string, unknown> {
+function safeUrbanLandPublicFeatures(value: unknown): Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
   const input = value as Record<string, unknown>;
   const keys = Object.keys(input);
@@ -177,6 +177,53 @@ function safePublicFeatures(value: unknown): Record<string, unknown> {
   return output;
 }
 
+function safeAgriculturalLandPublicFeatures(value: unknown): Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+  const input = value as Record<string, unknown>;
+  const allowed = new Set([
+    "area_m2", "land_use_description", "water_source", "ownership_document_status",
+    "survey_status", "price_amount_centimes", "card_price_amount_centimes",
+    "card_price_kind", "card_price_unit", "is_negotiable",
+  ]);
+  const keys = Object.keys(input);
+  if (keys.length === 0 || keys.some((key) => !allowed.has(key))) return {};
+  if (!Number.isSafeInteger(input.price_amount_centimes)
+      || (input.price_amount_centimes as number) <= 0
+      || input.card_price_amount_centimes !== input.price_amount_centimes
+      || input.card_price_kind !== "sale_total"
+      || (input.card_price_unit !== undefined && input.card_price_unit !== null)) return {};
+  if (input.area_m2 !== undefined &&
+      (typeof input.area_m2 !== "number" || !Number.isFinite(input.area_m2) || input.area_m2 <= 0)) return {};
+  if (input.is_negotiable !== undefined && typeof input.is_negotiable !== "boolean") return {};
+  const output: Record<string, unknown> = {
+    price_amount_centimes: input.price_amount_centimes,
+    card_price_amount_centimes: input.card_price_amount_centimes,
+    card_price_kind: input.card_price_kind,
+    card_price_unit: null,
+  };
+  if (input.area_m2 !== undefined) output.area_m2 = input.area_m2;
+  if (input.is_negotiable !== undefined) output.is_negotiable = input.is_negotiable;
+  for (const key of ["land_use_description", "water_source"]) {
+    const item = input[key];
+    if (item === undefined || item === null) continue;
+    if (typeof item !== "string" || !item.trim() || item.trim().length > 2000) return {};
+    output[key] = item.trim();
+  }
+  for (const key of ["ownership_document_status", "survey_status"]) {
+    const item = input[key];
+    if (item === undefined || item === null) continue;
+    if (typeof item !== "string" || !item.trim() || item.trim().length > 500) return {};
+    output[key] = item.trim();
+  }
+  return output;
+}
+
+function safePublicFeatures(categorySlug: string, value: unknown): Record<string, unknown> {
+  if (categorySlug === "urban-land") return safeUrbanLandPublicFeatures(value);
+  if (categorySlug === "agricultural-land") return safeAgriculturalLandPublicFeatures(value);
+  return {};
+}
+
 function safeSummary(row: PublicListingSummary): PublicListingSummary {
   // Explicit projection: never forward unexpected columns from a query result.
   return {
@@ -192,7 +239,7 @@ function safeSummary(row: PublicListingSummary): PublicListingSummary {
     wilaya_code: row.wilaya_code,
     commune_code: row.commune_code,
     locality: row.locality,
-    public_features: safePublicFeatures(row.public_features),
+    public_features: safePublicFeatures(row.category_slug, row.public_features),
   };
 }
 

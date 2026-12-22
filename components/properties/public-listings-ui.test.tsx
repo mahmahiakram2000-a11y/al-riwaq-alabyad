@@ -7,6 +7,7 @@ import {
   PublicListingsFeedback,
   PublicListingsFilters,
   PublicListingsLoadMore,
+  agriculturalLandCardAttributes,
   urbanLandCardAttributes,
 } from "./public-listings-ui";
 import type { PublicListing } from "../../lib/api/public-listings-client";
@@ -83,6 +84,38 @@ test("listing card renders public details and location without private fields", 
 test("urban land card attributes omit invalid optional values", () => {
   const invalid = { ...listing, public_features: { area_m2: Number.NaN, card_price_amount_centimes: -1 } };
   assert.deepEqual(urbanLandCardAttributes(invalid), []);
+});
+
+test("agricultural land card attributes show area and total price without urban frontage", () => {
+  const agriculturalListing: PublicListing = {
+    ...listing,
+    listing_number: "LA-00001",
+    category_slug: "agricultural-land",
+    category_name: "أراضٍ في منطقة فلاحية",
+    public_features: {
+      area_m2: 2500,
+      land_use_description: "أرض صالحة للزراعة",
+      water_source: "بئر مرخص",
+      price_amount_centimes: 750000000,
+      card_price_amount_centimes: 750000000,
+      card_price_kind: "sale_total",
+      card_price_unit: null,
+    },
+  };
+  const attributes = agriculturalLandCardAttributes(agriculturalListing);
+  assert.deepEqual(attributes.map((item) => item.label), ["المساحة", "السعر"]);
+  assert.match(String(attributes[0].value), /2500/);
+  assert.doesNotMatch(attributes.map((item) => item.label).join(" "), /الواجهة/);
+});
+
+test("agricultural card attributes omit invalid optional area and price", () => {
+  const invalid: PublicListing = {
+    ...listing,
+    listing_number: "LA-00002",
+    category_slug: "agricultural-land",
+    public_features: { area_m2: Number.NaN, card_price_amount_centimes: -1 },
+  };
+  assert.deepEqual(agriculturalLandCardAttributes(invalid), []);
 });
 
 test("feedback component covers loading, error, empty and ready states", () => {

@@ -97,6 +97,60 @@ test("rejects unknown or malformed public feature fields", () => {
   }), PublicListingsApiError);
 });
 
+test("parses the agricultural-land public contract without urban-only fields", () => {
+  const agriculturalListing = {
+    ...sample,
+    listing_number: "LA-00001",
+    category_slug: "agricultural-land",
+    category_name: "أراضٍ في منطقة فلاحية",
+    public_features: {
+      area_m2: 2500,
+      land_use_description: "أرض صالحة للزراعة",
+      water_source: "بئر مرخص",
+      ownership_document_status: "دفتر عقاري",
+      survey_status: "ممسوح",
+      price_amount_centimes: 750000000,
+      card_price_amount_centimes: 750000000,
+      card_price_kind: "sale_total",
+      card_price_unit: null,
+      is_negotiable: true,
+    },
+  };
+  const result = parsePublicListingsResult({
+    data: [agriculturalListing],
+    pagination: { limit: 20, offset: 0, total: "1", hasMore: false },
+  });
+  assert.deepEqual(result.data[0].public_features, agriculturalListing.public_features);
+  assert.equal("frontage_m" in result.data[0].public_features, false);
+});
+
+test("rejects malformed agricultural features and private fields", () => {
+  const baseFeatures = {
+    price_amount_centimes: 750000000,
+    card_price_amount_centimes: 750000000,
+    card_price_kind: "sale_total",
+    card_price_unit: null,
+  };
+  for (const public_features of [
+    { ...baseFeatures, price_amount_centimes: 0 },
+    { ...baseFeatures, area_m2: Number.POSITIVE_INFINITY },
+    { ...baseFeatures, water_source: " ".repeat(2) },
+    { ...baseFeatures, ownership_document_status: "x".repeat(501) },
+    { ...baseFeatures, private_document: "private" },
+    { ...baseFeatures, applicant_phone: "0550000000" },
+  ]) {
+    assert.throws(() => parsePublicListingsResult({
+      data: [{
+        ...sample,
+        listing_number: "LA-00001",
+        category_slug: "agricultural-land",
+        public_features,
+      }],
+      pagination: { limit: 20, offset: 0, total: "1", hasMore: false },
+    }), PublicListingsApiError);
+  }
+});
+
 test("rejects malformed listing and pagination data", () => {
   assert.throws(
     () => parsePublicListingsResult({ ...payload, data: [{ ...sample, listing_number: "bad" }] }),

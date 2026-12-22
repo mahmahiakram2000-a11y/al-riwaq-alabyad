@@ -171,3 +171,17 @@ export function urbanLandCardAttributes(listing: PublicListing): { label: string
   }
   return attributes;
 }
+
+/** Card summary for agricultural land; no urban frontage field is assumed. */
+export function agriculturalLandCardAttributes(listing: PublicListing): { label: string; value: ReactNode }[] {
+  const attributes: { label: string; value: ReactNode }[] = [];
+  const area = listing.public_features.area_m2;
+  if (typeof area === "number" && Number.isFinite(area) && area > 0) {
+    attributes.push({ label: "المساحة", value: `${area} م²` });
+  }
+  const price = listing.public_features.card_price_amount_centimes;
+  if (typeof price === "number" && Number.isSafeInteger(price) && price > 0) {
+    attributes.push({ label: "السعر", value: formatAlgerianCentimes(price) });
+  }
+  return attributes;
+}

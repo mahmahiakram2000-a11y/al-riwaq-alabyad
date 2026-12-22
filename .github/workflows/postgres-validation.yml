@@ -21,6 +21,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/agricultural-land-public-contract
       - database-0009-notification-dispatch-20261214
     paths:
       - "docs/DATABASE_POSTGRESQL_VERSION_POLICY.md"

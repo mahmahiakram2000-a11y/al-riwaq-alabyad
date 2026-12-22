@@ -23,6 +23,23 @@ export interface PublicUrbanLandFeatures {
   sewer_connection?: string;
 }
 
+export interface PublicAgriculturalLandFeatures {
+  area_m2?: number;
+  land_use_description?: string;
+  water_source?: string;
+  ownership_document_status?: string;
+  survey_status?: string;
+  price_amount_centimes: number;
+  card_price_amount_centimes: number;
+  card_price_kind: "sale_total";
+  card_price_unit: null;
+  is_negotiable?: boolean;
+}
+
+export type PublicListingFeatures =
+  | Partial<PublicUrbanLandFeatures>
+  | Partial<PublicAgriculturalLandFeatures>;
+
 export interface PublicListing {
   listing_number: string;
   title: string;
@@ -36,7 +53,7 @@ export interface PublicListing {
   wilaya_code: string | null;
   commune_code: string | null;
   locality: string | null;
-  public_features: Partial<PublicUrbanLandFeatures>;
+  public_features: PublicListingFeatures;
 }
 
 export interface PublicListingsPagination {
@@ -89,6 +106,40 @@ function isPublicUrbanLandFeatures(value: unknown): value is PublicListing["publ
   return true;
 }
 
+function isPublicAgriculturalLandFeatures(value: unknown): value is PublicListingFeatures {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  const allowed = new Set([
+    "area_m2", "land_use_description", "water_source", "ownership_document_status",
+    "survey_status", "price_amount_centimes", "card_price_amount_centimes",
+    "card_price_kind", "card_price_unit", "is_negotiable",
+  ]);
+  if (Object.keys(item).some((key) => !allowed.has(key))) return false;
+  if (Object.keys(item).length === 0) return true;
+  if (!Number.isSafeInteger(item.price_amount_centimes)
+      || (item.price_amount_centimes as number) <= 0
+      || item.card_price_amount_centimes !== item.price_amount_centimes
+      || item.card_price_kind !== "sale_total"
+      || (item.card_price_unit !== undefined && item.card_price_unit !== null)) return false;
+  if (item.area_m2 !== undefined &&
+      (typeof item.area_m2 !== "number" || !Number.isFinite(item.area_m2) || item.area_m2 <= 0)) return false;
+  if (item.is_negotiable !== undefined && typeof item.is_negotiable !== "boolean") return false;
+  for (const key of ["land_use_description", "water_source"]) {
+    if (item[key] !== undefined &&
+        (typeof item[key] !== "string" || !(item[key] as string).trim() || (item[key] as string).length > 2000)) return false;
+  }
+  for (const key of ["ownership_document_status", "survey_status"]) {
+    if (item[key] !== undefined &&
+        (typeof item[key] !== "string" || !(item[key] as string).trim() || (item[key] as string).length > 500)) return false;
+  }
+  return true;
+}
+
+function isEmptyPublicFeatures(value: unknown): value is PublicListingFeatures {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    && Object.keys(value).length === 0;
+}
+
 function isPublicListing(value: unknown): value is PublicListing {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Record<string, unknown>;
@@ -106,7 +157,11 @@ function isPublicListing(value: unknown): value is PublicListing {
     nullableString(item.wilaya_code) &&
     nullableString(item.commune_code) &&
     nullableString(item.locality) &&
-    isPublicUrbanLandFeatures(item.public_features)
+    (item.category_slug === "urban-land"
+      ? isPublicUrbanLandFeatures(item.public_features)
+      : item.category_slug === "agricultural-land"
+        ? isPublicAgriculturalLandFeatures(item.public_features)
+        : isEmptyPublicFeatures(item.public_features))
   );
 }
 
