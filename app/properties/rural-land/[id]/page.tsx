@@ -6,6 +6,8 @@ import { formatAlgerianCentimes } from "../../../../lib/format-algerian-centimes
 import type { PublicAgriculturalLandFeatures } from "../../../../lib/api/public-listings-client";
 import locations from "../../../../data/algeria-locations.json";
 
+export const dynamic = "force-dynamic";
+
 function Row({ label, value }: { label: string; value?: string | null }) {
   return value ? <div className="flex flex-wrap justify-between gap-2 border-b border-[#E4EAE5] py-3 text-sm"><span className="text-stone-500">{label}</span><strong className="text-[#30483D]">{value}</strong></div> : null;
 }
