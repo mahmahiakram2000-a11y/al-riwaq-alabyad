@@ -36,9 +36,31 @@ export interface PublicAgriculturalLandFeatures {
   is_negotiable?: boolean;
 }
 
+export interface PublicApartmentFeatures {
+  area_m2: number;
+  room_count: number;
+  floor_number: number;
+  building_floors: number;
+  bathroom_count?: number;
+  has_elevator?: boolean;
+  has_balcony?: boolean;
+  has_parking?: boolean;
+  heating_cooling?: string;
+  condition_status?: string;
+  ownership_document_status?: string;
+  survey_status?: string;
+  building_permit_status?: string;
+  price_amount_centimes: number;
+  card_price_amount_centimes: number;
+  card_price_kind: "sale_total";
+  card_price_unit: null;
+  is_negotiable?: boolean;
+}
+
 export type PublicListingFeatures =
   | Partial<PublicUrbanLandFeatures>
-  | Partial<PublicAgriculturalLandFeatures>;
+  | Partial<PublicAgriculturalLandFeatures>
+  | Partial<PublicApartmentFeatures>;
 
 export interface PublicListing {
   listing_number: string;
@@ -135,6 +157,41 @@ function isPublicAgriculturalLandFeatures(value: unknown): value is PublicListin
   return true;
 }
 
+function isPublicApartmentFeatures(value: unknown): value is PublicListingFeatures {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  const allowed = new Set([
+    "area_m2", "room_count", "floor_number", "building_floors", "bathroom_count",
+    "has_elevator", "has_balcony", "has_parking", "heating_cooling", "condition_status",
+    "ownership_document_status", "survey_status", "building_permit_status",
+    "price_amount_centimes", "card_price_amount_centimes", "card_price_kind",
+    "card_price_unit", "is_negotiable",
+  ]);
+  if (Object.keys(item).some((key) => !allowed.has(key))) return false;
+  if (!Number.isFinite(item.area_m2) || typeof item.area_m2 !== "number" || item.area_m2 <= 0
+      || !Number.isSafeInteger(item.room_count) || (item.room_count as number) < 1 || (item.room_count as number) > 30
+      || !Number.isSafeInteger(item.floor_number) || (item.floor_number as number) < 0 || (item.floor_number as number) > 200
+      || !Number.isSafeInteger(item.building_floors) || (item.building_floors as number) < 1
+      || (item.building_floors as number) > 200 || (item.floor_number as number) > (item.building_floors as number)
+      || !Number.isSafeInteger(item.price_amount_centimes) || (item.price_amount_centimes as number) <= 0
+      || item.card_price_amount_centimes !== item.price_amount_centimes
+      || item.card_price_kind !== "sale_total"
+      || (item.card_price_unit !== undefined && item.card_price_unit !== null)) return false;
+  if (item.bathroom_count !== undefined &&
+      (!Number.isSafeInteger(item.bathroom_count) || (item.bathroom_count as number) < 0 || (item.bathroom_count as number) > 50)) return false;
+  for (const key of ["has_elevator", "has_balcony", "has_parking", "is_negotiable"]) {
+    if (item[key] !== undefined && typeof item[key] !== "boolean") return false;
+  }
+  for (const key of [
+    "heating_cooling", "condition_status", "ownership_document_status",
+    "survey_status", "building_permit_status",
+  ]) {
+    if (item[key] !== undefined &&
+        (typeof item[key] !== "string" || !(item[key] as string).trim() || (item[key] as string).length > 500)) return false;
+  }
+  return true;
+}
+
 function isEmptyPublicFeatures(value: unknown): value is PublicListingFeatures {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     && Object.keys(value).length === 0;
@@ -161,7 +218,9 @@ function isPublicListing(value: unknown): value is PublicListing {
       ? isPublicUrbanLandFeatures(item.public_features)
       : item.category_slug === "agricultural-land"
         ? isPublicAgriculturalLandFeatures(item.public_features)
-        : isEmptyPublicFeatures(item.public_features))
+        : item.category_slug === "apartments-for-sale"
+          ? isPublicApartmentFeatures(item.public_features)
+          : isEmptyPublicFeatures(item.public_features))
   );
 }
 
