@@ -20,6 +20,7 @@ export default function ApartmentsForSalePage() {
   const [selectedWilayaCode, setSelectedWilayaCode] = useState("");
   const [selectedCommuneCode, setSelectedCommuneCode] = useState("");
   const [listings, setListings] = useState<PublicListing[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -35,6 +36,7 @@ export default function ApartmentsForSalePage() {
     setLoading(true);
     setLoadError(false);
     setListings([]);
+    setTotalCount(0);
     setHasMore(false);
     setLoadingMore(false);
     setLoadMoreError(false);
@@ -48,6 +50,7 @@ export default function ApartmentsForSalePage() {
       .then((result) => {
         if (active && requestSequence.current === requestId) {
           setListings(result.data);
+          setTotalCount(result.pagination.total);
           setHasMore(result.pagination.hasMore);
         }
       })
@@ -131,7 +134,7 @@ export default function ApartmentsForSalePage() {
           ]}
         />
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="text-xl font-bold md:text-2xl">الشقق المتاحة</h2><p className="mt-1 text-sm text-stone-600">العروض المنشورة والمعتمدة فقط.</p></div>
+          <div><h2 className="text-xl font-bold md:text-2xl">الشقق المتاحة</h2><p className="mt-1 text-sm text-stone-600">العروض المنشورة والمعتمدة فقط.</p><p className="mt-2 text-sm font-bold text-[#365979]" aria-live="polite">عدد العروض المطابقة: {loading ? "…" : loadError ? "—" : totalCount}</p></div>
           <span className="rounded-full border border-[#C7D2C9] bg-white px-3 py-1.5 text-xs font-semibold text-[#52675B]">عروض منشورة</span>
         </div>
         <PublicListingsFeedback state={loading ? "loading" : loadError ? "error" : listings.length === 0 ? "empty" : "ready"}>
