@@ -15,11 +15,6 @@ export default async function TouristLandDetailPage({ params }: { params: Promis
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
-      <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-2xl font-bold text-white">ر</span><span><span className="block text-lg font-bold text-ink">الرواق الأبيض</span><span className="block text-xs text-stone-500">للترقية العقارية</span></span></Link>
-        <Link href="/properties/tourist-land" className="rounded-lg px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand-soft">العودة إلى العروض</Link>
-      </div></header>
-
       <div className="mx-auto max-w-5xl px-5 py-8">
         <nav aria-label="مسار التصفح" className="mb-6 text-sm text-stone-500"><Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span><Link href="/properties/tourist-land" className="hover:text-brand">أراضٍ في منطقة سياحية</Link><span className="mx-2">/</span><span className="font-semibold text-brand">تفاصيل العرض</span></nav>
 
@@ -46,7 +41,6 @@ export default async function TouristLandDetailPage({ params }: { params: Promis
         </section>
         <p className="mt-5 text-center text-xs leading-6 text-stone-500">هذه الصفحة نموذج تصميم فقط، ولا تمثل عرضاً عقارياً حقيقياً.</p>
       </div>
-      <footer className="bg-[#1f302b] text-white"><div className="mx-auto max-w-7xl px-5 py-7"><p className="font-bold">الرواق الأبيض</p><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
-    </main>
+      </main>
   );
 }

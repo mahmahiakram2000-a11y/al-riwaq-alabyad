@@ -11,13 +11,13 @@ const groups = [
     title: "الأراضي المعروضة للبيع",
     slug: "lands-for-sale",
     description:
-      "تضم هذه المجموعة الأراضي المعروضة للبيع بمختلف طبيعتها ومواقعها، سواء كانت داخل النسيج العمراني أو مخصصة للنشاط الفلاحي أو الصناعي أو السياحي. وتهدف إلى مساعدة الباحثين عن الأراضي على استكشاف الخيارات المتاحة والتعرف على خصائص كل عرض وموقعه واستعماله المعلن.",
+      "تضم هذا القسم الأراضي المعروضة للبيع بمختلف طبيعتها ومواقعها، سواء كانت داخل النسيج العمراني أو مخصصة للنشاط الفلاحي أو الصناعي أو السياحي. وتهدف إلى مساعدة الباحثين عن الأراضي على استكشاف الخيارات المتاحة والتعرف على خصائص كل عرض وموقعه واستعماله المعلن.",
     icon: "map",
     categories: [
-      { title: "أراضٍ في منطقة حضرية", slug: "urban-land", icon: "map-pin", description: "قطع أراضٍ تقع داخل النسيج العمراني للمدن والتجمعات السكنية." },
-      { title: "أراضٍ في منطقة فلاحية", slug: "agricultural-land", icon: "wheat", description: "أراضٍ ذات موقع أو طابع فلاحي، مخصصة أو قابلة للاستغلال في الأنشطة الزراعية وفق وضعيتها." },
-      { title: "أراضٍ في منطقة صناعية", slug: "industrial-land", icon: "factory", description: "قطع أراضٍ تقع ضمن المناطق الصناعية أو فضاءات النشاط المخصصة للاستعمالات الصناعية." },
-      { title: "أراضٍ في منطقة سياحية", slug: "tourist-land", icon: "palm-tree", description: "أراضٍ تقع في مناطق ذات طابع سياحي أو ضمن فضاءات موجهة للأنشطة السياحية." },
+      { title: "أراض في منطقة حضرية", slug: "urban-land", icon: "map-pin", description: "قطع أراضٍ تقع داخل النسيج العمراني للمدن والتجمعات السكنية." },
+      { title: "أراض في منطقة فلاحية", slug: "agricultural-land", icon: "wheat", description: "أراضٍ ذات موقع أو طابع فلاحي، مخصصة أو قابلة للاستغلال في الأنشطة الزراعية وفق وضعيتها." },
+      { title: "أراض في منطقة صناعية", slug: "industrial-land", icon: "factory", description: "قطع أراضٍ تقع ضمن المناطق الصناعية أو فضاءات النشاط المخصصة للاستعمالات الصناعية." },
+      { title: "أراض في منطقة سياحية", slug: "tourist-land", icon: "palm-tree", description: "أراضٍ تقع في مناطق ذات طابع سياحي أو ضمن فضاءات موجهة للأنشطة السياحية." },
     ],
   },
   {
@@ -25,7 +25,7 @@ const groups = [
     title: "المباني المعروضة للبيع",
     slug: "buildings-for-sale",
     description:
-      "تجمع هذه المجموعة العقارات المبنية المعروضة للبيع، بما يشمل الشقق السكنية والمنازل المستقلة والمحلات التجارية والمكاتب الخدماتية. وهي موجهة للأفراد والمهنيين الراغبين في اقتناء عقارات جاهزة أو قائمة، وفق المواصفات والمعلومات الواردة في كل إعلان.",
+      "تجمع هذا القسم العقارات المبنية المعروضة للبيع، بما يشمل الشقق السكنية والمنازل المستقلة والمحلات التجارية والمكاتب الخدماتية. وهي موجهة للأفراد والمهنيين الراغبين في اقتناء عقارات جاهزة أو قائمة، وفق المواصفات والمعلومات الواردة في كل إعلان.",
     icon: "building",
     categories: [
       { title: "شقق داخل العمارات", slug: "apartments-for-sale", icon: "apartment", description: "شقق سكنية مستقلة ضمن مبانٍ جماعية، بمختلف المساحات والتقسيمات." },
@@ -39,7 +39,7 @@ const groups = [
     title: "المشاريع المعروضة للبيع",
     slug: "projects-for-sale",
     description:
-      "تضم هذه المجموعة المشاريع الاستثمارية غير الفلاحية والمشاريع الفلاحية والتجهيزات الطبية والأصول التجارية المعروضة للبيع، وتتيح للمهتمين التعرف على طبيعة كل عرض ومكوناته وموقعه وشروطه.",
+      "تضم هذا القسم المشاريع الاستثمارية غير الفلاحية والمشاريع الفلاحية والتجهيزات الطبية والأصول التجارية المعروضة للبيع، وتتيح للمهتمين التعرف على طبيعة كل عرض ومكوناته وموقعه وشروطه.",
     icon: "factory",
     categories: [
       { title: "المشاريع الاستثمارية", slug: "investment-projects", icon: "chart", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
@@ -53,7 +53,7 @@ const groups = [
     title: "العقارات المعروضة للكراء",
     slug: "properties-for-rent",
     description:
-      "تضم هذه المجموعة العقارات المعروضة للإيجار بمختلف استعمالاتها، من محلات تجارية وشقق سكنية ومنازل مستقلة إلى قاعات الأفراح. وتساعد الباحثين عن عقار للكراء على الاطلاع على العروض المتاحة ومقارنة المواقع والمساحات والشروط المعلنة.",
+      "تضم هذا القسم العقارات المعروضة للإيجار بمختلف استعمالاتها، من محلات تجارية وشقق سكنية ومنازل مستقلة إلى قاعات الأفراح. وتساعد الباحثين عن عقار للكراء على الاطلاع على العروض المتاحة ومقارنة المواقع والمساحات والشروط المعلنة.",
     icon: "key",
     categories: [
       { title: "محلات تجارية", slug: "commercial-shops-for-rent", icon: "store", description: "محلات معروضة للكراء من أجل ممارسة الأنشطة التجارية والمهنية." },
@@ -67,7 +67,7 @@ const groups = [
     title: "العقارات قيد الإنجاز والحجز",
     slug: "under-construction-and-reservation",
     description:
-      "تخصص هذه المجموعة للمشاريع السكنية والعقارية التي لا تزال في طور الإنجاز أو التي يفتح المرقّون العقاريون المؤهلون قانوناً باب الحجز فيها. وتتيح للراغبين في الاقتناء الاطلاع على المشاريع ومواقعها ومواصفاتها، والتعرف على صيغ التعاقد المعروضة، بما فيها عقد حفظ الحق وعقد البيع على التصاميم، وفق الشروط والأحكام القانونية والتنظيمية المعمول بها.",
+      "تخصص هذا القسم للمشاريع السكنية والعقارية التي لا تزال في طور الإنجاز أو التي يفتح المرقّون العقاريون المؤهلون قانوناً باب الحجز فيها. وتتيح للراغبين في الاقتناء الاطلاع على المشاريع ومواقعها ومواصفاتها، والتعرف على صيغ التعاقد المعروضة، بما فيها عقد حفظ الحق وعقد البيع على التصاميم، وفق الشروط والأحكام القانونية والتنظيمية المعمول بها.",
     icon: "hard-hat",
     categories: [
       { title: "عقد حفظ الحق", slug: "reservation-contracts", icon: "file-check", description: "عروض عقارية يُقترح فيها حجز العقار وفق صيغة عقد حفظ الحق." },
@@ -133,21 +133,6 @@ export default async function PropertiesPage() {
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-          <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-2xl font-bold text-white">ر</span>
-            <span>
-              <span className="block text-lg font-bold text-ink">الرواق الأبيض</span>
-              <span className="block text-xs text-stone-500">للترقية العقارية</span>
-            </span>
-          </Link>
-          <Link href="/" className="rounded-lg px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand-soft">
-            العودة إلى الرئيسية
-          </Link>
-        </div>
-      </header>
-
       <section className="bg-brand-dark text-white">
         <div className="mx-auto max-w-7xl px-5 py-14 md:py-20">
           <p className="mb-4 text-sm font-semibold text-emerald-200">تصفح العقارات</p>
@@ -202,14 +187,13 @@ export default async function PropertiesPage() {
 
         <div className="space-y-12 pb-12">
           {visibleGroups.map((group, index) => (
-            <section key={group.number} id={`group-${group.number}`} className={`scroll-mt-24 rounded-3xl border border-[#C7D2C9] p-5 shadow-sm md:p-8 ${index % 2 === 0 ? "bg-[#E8EEE9]" : "bg-[#F4F1E8]"}`}>
-              <div className="mb-6 h-px w-full bg-[#AAB9AE]" />
+            <section key={group.number} id={`group-${group.number}`} className={`property-group-panel scroll-mt-28 rounded-[28px] border-2 p-5 shadow-[0_16px_36px_rgba(31,48,43,.14)] md:p-8 ${index % 2 === 0 ? "bg-[#F8FAF7]" : "bg-[#F6F5EF]"}`}>
               <div className="mb-6 flex items-start gap-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#C7D7CB] bg-white text-brand">
                   <Icon name={group.icon} className="h-6 w-6" />
                 </span>
                 <div>
-                  <div className="mb-1 text-xs font-bold tracking-wider text-brand">المجموعة {group.number}</div>
+                  <div className="mb-1 text-xs font-bold tracking-wider text-brand">القسم {group.number}</div>
                   <h2 className="text-xl font-bold text-[#203D31] md:text-2xl">{group.title}</h2>
                   <p className="mt-2 max-w-4xl text-sm leading-8 text-[#4D5D52] md:text-base">{group.description}</p>
                 </div>
@@ -228,14 +212,14 @@ export default async function PropertiesPage() {
                       </span>
                     </div>
                     <p className="mt-3 text-xs leading-6 text-[#59675D] md:text-sm md:leading-7">{category.description}</p>
-                    {category.title === "أراضٍ في منطقة حضرية" && (
-                      <Link href="/properties/urban-land" aria-label="فتح قسم أراضٍ في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white" />
+                    {category.title === "أراض في منطقة حضرية" && (
+                      <Link href="/properties/urban-land" aria-label="فتح قسم أراض في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white" />
                     )}
-                    {category.title === "أراضٍ في منطقة فلاحية" && (
-                      <Link href="/properties/agricultural-land" aria-label="فتح قسم أراضٍ في منطقة فلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    {category.title === "أراض في منطقة فلاحية" && (
+                      <Link href="/properties/agricultural-land" aria-label="فتح قسم أراض في منطقة فلاحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
-                    {category.title === "أراضٍ في منطقة صناعية" && (
-                      <Link href="/properties/industrial-land" aria-label="فتح قسم أراضٍ في منطقة صناعية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    {category.title === "أراض في منطقة صناعية" && (
+                      <Link href="/properties/industrial-land" aria-label="فتح قسم أراض في منطقة صناعية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
                     {category.title === "مكاتب خدماتية" && group.title === "المباني المعروضة للبيع" && (
                       <Link href="/properties/service-offices" aria-label="فتح قسم مكاتب خدماتية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
@@ -249,8 +233,8 @@ export default async function PropertiesPage() {
                     {category.title === "شقق داخل العمارات" && group.title === "المباني المعروضة للبيع" && (
                       <Link href="/properties/apartments" aria-label="فتح قسم شقق داخل العمارات" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
-                    {category.title === "أراضٍ في منطقة سياحية" && (
-                      <Link href="/properties/tourist-land" aria-label="فتح قسم أراضٍ في منطقة سياحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
+                    {category.title === "أراض في منطقة سياحية" && (
+                      <Link href="/properties/tourist-land" aria-label="فتح قسم أراض في منطقة سياحية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#30483D]" />
                     )}
 
                     {category.title === "المشاريع الاستثمارية" && (
@@ -296,15 +280,6 @@ export default async function PropertiesPage() {
         </div>
       </div>
 
-      <footer className="bg-[#1f302b] text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-bold">الرواق الأبيض</p>
-            <p className="mt-1 text-sm text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p>
-          </div>
-          <p className="text-xs text-white/50">© {new Date().getFullYear()} الرواق الأبيض. جميع الحقوق محفوظة.</p>
-        </div>
-      </footer>
-    </main>
+      </main>
   );
 }

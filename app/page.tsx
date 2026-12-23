@@ -1,12 +1,3 @@
-const navigation = [
-  ["الواجهة", "/"],
-  ["العروض العقارية", "/properties"],
-  ["الشركاء والمهنيون", "/partners"],
-  ["سوق البناء", "/market"],
-  ["الموسوعة العقارية", "/encyclopedia"],
-  ["عروض العمل", "/jobs"],
-];
-
 const mainSections = [
   {
     number: "01",
@@ -93,31 +84,6 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <header className="site-header sticky top-0 z-30 border-b border-[#B7C6B8] bg-[#F4F5EF]/95 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
-          <a href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة">
-            <span className="site-logo-frame"><img src="/riwaq-logo.svg" alt="شعار الرواق الأبيض" width="320" height="204" fetchPriority="high" className="site-logo-image" /></span>
-          </a>
-          <nav className="hidden flex-wrap gap-x-5 gap-y-2 text-[13px] font-bold text-[#46596A] xl:flex" aria-label="القائمة الرئيسية">
-            {navigation.map(([label, href]) => (
-              <a key={label} href={href} className="transition-colors hover:text-[#176B65]">{label}</a>
-            ))}
-          </nav>
-          <details className="relative xl:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-[#C9D7D1] bg-[#F3F7F4] px-4 py-3 text-sm font-extrabold text-[#174B43] shadow-sm transition hover:bg-[#E7F0EA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B65]">
-              <span aria-hidden="true" className="text-lg leading-none">☰</span>
-              <span>القائمة</span>
-            </summary>
-            <nav aria-label="القائمة الرئيسية" className="absolute left-0 top-[calc(100%+12px)] z-50 grid min-w-[230px] gap-1 rounded-2xl border border-[#D5E0DA] bg-white p-3 text-sm font-bold text-[#354E46] shadow-[0_18px_40px_rgba(24,44,67,.18)]">
-              {navigation.map(([label, href]) => (
-                <a key={label} href={href} className="rounded-xl px-4 py-3 transition-colors hover:bg-[#EAF0EC] hover:text-[#176B65]">{label}</a>
-              ))}
-            </nav>
-          </details>
-          <a href="/publish-property" className="rounded-full bg-[#176B65] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#10544F]">انشر إعلانك</a>
-        </div>
-      </header>
-
       <section aria-label="التاريخ وعدد الزوار" className="border-b border-[#D8E0E7] bg-[#E4ECE7]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
@@ -146,13 +112,9 @@ export default function HomePage() {
           <div className="max-w-4xl">
             <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-[#E8F3F4]">منصة عقارية جزائرية تجمع الفرص والمعرفة</span>
             <h1 className="mt-7 text-4xl font-black leading-[1.45] sm:text-5xl md:text-6xl">الرواق الأبيض للترقية العقارية</h1>
-            <p className="mt-6 max-w-3xl text-lg font-bold leading-9 text-[#E1F0EF] md:text-xl">منصة رقمية متكاملة تجمع العروض العقارية، وشبكة المهنيين، وسوق البناء، والمحتوى المعرفي المتخصص في الجزائر.</p>
-            <p className="mt-5 max-w-4xl text-base leading-9 text-white/85 md:text-lg">توفّر منصة «الرواق الأبيض للترقية العقارية» مساراً رقمياً منظماً يبدأ من اكتشاف العقار المناسب، ويمر بالوصول إلى المهني المؤهل، ويصل إلى الاستفادة من معرفة عقارية موثوقة. وتستند المنصة إلى أربع بوابات موضوعاتية متكاملة: العروض العقارية، والشركاء والمهنيون، وسوق البناء، والموسوعة العقارية؛ بما يخدم المستثمر والمهني والمواطن في قطاع العقار والبناء بالجزائر.</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#sections" className="rounded-full bg-white px-8 py-4 text-sm font-black text-[#173A4A] shadow-xl transition hover:-translate-y-1 hover:bg-[#E7F0F3]">تصفّح الأقسام</a>
-              <a href="/publish-property" className="rounded-full border border-white/45 bg-white/10 px-8 py-4 text-sm font-extrabold text-white transition hover:-translate-y-1 hover:bg-white/20">انشر إعلانك</a>
+            <p className="mx-auto mt-6 max-w-4xl text-center text-lg font-bold leading-9 text-[#E1F0EF] md:text-xl md:leading-10">منصة رقمية متكاملة تجمع العروض العقارية، وشبكة المهنيين، وسوق البناء، والمحتوى المعرفي المتخصص في الجزائر.</p>
+            <p className="mx-auto mt-5 max-w-5xl text-justify text-base leading-9 text-white/90 md:text-lg md:leading-10">توفّر منصة «الرواق الأبيض للترقية العقارية» مساراً رقمياً منظماً يبدأ من اكتشاف العقار المناسب، ويمر بالوصول إلى المهني المؤهل، ويصل إلى الاستفادة من معرفة عقارية موثوقة. وتستند المنصة إلى أربع بوابات موضوعاتية متكاملة: العروض العقارية، والشركاء والمهنيون، وسوق البناء، والموسوعة العقارية؛ بما يخدم المستثمر والمهني والمواطن في قطاع العقار والبناء بالجزائر.</p>
             </div>
-          </div>
         </div>
       </section>
 
@@ -277,14 +239,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer id="contact" className="bg-[#132F40] text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.2fr_1fr_1fr]">
-          <div><div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-xl font-black">ر</span><b className="text-xl">الرواق الأبيض للترقية العقارية</b></div><p className="mt-4 max-w-sm text-sm leading-8 text-[#D5E2E9]/75">منصة عقارية جزائرية تجمع الفرص والمعرفة.</p></div>
-          <div><h3 className="font-black">روابط المنصة</h3><div className="mt-4 grid grid-cols-2 gap-3 text-sm text-[#D5E2E9]/80"><a href="#about" className="hover:text-white">من نحن</a><a href="#contact" className="hover:text-white">اتصل بنا</a><a href="#terms" className="hover:text-white">شروط الاستخدام</a><a href="#privacy" className="hover:text-white">سياسة الخصوصية</a></div><p id="terms" className="mt-4 text-xs leading-6 text-[#D5E2E9]/55">سيُنشر النص المعتمد لشروط الاستخدام هنا بعد استكمال مراجعته.</p><p id="privacy" className="mt-2 text-xs leading-6 text-[#D5E2E9]/55">سيُنشر النص المعتمد لسياسة الخصوصية هنا بعد استكمال مراجعته.</p></div>
-          <div><h3 className="font-black">تواصل</h3><p className="mt-4 text-sm leading-8 text-[#D5E2E9]/80">البريد الإلكتروني: سيُعلن عنه قريباً<br />الهاتف: سيُعلن عنه قريباً</p><div className="mt-4 flex flex-wrap items-center gap-2" aria-label="وسائل التواصل الاجتماعي"><span className="social-chip">f</span><span className="social-chip">◎</span><span className="social-chip">♪</span><span className="social-chip">▶</span><small className="text-xs text-[#D5E2E9]/60">وسائل التواصل قريباً</small></div></div>
-        </div>
-        <div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-[#D5E2E9]/65"><span>© {new Date().getFullYear()} الرواق الأبيض للترقية العقارية — جميع الحقوق محفوظة.</span><a href="#sections" className="font-bold hover:text-white">العودة إلى الأعلى ↑</a></div></div>
-      </footer>
-    </main>
+      </main>
   );
 }

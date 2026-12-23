@@ -51,10 +51,6 @@ export default async function RuralLandDetailPage({ params }: { params: Promise<
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
-      <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        <Link href="/" className="font-bold text-brand">الرواق الأبيض</Link>
-        <Link href="/properties/rural-land" className="text-sm font-semibold text-brand">العودة إلى العروض</Link>
-      </div></header>
       <div className="mx-auto max-w-5xl px-5 py-8">
         <nav className="mb-6 text-sm text-stone-500"><Link href="/">الرئيسية</Link> / <Link href="/properties">العروض العقارية</Link> / <Link href="/properties/rural-land">الأراضي الفلاحية</Link> / تفاصيل العرض</nav>
         <article className="rounded-3xl border border-[#C7D2C9] bg-white p-5 shadow-sm sm:p-8">
@@ -75,7 +71,6 @@ export default async function RuralLandDetailPage({ params }: { params: Promise<
           <div className="mt-8 flex justify-between gap-3 border-t pt-5 text-sm"><span className="text-stone-500">تاريخ انتهاء الإعلان</span><strong>{expiry}</strong></div>
         </article>
       </div>
-      <footer className="bg-[#1f302b] px-5 py-7 text-white"><div className="mx-auto max-w-7xl"><strong>الرواق الأبيض</strong><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
-    </main>
+      </main>
   );
 }

@@ -53,10 +53,6 @@ export default async function ApartmentDetailPage({ params }: { params: Promise<
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
-      <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        <Link href="/" className="font-bold text-brand">الرواق الأبيض</Link>
-        <Link href="/properties/apartments" className="text-sm font-semibold text-brand">العودة إلى الشقق</Link>
-      </div></header>
       <div className="mx-auto max-w-5xl px-5 py-8">
         <nav aria-label="مسار التصفح" className="mb-6 text-sm text-stone-500">
           <Link href="/">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties">العروض العقارية</Link><span className="mx-2">/</span><Link href="/properties/apartments">شقق داخل العمارات</Link><span className="mx-2">/</span><span className="font-semibold text-brand">تفاصيل الشقة</span>
@@ -99,7 +95,6 @@ export default async function ApartmentDetailPage({ params }: { params: Promise<
           <div className="mt-8 flex justify-between gap-3 border-t pt-5 text-sm"><span className="text-stone-500">تاريخ انتهاء الإعلان</span><strong>{expiry}</strong></div>
         </article>
       </div>
-      <footer className="bg-[#1f302b] px-5 py-7 text-white"><div className="mx-auto max-w-7xl"><strong>الرواق الأبيض</strong><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
-    </main>
+      </main>
   );
 }

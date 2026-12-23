@@ -204,3 +204,65 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (max-width: 420px) {
   .site-logo-frame { width: 108px; height: 70px; border-radius: 15px; }
 }
+
+
+/* Shared site navigation and brand system. */
+.site-primary-nav { gap: .45rem; }
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .65rem .9rem;
+  border: 1px solid #B9CBBF;
+  border-radius: 13px;
+  background: linear-gradient(180deg,#FFFFFF 0%,#EEF4EF 100%);
+  color: #24483B;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 7px rgba(24,59,43,.08), inset 0 1px 0 rgba(255,255,255,.9);
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.site-nav-link:hover {
+  transform: translateY(-1px);
+  border-color: #8EAD9A;
+  background: #E2EEE5;
+  color: #10594B;
+  box-shadow: 0 5px 12px rgba(24,59,43,.12);
+}
+.site-nav-link:focus-visible { outline: 3px solid #C7A45E; outline-offset: 2px; }
+.site-logo-frame { width: 116px; height: 74px; }
+.site-footer .site-logo-frame { width: 82px; height: 54px; border-radius: 12px; border-width: 1px; }
+.social-brand-mark {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(224,239,230,.42);
+  border-radius: 13px;
+  background: rgba(255,255,255,.09);
+  color: #F5FAF6;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+.social-brand-mark svg { width: 22px; height: 22px; display: block; }
+.social-brand-mark[aria-label="whatsapp"] svg { width: 24px; height: 24px; }
+.site-footer a:focus-visible { outline: 2px solid #E2C58D; outline-offset: 3px; border-radius: 5px; }
+
+/* Partner directory: distinct dark section panels and light specialty cards. */
+.partners-page { background: linear-gradient(145deg,#E7ECE7 0%,#F0F1EB 55%,#E5ECE7 100%); }
+.partners-intro { border-width: 2px; box-shadow: 0 16px 38px rgba(24,44,35,.12); }
+.partner-section { border-color: #A98B53; }
+.partner-specialty-card { min-width: 0; }
+.partner-specialty-card h4 { overflow-wrap: anywhere; }
+.partner-specialty-card p { overflow-wrap: anywhere; }
+.property-group-panel { border-color: #A9BDAE; box-shadow: 0 16px 36px rgba(31,48,43,.14), inset 0 1px 0 rgba(255,255,255,.95); }
+.property-group-panel:hover { border-color: #789783; }
+@media (min-width: 1280px) {
+  .site-nav-link { font-size: 14px; padding-inline: .72rem; }
+}
+@media (max-width: 639px) {
+  .site-logo-frame { width: 100px; height: 65px; }
+  .site-footer .site-logo-frame { width: 70px; height: 48px; }
+}
