@@ -108,3 +108,74 @@ button,a { -webkit-tap-highlight-color:transparent; }
 
 /* Roboto is reserved for Latin-script labels and code-like values. */
 .latin-font,code,kbd,samp { font-family:var(--font-latin),Arial,sans-serif; }
+
+
+/* Dark outer group panels: separate major content areas from the page canvas. */
+.homepage-panel--portals {
+  border-color: #52796B;
+  background: linear-gradient(145deg, #183D35 0%, #214A40 58%, #17382F 100%);
+  box-shadow: 0 22px 52px rgba(13, 43, 34, .24), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.homepage-panel--vip {
+  border-color: #9D8250;
+  background: linear-gradient(145deg, #3B3427 0%, #49402E 58%, #302B22 100%);
+  box-shadow: 0 22px 52px rgba(49, 39, 22, .25), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.homepage-panel--jobs {
+  border-color: #77618F;
+  background: linear-gradient(145deg, #30263E 0%, #40314F 58%, #2A2236 100%);
+  box-shadow: 0 22px 52px rgba(42, 31, 57, .25), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.homepage-panel--faq {
+  border-color: #5C8190;
+  background: linear-gradient(145deg, #1D3945 0%, #244957 58%, #19323D 100%);
+  box-shadow: 0 22px 52px rgba(24, 48, 61, .25), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.homepage-panel--updates {
+  border-color: #668477;
+  background: linear-gradient(145deg, #1B4038 0%, #254E43 58%, #18382F 100%);
+  box-shadow: 0 22px 52px rgba(18, 48, 39, .24), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.homepage-panel--portals h2, .homepage-panel--vip h2,
+.homepage-panel--jobs h2, .homepage-panel--faq h2,
+.homepage-panel--updates h2 { color: #F5FAF6; }
+.homepage-panel--portals > div:first-child p:last-child,
+.homepage-panel--vip > div:first-child p:last-child,
+.homepage-panel--jobs > div:first-child p:last-child,
+.homepage-panel--faq > div:first-child p:last-child,
+.homepage-panel--updates > div:first-child p:last-child { color: #D6E5DD; }
+.homepage-panel--portals > div:first-child p:first-child,
+.homepage-panel--vip > div:first-child p:first-child,
+.homepage-panel--jobs > div:first-child p:first-child,
+.homepage-panel--faq > div:first-child p:first-child,
+.homepage-panel--updates > div:first-child p:first-child { color: #E2C58D; }
+.homepage-panel--vip > div:first-child a { background: #E7D5AE; color: #302B22; }
+.homepage-panel--jobs h2 { color: #F7F1FC; }
+.homepage-panel--jobs > div:first-child p:last-child { color: #E1D7EB; }
+.homepage-panel--faq > div:first-child p:first-child { color: #B9DDE7; }
+.homepage-panel--updates > div:first-child > a { color: #A9DCC8; }
+.homepage-panel--updates article {
+  border-color: rgba(223, 239, 230, .38);
+  background: rgba(255,255,255,.96);
+}
+.wedding-card {
+  background: radial-gradient(ellipse at 8% 15%,rgba(214,181,113,.14),transparent 38%),
+              radial-gradient(ellipse at 92% 88%,rgba(214,181,113,.12),transparent 36%),
+              linear-gradient(125deg,#3A3023 0%,#51412B 52%,#342B21 100%);
+  border-color: #C39A55;
+}
+.wedding-card h2 { color: #FFF4D9; }
+.wedding-card p { color: #E9DCC2; }
+.wedding-card > div > div > span {
+  border-color: rgba(224,194,137,.48);
+  background: rgba(255,255,255,.10);
+  color: #F3D9A4;
+}
+.about-panel {
+  background: linear-gradient(130deg,#183D35 0%,#214A40 58%,#17382F 100%);
+  border-color: #52796B;
+  color: #F5FAF6;
+}
+.about-panel h2 { color: #F5FAF6; }
+.about-panel p { color: #D6E5DD; }
+.about-panel > div > a { background: #E4EFE8; color: #17483C; border-color: #A9C6B6; }
