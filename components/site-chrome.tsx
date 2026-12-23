@@ -12,7 +12,7 @@ const navigation = [
 function BrandLogo() {
   return (
     <span className="site-logo-frame">
-      <img src="/riwaq-logo.svg" alt="شعار الرواق الأبيض" width="320" height="204" className="site-logo-image" />
+      <img src="/riwaq-logo.svg" alt="شعار الرواق الأبيض" width="512" height="468" className="site-logo-image" />
     </span>
   );
 }
