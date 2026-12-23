@@ -93,14 +93,10 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <header className="sticky top-0 z-30 border-b border-[#D9E0E8] bg-white/95 shadow-[0_8px_28px_rgba(24,44,67,0.07)] backdrop-blur-xl">
+      <header className="site-header sticky top-0 z-30 border-b border-[#B7C6B8] bg-[#F4F5EF]/95 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
           <a href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#176B65] to-[#17445B] text-2xl font-black text-white shadow-lg">ر</span>
-            <span>
-              <b className="block text-xl font-black text-[#173A4A]">الرواق الأبيض</b>
-              <small className="block text-[11px] font-semibold tracking-widest text-[#6B7D8B]">للترقية العقارية</small>
-            </span>
+            <span className="site-logo-frame"><img src="/riwaq-logo.svg" alt="شعار الرواق الأبيض" width="320" height="204" fetchPriority="high" className="site-logo-image" /></span>
           </a>
           <nav className="hidden flex-wrap gap-x-5 gap-y-2 text-[13px] font-bold text-[#46596A] xl:flex" aria-label="القائمة الرئيسية">
             {navigation.map(([label, href]) => (
