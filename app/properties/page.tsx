@@ -157,7 +157,7 @@ export default async function PropertiesPage() {
                     <div className="text-center">
                       <h3 className="text-base font-black leading-7 text-[#263D31] md:text-lg">{category.title}</h3>
                     </div>
-                    <p className="mt-3 text-xs leading-6 text-[#59675D] md:text-sm md:leading-7">{category.description}</p>
+                    <p className="property-category-description mt-3">{category.description}</p>
                     {category.title === "أراض في منطقة حضرية" && (
                       <Link href="/properties/urban-land" aria-label="فتح قسم أراض في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white" />
                     )}
