@@ -350,3 +350,43 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .property-group-panel { padding: 2rem 2.25rem; }
   .property-category-card { min-height: 12.5rem; }
 }
+
+
+/* High-contrast desktop navigation and property catalogue hierarchy. */
+@media (min-width: 1024px) {
+  .site-primary-nav { gap: .48rem; }
+  .site-primary-nav .site-nav-link {
+    border: 2px solid #587967 !important;
+    background: linear-gradient(180deg,#FFFFFF 0%,#E1EBE4 100%) !important;
+    color: #123D2E !important;
+    box-shadow: 0 4px 0 rgba(18,61,46,.12), 0 8px 18px rgba(18,61,46,.20), inset 0 1px 0 #FFFFFF !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+  }
+  .site-primary-nav .site-nav-link:hover {
+    border-color: #2D674D !important;
+    background: #D4E5D9 !important;
+    box-shadow: 0 6px 0 rgba(18,61,46,.13), 0 12px 22px rgba(18,61,46,.24) !important;
+  }
+}
+.property-group-panel {
+  border: 2px solid #789887 !important;
+  background: linear-gradient(145deg,#173F34 0%,#214D40 58%,#17392F 100%) !important;
+  box-shadow: 0 22px 48px rgba(11,38,29,.30), 0 5px 12px rgba(11,38,29,.16), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+.property-group-panel:hover { border-color: #C5A66A !important; }
+.property-category-card {
+  border-color: #AFC4B5 !important;
+  background: linear-gradient(150deg,#FFFFFF 0%,#F0F5F0 100%) !important;
+  box-shadow: 0 8px 20px rgba(5,25,17,.20), inset 0 1px 0 #FFFFFF !important;
+}
+.property-category-card:hover {
+  border-color: #B99A5D !important;
+  box-shadow: 0 15px 28px rgba(5,25,17,.26), 0 0 0 1px rgba(185,154,93,.18) !important;
+}
+.property-category-icon {
+  border-color: #9EB8A7 !important;
+  background: linear-gradient(145deg,#EAF2EC,#DCE9DF) !important;
+  color: #1D6046 !important;
+  box-shadow: 0 3px 9px rgba(15,55,37,.14), inset 0 1px 0 #FFFFFF !important;
+}
