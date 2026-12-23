@@ -262,7 +262,7 @@ export default function HomePage() {
       </section>
 
       <section className="bg-[#E2EBE5] py-16">
-        <div className="mx-auto max-w-7xl px-5">
+        <div className="homepage-panel homepage-panel--updates mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من المعرفة العقارية</p><h2 className="mt-3 text-3xl font-black text-[#173A4A]">آخر المستجدات</h2><p className="mt-3 text-sm leading-7 text-[#526678]">مساحة ستعرض أحدث ما يُنشر في الموسوعة العقارية.</p></div>
             <a href="/encyclopedia" className="text-sm font-black text-[#176B65] hover:underline">زيارة الموسوعة ←</a>
@@ -274,7 +274,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="about" className="border-y border-[#D8E0E7] bg-white">
+      <section id="about" className="about-panel border-y border-[#D8E0E7]">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 md:grid-cols-[1fr_auto] md:items-center">
           <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من نحن</p><h2 className="mt-3 text-2xl font-black text-[#173A4A]">الرواق الأبيض للترقية العقارية</h2><p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">منصة عقارية جزائرية تجمع الفرص والمعرفة، وتقرّب بين المواطن والمستثمر والمهني عبر فضاء رقمي منظم للعقار والبناء.</p></div>
           <a href="/publish-property" className="rounded-full border border-[#176B65]/30 bg-[#E9F3F1] px-6 py-3.5 text-sm font-black text-[#145A55]">قدّم طلب نشر عقارك</a>
