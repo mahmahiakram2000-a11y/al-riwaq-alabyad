@@ -179,3 +179,28 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .about-panel h2 { color: #F5FAF6; }
 .about-panel p { color: #D6E5DD; }
 .about-panel > div > a { background: #E4EFE8; color: #17483C; border-color: #A9C6B6; }
+
+
+/* Brand header: warm light bar and framed dark-green logo for clear separation. */
+.site-header { border-bottom-width: 1px; }
+.site-logo-frame {
+  display: flex;
+  width: 124px;
+  height: 79px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 3px;
+  border: 2px solid #C7A45E;
+  border-radius: 17px;
+  background: #153B2E;
+  box-shadow: 0 5px 14px rgba(21, 59, 46, .20), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.site-logo-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (min-width: 640px) {
+  .site-logo-frame { width: 142px; height: 90px; border-radius: 19px; }
+}
+@media (max-width: 420px) {
+  .site-logo-frame { width: 108px; height: 70px; border-radius: 15px; }
+}
