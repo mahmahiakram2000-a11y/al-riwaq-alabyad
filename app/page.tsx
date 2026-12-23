@@ -1,168 +1,37 @@
 const sections = [
-  {
-    number: "01",
-    title: "العروض العقارية",
-    description: "أراضٍ ومبانٍ ومشاريع وعقارات للكراء والحجز.",
-    icon: "⌂",
-  },
-  {
-    number: "02",
-    title: "الشركاء والمهنيون",
-    description: "دليل المهنيين والمتعاملين في المجال العقاري.",
-    icon: "◇",
-  },
-  {
-    number: "03",
-    title: "سوق الرواق الأبيض",
-    description: "تجهيزات ومنتجات مرتبطة بالبناء والعقار.",
-    icon: "▦",
-  },
-  {
-    number: "04",
-    title: "الموسوعة العقارية",
-    description: "مقالات ومصطلحات ومعلومات عقارية مفيدة.",
-    icon: "▤",
-  },
+  { n:"01", title:"عروض العقار للبيع والإيجار", desc:"أراضٍ ومبانٍ ومشاريع وعقارات للكراء في مختلف ولايات الجزائر.", icon:"⌂", href:"/properties", tone:"property" },
+  { n:"02", title:"شبكة الشركاء المهنيين", desc:"دليل المهنيين والحرفيين والمتخصصين في خدمات البناء والعقار.", icon:"◇", href:"/partners", tone:"partners" },
+  { n:"03", title:"سوق البناء", desc:"منتجات وتجهيزات وخدمات مرتبطة بالبناء والتهيئة والعقار.", icon:"▦", href:"/market", tone:"market" },
+  { n:"04", title:"الموسوعة العقارية", desc:"مقالات ومصطلحات ومعلومات عملية في عالم العقار والبناء.", icon:"▤", href:"/encyclopedia", tone:"knowledge" },
 ];
-
 const navigation = [
-  "الرئيسية",
-  "العروض العقارية",
-  "الشركاء والمهنيون",
-  "سوق الرواق الأبيض",
-  "الموسوعة العقارية",
-  "عروض العمل",
+  ["الواجهة","/"],["العروض العقارية","/properties"],["الشركاء والمهنيون","/partners"],
+  ["سوق البناء","/market"],["الموسوعة العقارية","/encyclopedia"],["عروض العمل","/jobs"],
 ];
-
+function getDates() {
+  const now = new Date(), tz = { timeZone:"Africa/Algiers" };
+  const gregorian = new Intl.DateTimeFormat("ar-DZ",{...tz,day:"numeric",month:"long",year:"numeric"}).format(now);
+  let hijri = "التاريخ الهجري";
+  try { hijri = new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura",{...tz,day:"numeric",month:"long",year:"numeric"}).format(now); } catch {}
+  return {gregorian,hijri};
+}
 export default function HomePage() {
-  return (
-    <main className="min-h-screen">
-      <div className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 text-sm text-stone-600">
-          <p>بوابتك العقارية في الجزائر</p>
-          <div className="flex items-center gap-5">
-            <a href="#about" className="transition hover:text-brand">من نحن</a>
-            <a href="#contact" className="transition hover:text-brand">اتصل بنا</a>
-            <a href="#faq" className="transition hover:text-brand">الأسئلة الشائعة</a>
-          </div>
-        </div>
-      </div>
-
-      <header className="sticky top-0 z-20 border-b border-stone-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-4">
-          <a href="#" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-2xl font-bold text-white">ر</span>
-            <span>
-              <span className="block text-xl font-bold text-ink">الرواق الأبيض</span>
-              <span className="block text-xs text-stone-500">للترقية العقارية</span>
-            </span>
-          </a>
-
-          <nav className="hidden flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-stone-700 lg:flex" aria-label="القائمة الرئيسية">
-            {navigation.map((item) => (
-              <a key={item} href={item === "العروض العقارية" ? "/properties" : "#"} className="transition hover:text-brand">{item}</a>
-            ))}
-          </nav>
-
-          <a
-            href="#publish"
-            className="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
-          >
-            أنشر إعلانك
-          </a>
-        </div>
-      </header>
-
-      <section className="relative overflow-hidden bg-brand-dark text-white">
-        <div className="absolute inset-0 opacity-20" aria-hidden="true">
-          <div className="absolute -left-20 -top-32 h-96 w-96 rounded-full border border-white/40" />
-          <div className="absolute -left-5 -top-16 h-64 w-64 rounded-full border border-white/40" />
-          <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full border border-white/30" />
-        </div>
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-24 md:grid-cols-[1.2fr_0.8fr] md:items-center md:py-32">
-          <div>
-            <p className="mb-5 text-sm font-semibold tracking-wide text-emerald-200">الرواق الأبيض للترقية العقارية</p>
-            <h1 className="max-w-2xl text-4xl font-bold leading-tight md:text-6xl">
-              بوابتك العقارية
-              <span className="mt-2 block text-emerald-200">في الجزائر</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-9 text-white/80">
-              بيع، شراء، كراء، ومشاريع عقارية... كل ما تحتاجه في مكان واحد.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#sections" className="rounded-lg bg-white px-6 py-3.5 font-semibold text-brand-dark transition hover:bg-emerald-50">
-                تصفح الأقسام
-              </a>
-              <a href="#publish" className="rounded-lg border border-white/40 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">
-                أنشر إعلانك
-              </a>
-            </div>
-          </div>
-          <div className="hidden md:block">
-            <div className="rounded-3xl border border-white/15 bg-white/5 p-7 backdrop-blur-sm">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex h-36 flex-col justify-between rounded-2xl bg-white/10 p-5">
-                  <span className="text-3xl">⌂</span><span className="font-semibold">عقارات</span>
-                </div>
-                <div className="mt-8 flex h-36 flex-col justify-between rounded-2xl bg-white/10 p-5">
-                  <span className="text-3xl">◇</span><span className="font-semibold">مهنيون</span>
-                </div>
-                <div className="-mt-8 flex h-36 flex-col justify-between rounded-2xl bg-white/10 p-5">
-                  <span className="text-3xl">▦</span><span className="font-semibold">تجهيزات</span>
-                </div>
-                <div className="flex h-36 flex-col justify-between rounded-2xl bg-white/10 p-5">
-                  <span className="text-3xl">▤</span><span className="font-semibold">معرفة</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="sections" className="mx-auto max-w-7xl px-5 py-20">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-sm font-semibold text-brand">اكتشف الرواق الأبيض</p>
-            <h2 className="text-3xl font-bold text-ink">كل ما يهمك في عالم العقار</h2>
-          </div>
-          <p className="max-w-md text-sm leading-7 text-stone-500">أربعة أقسام تجمع العروض والخدمات والتجهيزات والمعرفة العقارية في منصة واحدة.</p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {sections.map((section) => (
-            <a key={section.number} href={section.title === "العروض العقارية" ? "/properties" : "#"} className="group rounded-2xl border border-stone-200 bg-white p-6 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
-              <div className="mb-8 flex items-center justify-between">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-3xl text-brand">{section.icon}</span>
-                <span className="text-sm font-semibold text-stone-300">{section.number}</span>
-              </div>
-              <h3 className="text-lg font-bold text-ink transition group-hover:text-brand">{section.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-stone-500">{section.description}</p>
-              <span className="mt-6 inline-block text-sm font-semibold text-brand">استكشف القسم ←</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section id="publish" className="mx-auto max-w-7xl px-5 pb-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#eee9df] p-8 md:flex-row md:items-center md:p-12">
-          <div>
-            <p className="mb-2 text-sm font-semibold text-brand">هل لديك عقار؟</p>
-            <h2 className="text-2xl font-bold text-ink md:text-3xl">اعرض عقارك في الرواق الأبيض</h2>
-            <p className="mt-3 text-sm leading-7 text-stone-600">ابدأ بإرسال معلومات إعلانك، وسيتولى فريق الرواق الأبيض مراجعته قبل النشر.</p>
-          </div>
-          <a href="#" className="shrink-0 rounded-lg bg-brand px-6 py-3.5 font-semibold text-white transition hover:bg-brand-dark">أنشر إعلانك الآن</a>
-        </div>
-      </section>
-
-      <footer id="contact" className="bg-[#1f302b] text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xl font-bold">الرواق الأبيض</p>
-            <p className="mt-2 text-sm text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p>
-          </div>
-          <p className="text-sm text-white/50">© {new Date().getFullYear()} الرواق الأبيض. جميع الحقوق محفوظة.</p>
-        </div>
-      </footer>
-    </main>
-  );
+  const dates = getDates();
+  return <main className="min-h-screen overflow-hidden bg-[#F2F6F3] text-[#1D3029]">
+    <div className="border-b border-[#DCE7E0] bg-[#E9F0EB] text-[#52675D]"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-2 text-xs font-semibold"><span>الميلادي: {dates.gregorian}</span><span>الهجري: {dates.hijri}</span></div></div>
+    <header className="sticky top-0 z-30 border-b border-[#DCE7E0]/80 bg-[#F7FAF8]/90 shadow-[0_8px_28px_rgba(23,60,48,0.04)] backdrop-blur-xl"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
+      <a href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#28664E] to-[#153B2E] text-2xl font-bold text-white shadow-lg">ر</span><span><b className="block text-xl font-extrabold text-[#173C30]">الرواق الأبيض</b><small className="block text-[11px] tracking-widest text-[#71877B]">للترقية العقارية</small></span></a>
+      <nav className="hidden flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-[#52675D] xl:flex" aria-label="القائمة الرئيسية">{navigation.map(([label,href])=><a key={label} href={href} className="transition-colors hover:text-[#1D684B]">{label}</a>)}</nav>
+      <a href="/publish-property" className="rounded-full bg-[#1D684B] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#174F3A]">أنشر إعلانك</a>
+    </div></header>
+    <section className="hero-mesh relative isolate overflow-hidden bg-[#153B2E] text-white"><div className="hero-geometry pointer-events-none absolute inset-0" aria-hidden="true"/><div className="relative mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-20 md:grid-cols-[1.1fr_.9fr] md:items-center md:py-28">
+      <div><span className="inline-flex items-center gap-2 rounded-full border border-emerald-100/20 bg-white/[.08] px-4 py-2 text-xs font-semibold text-emerald-100"><i className="h-2 w-2 rounded-full bg-[#D5B66C]"/>منصة عقارية جزائرية تجمع الفرص والمعرفة</span><h1 className="mt-7 max-w-2xl text-4xl font-black leading-[1.35] sm:text-5xl md:text-6xl">بيت الخبرة والفرص<span className="block text-[#D7E9D9]">في عالم العقار والبناء</span></h1><p className="mt-6 max-w-xl text-base leading-9 text-emerald-50/80 md:text-lg">من اكتشاف العقار المناسب إلى الوصول للمهني الموثوق والمعرفة المفيدة؛ يفتح لك الرواق الأبيض أبواب عالم الترقية العقارية في الجزائر.</p><div className="mt-9 flex flex-wrap gap-3"><a href="#sections" className="rounded-full bg-[#F5F7F1] px-7 py-3.5 text-sm font-extrabold text-[#194634] shadow-xl transition hover:-translate-y-1 hover:bg-white">تصفح الأقسام</a><a href="/publish-property" className="rounded-full border border-white/35 bg-white/[.07] px-7 py-3.5 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-white/15">أنشر إعلانك</a></div><div className="mt-9 flex flex-wrap gap-3 text-xs text-emerald-50/70">{["بيع وشراء","كراء وحجز","مهنيون وبناء","معرفة عقارية"].map(x=><span key={x} className="rounded-full border border-white/15 bg-white/[.06] px-3 py-2">{x}</span>)}</div></div>
+      <div className="relative mx-auto w-full max-w-[520px]"><div className="absolute -inset-5 rounded-[3rem] border border-emerald-100/10"/><div className="relative rounded-[2.2rem] border border-white/15 bg-gradient-to-br from-white/[.15] to-white/[.04] p-5 shadow-2xl backdrop-blur-xl sm:p-7"><div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs text-emerald-100/70">اكتشف ما يناسبك</p><h2 className="mt-1 text-xl font-extrabold">ابدأ رحلتك العقارية</h2></div><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4B66D]/15 text-2xl text-[#E7CF91]">⌕</span></div><div className="mt-5 grid grid-cols-2 gap-3">{[["تبحث عن","عقار للبيع","اكتشف العروض","/properties"],["تبحث عن","عقار للكراء","تصفح خيارات الكراء","/properties"],["تحتاج إلى","مهني أو حرفي","شبكة المهنيين","/partners"],["تبحث عن","مواد وتجهيزات","سوق البناء","/market"]].map(([a,b,c,d])=><a key={b} href={d} className="rounded-2xl border border-white/10 bg-white/[.08] p-4 transition hover:bg-white/[.14]"><span className="text-xs text-emerald-100/65">{a}</span><strong className="mt-2 block text-base">{b}</strong><span className="mt-3 block text-xs text-emerald-100/65">{c} ←</span></a>)}</div><div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#D4B66D]/20 bg-[#D4B66D]/10 p-4"><span className="text-2xl text-[#E7CF91]">✧</span><p className="text-xs leading-6 text-emerald-50/85">تحديثات المنصة تتطور باستمرار لتقريب الفرص والخدمات العقارية إليك.</p></div></div><div className="absolute -bottom-7 -left-3 hidden rounded-2xl border border-white/15 bg-[#F4F7F2] px-5 py-4 text-[#204A38] shadow-xl sm:block"><small className="font-bold text-[#72877A]">الرواق الأبيض</small><p className="mt-1 text-sm font-extrabold">فرص أوضح، وخيارات أقرب</p></div></div>
+    </div></section>
+    <section id="sections" className="mx-auto max-w-7xl px-5 py-20 md:py-24"><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-xs font-extrabold tracking-[.18em] text-[#9A7A3C]">اكتشف المنصة</p><h2 className="text-3xl font-black text-[#1B3F30] md:text-4xl">مساحتك المتكاملة لعالم العقار</h2></div><p className="max-w-lg text-sm leading-8 text-[#65786D]">أربع بوابات رئيسية تجمع العروض العقارية والخدمات المهنية وسوق البناء والمعرفة في تجربة واحدة.</p></div><div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{sections.map(s=><a key={s.n} href={s.href} className={`section-card section-card--${s.tone} group relative flex min-h-[285px] flex-col overflow-hidden rounded-[28px] border bg-white p-6 shadow-[0_12px_34px_rgba(26,66,48,.06)] transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_22px_46px_rgba(26,66,48,.13)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#327A58]`}><div className="flex items-center justify-between"><span className="section-icon flex h-14 w-14 items-center justify-center rounded-[20px] text-3xl transition duration-300 group-hover:scale-110">{s.icon}</span><span className="text-xs font-extrabold tracking-widest text-[#A7B5AC]">{s.n}</span></div><h3 className="mt-8 text-lg font-extrabold leading-8 text-[#203D30]">{s.title}</h3><p className="mt-3 text-sm leading-7 text-[#6D7E73]">{s.desc}</p><span className="mt-auto flex items-center gap-2 pt-6 text-sm font-extrabold text-[#276448]">اكتشف القسم <span className="transition-transform group-hover:-translate-x-1">←</span></span></a>)}</div></section>
+    <section className="mx-auto max-w-7xl px-5 pb-10"><a href="/properties/rental-wedding-halls" className="wedding-card group relative block overflow-hidden rounded-[32px] border border-[#D9C28C] p-8 shadow-[0_18px_48px_rgba(139,105,43,.10)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_54px_rgba(139,105,43,.18)] md:p-12"><span aria-hidden="true" className="pointer-events-none absolute -left-10 -top-16 text-[190px] leading-none text-[#B9954F]/[.09]">♡</span><span aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 text-[220px] leading-none text-[#B9954F]/[.07]">✧</span><div className="relative flex flex-col items-start justify-between gap-7 md:flex-row md:items-center"><div className="max-w-3xl"><span className="inline-flex rounded-full border border-[#C7A65D]/40 bg-white/60 px-4 py-2 text-xs font-bold text-[#8B6B31]">✦ لحظات العمر تستحق مكاناً يليق بها</span><h2 className="mt-5 text-2xl font-black leading-relaxed text-[#614A25] md:text-4xl">لأفراحكم حكاية جميلة… اختاروا لها القاعة الأجمل</h2><p className="mt-4 max-w-2xl text-sm leading-8 text-[#786849] md:text-base">ليلة العمر ذكرى تبقى في القلب؛ اختاروا لها قاعة تجمع الأناقة والراحة وتليق بفرحتكم. اكتشفوا قاعات الأفراح في مختلف المدن الجزائرية، وقارنوا الخيارات لتجدوا المكان الذي يحتضن أجمل لحظاتكم ويجعل بداية حكايتكم أكثر جمالاً. 💍❤️</p></div><span className="shrink-0 rounded-full bg-[#9A7739] px-7 py-4 text-sm font-extrabold text-white shadow-lg transition group-hover:bg-[#795B2C]">اكتشف قاعات الأفراح ←</span></div></a></section>
+    <section className="mx-auto grid max-w-7xl gap-5 px-5 py-12 pb-20 md:grid-cols-2"><a href="/jobs" className="group flex items-center gap-5 rounded-[26px] border border-[#D9E3DC] bg-white p-6 shadow-[0_10px_30px_rgba(26,66,48,.05)] transition duration-300 hover:-translate-y-1 hover:shadow-lg"><span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#E8F0EB] text-3xl text-[#2E674C] transition group-hover:scale-105">▤</span><span><strong className="block text-lg font-extrabold text-[#234332]">تبحث عن فرصة عمل في مجال البناء؟</strong><span className="mt-2 block text-sm leading-7 text-[#718176]">اكتشف فرص العمل وأعلن عن مهاراتك وخبرتك المهنية.</span><span className="mt-3 block text-sm font-bold text-[#2B6B4C]">تصفح عروض العمل ←</span></span></a><a href="/partners" className="group flex items-center gap-5 rounded-[26px] border border-[#D9E3DC] bg-white p-6 shadow-[0_10px_30px_rgba(26,66,48,.05)] transition duration-300 hover:-translate-y-1 hover:shadow-lg"><span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#E8F0EB] text-3xl text-[#2E674C] transition group-hover:scale-105">⚒</span><span><strong className="block text-lg font-extrabold text-[#234332]">تبحث عن حرفي أو بنّاء أو فني؟</strong><span className="mt-2 block text-sm leading-7 text-[#718176]">اقترب من شبكة المهنيين والخدمات المتخصصة في البناء والعقار.</span><span className="mt-3 block text-sm font-bold text-[#2B6B4C]">اكتشف الشركاء والمهنيين ←</span></span></a></section>
+    <section id="about" className="border-y border-[#DFE8E1] bg-[#E9F0EB]"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 md:grid-cols-[1fr_auto] md:items-center"><div><p className="text-xs font-extrabold tracking-[.18em] text-[#9A7A3C]">رؤيتنا</p><h2 className="mt-3 text-2xl font-black text-[#1B3F30]">منصة واحدة… وروابط أقرب بين الناس والفرص</h2><p className="mt-3 max-w-3xl text-sm leading-8 text-[#65786D]">نعمل على بناء فضاء رقمي جزائري يسهل الوصول إلى العروض العقارية والمهنيين ومنتجات البناء والمعلومة، مع مراجعة الإعلانات قبل نشرها.</p></div><a href="/publish-property" className="rounded-full border border-[#2C6A4C]/25 bg-white px-6 py-3.5 text-sm font-extrabold text-[#24583F]">قدّم طلب نشر عقارك</a></div></section>
+    <footer id="contact" className="bg-[#17382D] text-white"><div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.2fr_1fr_1fr]"><div><div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-xl font-black">ر</span><b className="text-xl">الرواق الأبيض</b></div><p className="mt-4 max-w-sm text-sm leading-8 text-emerald-50/65">للترقية العقارية — بوابتك إلى العقار والبناء والخدمات المهنية في الجزائر.</p></div><div><h3 className="font-extrabold">استكشف المنصة</h3><div className="mt-4 grid grid-cols-2 gap-3 text-sm text-emerald-50/70">{navigation.slice(1).map(([label,href])=><a key={label} href={href} className="hover:text-white">{label}</a>)}<a href="/properties/rental-wedding-halls">قاعات الأفراح</a></div></div><div id="faq"><h3 className="font-extrabold">تواصل وثقة</h3><p className="mt-4 text-sm leading-8 text-emerald-50/70">نراجع طلبات النشر قبل ظهورها للزوار، ونعمل على تطوير قنوات التواصل الرسمية للمنصة.</p><div className="mt-4 flex flex-wrap items-center gap-2" aria-label="قنوات التواصل الاجتماعي"><span className="social-chip">f</span><span className="social-chip">◎</span><span className="social-chip">♪</span><span className="social-chip">▶</span><small className="text-xs text-emerald-50/50">قنواتنا الاجتماعية قريباً</small></div></div></div><div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-emerald-50/55"><div className="flex flex-wrap gap-x-5 gap-y-2"><span>© {new Date().getFullYear()} الرواق الأبيض. جميع الحقوق محفوظة.</span></div><div className="flex items-center gap-2" aria-label="قنوات التواصل الاجتماعي"><span className="social-chip">f</span><span className="social-chip">◎</span><span className="social-chip">♪</span><span className="social-chip">▶</span><span className="mr-1">قنواتنا الاجتماعية قريباً</span></div></div></div></footer>
+  </main>;
 }
