@@ -421,3 +421,17 @@ button,a { -webkit-tap-highlight-color:transparent; }
     box-shadow: 0 16px 30px rgba(5,25,18,.26), 0 0 0 1px rgba(185,154,93,.18);
   }
 }
+
+
+/* Typography refinement: icon-free category cards and centered section descriptions. */
+.property-group-heading { display:block; text-align:center; }
+.property-group-heading > p { margin-inline:auto; text-align:center; }
+.property-category-card h3 { font-size:1.05rem; line-height:1.9; font-weight:900; text-align:center; }
+@media (min-width:768px) { .property-category-card h3 { font-size:1.2rem; } }
+.partner-section > div:first-child { align-items:center; text-align:center; }
+.partner-section > div:first-child > div { width:100%; }
+.partner-section > div:first-child > div > p:last-child { margin-inline:auto; text-align:center; }
+.partner-specialty-card { align-items:center; justify-content:center; text-align:center; }
+.partner-specialty-card h4 { font-size:1.05rem; font-weight:900; line-height:1.9; }
+.partner-specialty-card p { font-size:.9rem; font-weight:800; line-height:1.8; }
+@media (min-width:768px) { .partner-specialty-card h4 { font-size:1.15rem; } .partner-specialty-card p { font-size:1rem; } }
