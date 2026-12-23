@@ -24,16 +24,6 @@ export default function CommercialAssetsPage() {
 
   return (
     <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-          <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الرئيسية">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-2xl font-bold text-white">ر</span>
-            <span><span className="block text-lg font-bold text-ink">الرواق الأبيض</span><span className="block text-xs text-stone-500">للترقية العقارية</span></span>
-          </Link>
-          <Link href="/properties" className="rounded-lg px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand-soft">العروض العقارية</Link>
-        </div>
-      </header>
-
       <section className="bg-brand-dark text-white">
         <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
           <p className="mb-3 text-sm font-semibold text-emerald-200">المشاريع المعروضة للبيع</p>
@@ -110,7 +100,6 @@ export default function CommercialAssetsPage() {
         </div>
       </div>
 
-      <footer className="mt-8 bg-[#1f302b] text-white"><div className="mx-auto max-w-7xl px-5 py-7"><p className="font-bold">الرواق الأبيض</p><p className="mt-1 text-xs text-white/60">للترقية العقارية — بوابتك العقارية في الجزائر</p></div></footer>
-    </main>
+      </main>
   );
 }
