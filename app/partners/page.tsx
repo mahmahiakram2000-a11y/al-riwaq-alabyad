@@ -142,7 +142,7 @@ export default function PartnersPage() {
         </section>
 
         <div className="space-y-8">
-          {partnerSections.map((section, sectionIndex) => (
+          {partnerSections.map((section) => (
             <section key={section.number} id={`partner-section-${section.number}`} className="partner-section overflow-hidden rounded-[28px] border-2 border-[#52796B] bg-gradient-to-br from-[#1B4438] via-[#204B3F] to-[#16372F] p-5 shadow-[0_18px_42px_rgba(16,49,38,.22)] md:p-8">
               <div className="mb-7 flex flex-col items-center gap-3 border-b border-[#D6BD83]/35 pb-6 text-center">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#D6BD83]/65 bg-[#D6BD83]/10 text-sm font-black text-[#F0D99F]">{section.number}</span>
@@ -154,7 +154,7 @@ export default function PartnersPage() {
               </div>
               <h3 className="mb-4 text-sm font-extrabold text-[#F0D99F]">التخصصات</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {section.specialties.map(([arabic, french], index) => (
+                {section.specialties.map(([arabic, french]) => (
                   <article key={arabic} className="partner-specialty-card flex min-h-[116px] flex-col items-center justify-center rounded-2xl border border-[#CBD8CE] bg-[#F8FAF7] p-4 text-center shadow-[0_5px_14px_rgba(10,34,25,.12)] transition duration-200 hover:-translate-y-1 hover:border-[#BDA46F] hover:bg-white hover:shadow-[0_12px_24px_rgba(10,34,25,.18)]">
                     <h4 className="text-base font-black leading-8 text-[#243D30] md:text-lg">{arabic}</h4>
                     <p className="mt-2 text-sm font-extrabold leading-7 text-[#52645A] md:text-base" dir="ltr">{french}</p>
