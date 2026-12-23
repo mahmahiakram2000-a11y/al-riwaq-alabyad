@@ -149,7 +149,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="sections" className="mx-auto max-w-7xl px-5 py-20 md:py-24">
+      <section id="sections" className="homepage-panel homepage-panel--portals mx-auto my-12 max-w-7xl px-5 py-12 md:my-16 md:px-8 md:py-16">
         <div className="mb-10">
           <p className="mb-3 text-xs font-black tracking-[.18em] text-[#A06B2D]">بوابات الرواق الأبيض</p>
           <h2 className="text-3xl font-black text-[#173A4A] md:text-4xl">اكتشف ما يناسبك</h2>
@@ -172,7 +172,7 @@ export default function HomePage() {
       </section>
 
       <section className="bg-[#E9EEF3] py-20">
-        <div className="mx-auto max-w-7xl px-5">
+        <div className="homepage-panel homepage-panel--vip mx-auto max-w-7xl rounded-[30px] px-5 py-9 md:px-8 md:py-12">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">اختيارات عقارية مميزة</p>
@@ -200,7 +200,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-16">
-        <a href="/properties/rental-wedding-halls" className="wedding-card group relative block overflow-hidden rounded-[32px] border p-8 shadow-[0_18px_48px_rgba(95,68,29,.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_54px_rgba(95,68,29,.2)] md:p-12">
+        <a href="/properties/rental-wedding-halls" className="wedding-card group relative block overflow-hidden rounded-[32px] border-2 p-8 shadow-[0_20px_52px_rgba(95,68,29,.2)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_54px_rgba(95,68,29,.2)] md:p-12">
           <span aria-hidden="true" className="pointer-events-none absolute -left-10 -top-16 text-[190px] leading-none text-[#A97835]/[.12]">♡</span>
           <div className="relative flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
             <div className="max-w-3xl">
@@ -214,7 +214,7 @@ export default function HomePage() {
       </section>
 
       <section className="bg-[#F0EDF5] py-20">
-        <div className="mx-auto max-w-7xl px-5">
+        <div className="homepage-panel homepage-panel--jobs mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="mb-9">
             <p className="text-xs font-black tracking-[.16em] text-[#76519A]">فرص مهنية مختارة</p>
             <h2 className="mt-3 text-3xl font-black text-[#302347] md:text-4xl">عروض العمل المميزة</h2>
@@ -234,13 +234,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20">
+      <section className="homepage-panel homepage-panel--faq mx-auto my-12 max-w-7xl rounded-[30px] px-5 py-10 md:my-16 md:px-8 md:py-12">
         <div className="mb-8">
           <p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">إجابات واضحة</p>
           <h2 className="mt-3 text-3xl font-black text-[#173A4A]">أسئلة شائعة</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <article className="rounded-[24px] border border-[#D7E0E7] bg-white p-6 shadow-sm"><h3 className="text-base font-black text-[#173A4A]">كيف أتواصل مع المعلن أو المهني؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">عبر بيانات التواصل المعروضة في كل إعلان أو بطاقة مهنية.</p></article>
+          <article className="faq-card rounded-[24px] border border-[#C7D4DE] bg-white p-6 shadow-md"><h3 className="text-base font-black text-[#173A4A]">كيف أتواصل مع المعلن أو المهني؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">عبر بيانات التواصل المعروضة في كل إعلان أو بطاقة مهنية.</p></article>
           <article className="rounded-[24px] border border-[#D7E0E7] bg-white p-6 shadow-sm"><h3 className="text-base font-black text-[#173A4A]">هل يمكنني نشر إعلان؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">نعم، عبر زر «انشر إعلانك» أعلى الصفحة.</p></article>
           <article className="rounded-[24px] border border-[#D7E0E7] bg-white p-6 shadow-sm"><h3 className="text-base font-black text-[#173A4A]">كيف أضيف نشاطي المهني؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">عبر زر «أضف نشاطك المهني» في الأسفل.</p></article>
         </div>
