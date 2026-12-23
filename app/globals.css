@@ -390,3 +390,34 @@ button,a { -webkit-tap-highlight-color:transparent; }
   color: #1D6046 !important;
   box-shadow: 0 3px 9px rgba(15,55,37,.14), inset 0 1px 0 #FFFFFF !important;
 }
+
+
+/* Partner directory icon tiles: consistent line weight and stronger desktop separation. */
+.partner-specialty-card {
+  border-width: 1.5px;
+  border-color: #B8CDBD;
+  box-shadow: 0 8px 18px rgba(9,35,24,.16), inset 0 1px 0 #FFFFFF;
+}
+.partner-specialty-icon {
+  flex: 0 0 2.5rem;
+  min-height: 2.5rem;
+  border-width: 1.5px;
+  background: linear-gradient(145deg,#F0F6F1 0%,#DCE9DF 100%);
+  box-shadow: 0 4px 10px rgba(20,65,43,.13), inset 0 1px 0 #FFFFFF;
+}
+@media (min-width: 1024px) {
+  .partner-section {
+    border-width: 2px;
+    border-color: #A98B53;
+    box-shadow: 0 24px 52px rgba(12,38,29,.28), 0 5px 14px rgba(12,38,29,.14), inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  .partner-specialty-card {
+    border-color: #AFC4B5;
+    background: linear-gradient(150deg,#FFFFFF 0%,#EEF4EF 100%);
+    box-shadow: 0 9px 20px rgba(5,25,18,.20), inset 0 1px 0 #FFFFFF;
+  }
+  .partner-specialty-card:hover {
+    border-color: #B99A5D;
+    box-shadow: 0 16px 30px rgba(5,25,18,.26), 0 0 0 1px rgba(185,154,93,.18);
+  }
+}
