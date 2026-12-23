@@ -107,6 +107,17 @@ export default function HomePage() {
               <a key={label} href={href} className="transition-colors hover:text-[#176B65]">{label}</a>
             ))}
           </nav>
+          <details className="relative xl:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-[#C9D7D1] bg-[#F3F7F4] px-4 py-3 text-sm font-extrabold text-[#174B43] shadow-sm transition hover:bg-[#E7F0EA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B65]">
+              <span aria-hidden="true" className="text-lg leading-none">☰</span>
+              <span>القائمة</span>
+            </summary>
+            <nav aria-label="القائمة الرئيسية" className="absolute left-0 top-[calc(100%+12px)] z-50 grid min-w-[230px] gap-1 rounded-2xl border border-[#D5E0DA] bg-white p-3 text-sm font-bold text-[#354E46] shadow-[0_18px_40px_rgba(24,44,67,.18)]">
+              {navigation.map(([label, href]) => (
+                <a key={label} href={href} className="rounded-xl px-4 py-3 transition-colors hover:bg-[#EAF0EC] hover:text-[#176B65]">{label}</a>
+              ))}
+            </nav>
+          </details>
           <a href="/publish-property" className="rounded-full bg-[#176B65] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#10544F]">انشر إعلانك</a>
         </div>
       </header>
