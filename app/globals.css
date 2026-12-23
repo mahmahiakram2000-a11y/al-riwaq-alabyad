@@ -435,3 +435,19 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .partner-specialty-card h4 { font-size:1.05rem; font-weight:900; line-height:1.9; }
 .partner-specialty-card p { font-size:.9rem; font-weight:800; line-height:1.8; }
 @media (min-width:768px) { .partner-specialty-card h4 { font-size:1.15rem; } .partner-specialty-card p { font-size:1rem; } }
+
+
+/* More readable descriptions inside property category cards. */
+.property-category-description {
+  color: #24527A;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.9;
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .property-category-description {
+    font-size: 1.05rem;
+    line-height: 1.95;
+  }
+}
