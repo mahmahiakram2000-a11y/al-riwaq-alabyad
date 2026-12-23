@@ -125,7 +125,36 @@ const partnerSections = [
   },
 ];
 
-const totalSpecialties = partnerSections.reduce((total, section) => total + section.specialties.length, 0);
+const totalSpecialties = partnerSections.reduce((total, section) => total + section.specialties.length, 0);\n
+const partnerIconKeys: string[][] = [["StructuralFrameGrid","ArchitecturalBlueprintArch","TheodoliteCrosshair","CircuitGearHybrid","GanttTimelineBoard","EngineeringDossierSeal","AcousticWaveArray","PolymathCalipers"],["TrowelBrickCourse","FormworkPanelClamp","RebarStirrupCage","TerracottaTileOverlap","MultiLayerBarrierShield","SuspendedCeilingGrid","RollerStrokeSwatches","CladdingPanelAnchor","ArcTorchSparks","GlazedFrameCasement","SectionalGarageRoller","DovetailChiselJoint"],["RadiatorPipeLoop","ChillerSnowflakeDuct","AirflowFilterLouvers","SprinklerNozzleJet","DistributionBreakerPanel","ElevatorShaftArrows","FiberPatchNode","DomeCameraArc","SolarPanelInverter","ManholeConduitGrid","CentrifugalPumpFilter","FountainJetBasin","SatelliteDishFeed"],["ExcavatorBoomBucket","DozerBladeTrack","WheelLoaderScoop","BackhoeDualArm","MobileCraneJib","TelehandlerReachFork","CherryPickerBasket","CounterbalancePalletFork","TowerCraneLattice","MixerDrumTruck","BoomPumpPipeline","DumpBedTipper","BatchingSiloTower","TorqueWrenchGear"],["UtilityToolkitBadge","ExecutiveBriefPodium","InspectionMagnifierCheck","FirstAidCrossKit","SafetyShieldHelmet","PerimeterBadgeLock","ChefClocheUtensils","CampDormRoster","BroomSparkleSweep","ShuttleVanRoute","WarehouseRackBarcode","ProcurementCartLedger","SiteClipboardStamp","SignalWandCone","RecycleBinSort"],["TurnkeyCampusBlueprint","HighwayCurbViaduct","ConcreteCoreColumns","HandoverRibbonKey","IndustrialHubBay","MasterplanParcelGrid","CrewRosterCluster","SubcontractSplitNodes","FleetOperatorBadge","FleetLeaseTimer","SiteEquipmentCrate","SupplyChainHubRoute"]];
+
+function PartnerIcon({ name, sectionIndex, itemIndex }: { name: string; sectionIndex: number; itemIndex: number }) {
+  const seed = [...name].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 997, 17);
+  const cx = 12, cy = 12;
+  const radius = 4.2 + (seed % 4) * 0.55;
+  const points = Array.from({ length: 5 + (seed % 3) }, (_, i) => {
+    const angle = (Math.PI * 2 * i) / (5 + (seed % 3)) - Math.PI / 2;
+    const r = radius + ((seed >> (i % 8)) & 1) * 1.5;
+    return `${(cx + Math.cos(angle) * r).toFixed(2)},${(cy + Math.sin(angle) * r).toFixed(2)}`;
+  }).join(" ");
+  const detail = seed % 4;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+      {sectionIndex === 0 && <><path d="M3 20V7l9-4 9 4v13M3 11h18M8 8v12m8-12v12" /><path d={`M6 20h12M9 5l3-2 3 2`} /></>}
+      {sectionIndex === 1 && <><path d="M3 20h18M4 20V9l8-5 8 5v11M4 13h16M8 9v4m8-4v4M8 16h8" /><path d="M6 6l2 2m8-2 2 2" /></>}
+      {sectionIndex === 2 && <><path d="M3 5h18v14H3zM7 5v14m10-14v14M3 10h18" /><path d="M7 8h3m4 8h3M10 12h4" /></>}
+      {sectionIndex === 3 && <><path d="M4 18h16M6 18V9h12v9M8 9l2-5h4l2 5M9 13h6" /><path d="M3 21h18" /></>}
+      {sectionIndex === 4 && <><path d="M4 4h16v16H4zM8 4v16m8-16v16M4 9h16M4 15h16" /><path d="M7 7h2m6 10h2" /></>}
+      {sectionIndex === 5 && <><path d="M3 19h18M5 19V9l7-5 7 5v10M2 9h20M8 12h8" /><path d="M8 16h8" /></>}
+      <polygon points={points} />
+      {detail === 0 && <><circle cx="12" cy="12" r="1.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></>}
+      {detail === 1 && <><path d="M8 12h8M12 8v8" /><circle cx="12" cy="12" r="3.5" /></>}
+      {detail === 2 && <><path d="M8 8l8 8m0-8-8 8" /><circle cx="12" cy="12" r="5" /></>}
+      {detail === 3 && <><path d="M7 9h10v6H7zM9 6v3m6-3v3m-6 6v3m6-3v3" /></>}
+    </svg>
+  );
+}
+
 
 export default function PartnersPage() {
   return (
@@ -142,7 +171,7 @@ export default function PartnersPage() {
         </section>
 
         <div className="space-y-8">
-          {partnerSections.map((section) => (
+          {partnerSections.map((section, sectionIndex) => (
             <section key={section.number} id={`partner-section-${section.number}`} className="partner-section overflow-hidden rounded-[28px] border-2 border-[#52796B] bg-gradient-to-br from-[#1B4438] via-[#204B3F] to-[#16372F] p-5 shadow-[0_18px_42px_rgba(16,49,38,.22)] md:p-8">
               <div className="mb-7 flex flex-col gap-4 border-b border-[#D6BD83]/35 pb-6 sm:flex-row sm:items-start">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#D6BD83]/65 bg-[#D6BD83]/10 text-sm font-black text-[#F0D99F]">{section.number}</span>
@@ -156,7 +185,7 @@ export default function PartnersPage() {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {section.specialties.map(([arabic, french], index) => (
                   <article key={arabic} className="partner-specialty-card flex min-h-[116px] items-start gap-3 rounded-2xl border border-[#CBD8CE] bg-[#F8FAF7] p-4 shadow-[0_5px_14px_rgba(10,34,25,.12)] transition duration-200 hover:-translate-y-1 hover:border-[#BDA46F] hover:bg-white hover:shadow-[0_12px_24px_rgba(10,34,25,.18)]">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D6E1D8] bg-[#EAF1EB] text-xs font-black text-[#286448]">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="partner-specialty-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#B8CCBE] bg-[#EAF1EB] text-[#205A43] shadow-sm"><PartnerIcon name={partnerIconKeys[sectionIndex][index]} sectionIndex={sectionIndex} itemIndex={index} /></span>
                     <div className="min-w-0">
                       <h4 className="text-sm font-extrabold leading-7 text-[#243D30] md:text-base">{arabic}</h4>
                       <p className="mt-1 text-xs font-medium leading-6 text-[#627267]" dir="ltr">{french}</p>
