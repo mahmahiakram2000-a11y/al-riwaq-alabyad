@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { Roboto, Tajawal } from "next/font/google";
 import "./globals.css";
+
+const arabicFont = Tajawal({ subsets: ["arabic", "latin"], weight: ["400", "500", "700", "800", "900"], variable: "--font-arabic", display: "swap" });
+const latinFont = Roboto({ subsets: ["latin"], weight: ["400", "500", "700", "900"], variable: "--font-latin", display: "swap" });
 
 export const metadata: Metadata = {
   title: "الرواق الأبيض | بوابتك العقارية في الجزائر",
@@ -14,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <body className={`${arabicFont.variable} ${latinFont.variable}`}>{children}</body>
     </html>
   );
 }

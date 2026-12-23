@@ -4,7 +4,7 @@
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin:0; background:#F2F6F3; color:#1D3029; font-family:Arial,Tahoma,sans-serif; }
+body { margin:0; background:#F2F6F3; color:#1D3029; font-family:var(--font-arabic),Tahoma,Arial,sans-serif; }
 button,a { -webkit-tap-highlight-color:transparent; }
 ::selection { background:#D9E9DE; color:#173C30; }
 .hero-mesh { background-color:#153B2E; background-image:radial-gradient(ellipse at 78% 22%,rgba(104,155,116,.28),transparent 34%),radial-gradient(ellipse at 18% 78%,rgba(194,166,102,.14),transparent 30%),radial-gradient(ellipse at 52% 48%,rgba(38,104,75,.32),transparent 48%),linear-gradient(135deg,#153B2E 0%,#1C4B38 54%,#102F26 100%); }
@@ -45,3 +45,66 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (max-width: 639px) {
   .main-section-card { min-height:290px; }
 }
+
+
+/* Four-sided framed panels: a complete rectangle around every homepage section. */
+.homepage-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid #AEBFCC;
+  border-radius: 30px;
+  background-clip: padding-box;
+  box-shadow: 0 18px 42px rgba(24, 44, 67, .13), 0 3px 9px rgba(24, 44, 67, .06), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.homepage-panel--portals {
+  border-color: #9FB6C5;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F4F8FB 58%, #EAF2F7 100%);
+  box-shadow: 0 20px 48px rgba(24, 44, 67, .15), inset 0 1px 0 #FFFFFF;
+}
+.homepage-panel--vip {
+  border-color: #C6A96F;
+  background: linear-gradient(145deg, #FFFEFA 0%, #F7F0E2 100%);
+  box-shadow: 0 20px 48px rgba(104, 77, 31, .16), inset 0 1px 0 #FFFFFF;
+}
+.homepage-panel--jobs {
+  border-color: #B9A5CF;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F3EFF8 100%);
+  box-shadow: 0 20px 48px rgba(76, 54, 105, .15), inset 0 1px 0 #FFFFFF;
+}
+.homepage-panel--faq {
+  border-color: #9EB9C9;
+  background: linear-gradient(145deg, #FFFFFF 0%, #EEF4F8 100%);
+  box-shadow: 0 20px 48px rgba(24, 55, 77, .15), inset 0 1px 0 #FFFFFF;
+}
+/* No top-only decorative divider: the full perimeter border frames each section. */
+.homepage-panel--portals::before,
+.homepage-panel--vip::before,
+.homepage-panel--jobs::before,
+.homepage-panel--faq::before { content: none; }
+.faq-card {
+  border-width: 1px;
+  box-shadow: 0 10px 24px rgba(24, 44, 67, .10);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.faq-card:hover {
+  transform: translateY(-4px);
+  border-color: #8DAFC3;
+  box-shadow: 0 16px 30px rgba(24, 44, 67, .15);
+}
+.vip-slot { border-width: 2px; box-shadow: 0 12px 26px rgba(24, 44, 67, .11); }
+.vip-slot:hover { box-shadow: 0 20px 36px rgba(24, 44, 67, .17); }
+.job-vip-card { border-width: 2px; box-shadow: 0 12px 26px rgba(66, 47, 92, .11); }
+.job-vip-card:hover { box-shadow: 0 20px 36px rgba(66, 47, 92, .17); }
+.wedding-card {
+  border: 2px solid #B98B45;
+  box-shadow: 0 22px 56px rgba(95, 68, 29, .23), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.wedding-card:hover { border-color: #916526; box-shadow: 0 28px 64px rgba(95, 68, 29, .28); }
+@media (max-width: 639px) {
+  .homepage-panel { border-radius: 24px; border-width: 2px; }
+  .homepage-panel--portals, .homepage-panel--vip, .homepage-panel--jobs, .homepage-panel--faq { padding-inline: 1rem; }
+}
+
+/* Roboto is reserved for Latin-script labels and code-like values. */
+.latin-font,code,kbd,samp { font-family:var(--font-latin),Arial,sans-serif; }
