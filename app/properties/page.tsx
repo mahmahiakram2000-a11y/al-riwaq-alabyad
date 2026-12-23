@@ -45,7 +45,7 @@ const groups = [
       { title: "المشاريع الاستثمارية", slug: "investment-projects", icon: "InvestmentLandmarkChart", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
       { title: "المشاريع الفلاحية", slug: "agricultural-projects", icon: "AgriculturalTractor", description: "مزارع ومستثمرات ومشاريع مرتبطة بالإنتاج والاستغلال الفلاحي." },
       { title: "التجهيزات الطبية", slug: "medical-equipment", icon: "MedicalStethoscope", description: "أجهزة ومعدات وتجهيزات طبية معروضة للبيع." },
-      { title: "الأصول التجارية", slug: "CommercialAssetSeal", icon: "CommercialAssetSeal", description: "محلات وأنشطة تجارية مجهزة ومعروضة للبيع، تشمل المعدات والتجهيزات والعناصر المرتبطة بقيمتها التجارية وسمعتها في السوق." },
+      { title: "الأصول التجارية", slug: "commercial-assets", icon: "CommercialAssetSeal", description: "محلات وأنشطة تجارية مجهزة ومعروضة للبيع، تشمل المعدات والتجهيزات والعناصر المرتبطة بقيمتها التجارية وسمعتها في السوق." },
     ],
   },
   {
@@ -104,15 +104,13 @@ sparkles:["M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z","m19 
 };
 
 Object.assign(iconPaths, {
-  LandPlot: iconPaths["LandPlot"], UrbanPlotPin: iconPaths["UrbanPlotPin"], AgriculturalSprout: iconPaths["AgriculturalSprout"],
-  IndustrialFactoryPlot: iconPaths.factory, TouristPalmPlot: iconPaths["TouristPalmPlot"],
-  Building2: iconPaths.building2, ApartmentDoor: iconPaths["ApartmentDoor"], IndependentHome: iconPaths.house,
-  CommercialStorefront: iconPaths.store, ServiceOffice: iconPaths.briefcase,
-  InvestmentGrowth: iconPaths["InvestmentGrowth"], InvestmentLandmarkChart: iconPaths["InvestmentLandmarkChart"],
-  AgriculturalTractor: iconPaths.tractor, MedicalStethoscope: iconPaths.stethoscope, CommercialAssetSeal: iconPaths["CommercialAssetSeal"],
-  RentalKey: iconPaths["RentalKey"], RentalStoreKey: iconPaths["RentalStoreKey"], RentalApartmentKey: iconPaths["RentalApartmentKey"],
-  RentalHomeKey: iconPaths["RentalHomeKey"], WeddingHallSparkles: iconPaths.sparkles,
-  OffPlanHardHat: iconPaths["OffPlanHardHat"], ReservationContract: iconPaths["ReservationContract"], PlanSaleCompass: iconPaths["PlanSaleCompass"]
+  IndustrialFactoryPlot: iconPaths.factory,
+  Building2: iconPaths.building2,
+  CommercialStorefront: iconPaths.store,
+  ServiceOffice: iconPaths.briefcase,
+  AgriculturalTractor: iconPaths.tractor,
+  MedicalStethoscope: iconPaths.stethoscope,
+  WeddingHallSparkles: iconPaths.sparkles
 });
 
 function Icon({ name, className = "h-6 w-6" }: { name: string; className?: string }) {
