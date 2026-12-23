@@ -87,13 +87,13 @@ export default function HomePage() {
       <section aria-label="التاريخ وعدد الزوار" className="border-b border-[#D8E0E7] bg-[#E4ECE7]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            <div className="min-w-[190px] rounded-2xl border border-[#C9D7E1] bg-white px-4 py-3 shadow-sm">
-              <span className="block text-xs font-bold text-[#587083]">التاريخ الميلادي</span>
-              <strong className="mt-1 block text-base font-black leading-7 text-[#173A4A] sm:text-lg">{dates.gregorian}</strong>
+            <div className="calendar-date-card calendar-date-card--gregorian min-w-[190px] rounded-2xl px-4 py-3">
+              <span className="calendar-date-label block text-xs font-black">التاريخ الميلادي</span>
+              <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.gregorian}</strong>
             </div>
-            <div className="min-w-[190px] rounded-2xl border border-[#C9D7E1] bg-white px-4 py-3 shadow-sm">
-              <span className="block text-xs font-bold text-[#587083]">التاريخ الهجري</span>
-              <strong className="mt-1 block text-base font-black leading-7 text-[#173A4A] sm:text-lg">{dates.hijri}</strong>
+            <div className="calendar-date-card calendar-date-card--hijri min-w-[190px] rounded-2xl px-4 py-3">
+              <span className="calendar-date-label block text-xs font-black">التاريخ الهجري</span>
+              <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.hijri}</strong>
             </div>
           </div>
           <div className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#C9D7E1] bg-[#173A4A] px-5 py-3 text-white shadow-sm sm:min-w-[220px]">
