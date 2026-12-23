@@ -93,14 +93,10 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <header className="sticky top-0 z-30 border-b border-[#D9E0E8] bg-white/95 shadow-[0_8px_28px_rgba(24,44,67,0.07)] backdrop-blur-xl">
+      <header className="site-header sticky top-0 z-30 border-b border-[#B7C6B8] bg-[#F4F5EF]/95 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
           <a href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#176B65] to-[#17445B] text-2xl font-black text-white shadow-lg">ر</span>
-            <span>
-              <b className="block text-xl font-black text-[#173A4A]">الرواق الأبيض</b>
-              <small className="block text-[11px] font-semibold tracking-widest text-[#6B7D8B]">للترقية العقارية</small>
-            </span>
+            <span className="site-logo-frame"><img src="/riwaq-logo.svg" alt="شعار الرواق الأبيض" width="320" height="204" fetchPriority="high" className="site-logo-image" /></span>
           </a>
           <nav className="hidden flex-wrap gap-x-5 gap-y-2 text-[13px] font-bold text-[#46596A] xl:flex" aria-label="القائمة الرئيسية">
             {navigation.map(([label, href]) => (
@@ -262,7 +258,7 @@ export default function HomePage() {
       </section>
 
       <section className="bg-[#E2EBE5] py-16">
-        <div className="mx-auto max-w-7xl px-5">
+        <div className="homepage-panel homepage-panel--updates mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من المعرفة العقارية</p><h2 className="mt-3 text-3xl font-black text-[#173A4A]">آخر المستجدات</h2><p className="mt-3 text-sm leading-7 text-[#526678]">مساحة ستعرض أحدث ما يُنشر في الموسوعة العقارية.</p></div>
             <a href="/encyclopedia" className="text-sm font-black text-[#176B65] hover:underline">زيارة الموسوعة ←</a>
@@ -274,7 +270,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="about" className="border-y border-[#D8E0E7] bg-white">
+      <section id="about" className="about-panel border-y border-[#D8E0E7]">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 md:grid-cols-[1fr_auto] md:items-center">
           <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من نحن</p><h2 className="mt-3 text-2xl font-black text-[#173A4A]">الرواق الأبيض للترقية العقارية</h2><p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">منصة عقارية جزائرية تجمع الفرص والمعرفة، وتقرّب بين المواطن والمستثمر والمهني عبر فضاء رقمي منظم للعقار والبناء.</p></div>
           <a href="/publish-property" className="rounded-full border border-[#176B65]/30 bg-[#E9F3F1] px-6 py-3.5 text-sm font-black text-[#145A55]">قدّم طلب نشر عقارك</a>
