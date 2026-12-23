@@ -20,3 +20,28 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .social-chip { display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.17);border-radius:12px;background:rgba(255,255,255,.07);color:#F2F7F3;font-size:15px;font-weight:700;transition:transform .2s ease,background .2s ease; }
 .social-chip:hover { transform:translateY(-3px);background:rgba(255,255,255,.15); }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important; } }
+
+
+/* Homepage refresh: clearer hierarchy and distinct section identities. */
+.main-section-card { position:relative; isolation:isolate; }
+.main-section-card::after { content:""; position:absolute; inset:auto -28px -54px auto; width:170px; height:170px; border:1px solid rgba(255,255,255,.16); border-radius:42px; transform:rotate(28deg); z-index:-1; }
+.main-section-card--property { background:linear-gradient(145deg,#176B65 0%,#104D59 100%); border-color:#2D8B83; }
+.main-section-card--partners { background:linear-gradient(145deg,#315B9B 0%,#233E70 100%); border-color:#557AB4; }
+.main-section-card--market { background:linear-gradient(145deg,#A65E22 0%,#754017 100%); border-color:#C17A3B; }
+.main-section-card--knowledge { background:linear-gradient(145deg,#755095 0%,#4D356D 100%); border-color:#9270B1; }
+.vip-slot { position:relative; overflow:hidden; }
+.vip-slot::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background:currentColor; opacity:.85; }
+.vip-slot--gold { color:#A9782B; border-color:#D9C18D; background:linear-gradient(145deg,#FFFDF7,#F8F0DD); }
+.vip-slot--blue { color:#326A9A; border-color:#B7CCDF; background:linear-gradient(145deg,#FFFFFF,#EAF3FA); }
+.vip-slot--violet { color:#76539B; border-color:#D0C0E0; background:linear-gradient(145deg,#FFFFFF,#F1EAF8); }
+.vip-slot--teal { color:#18756F; border-color:#ADD4CF; background:linear-gradient(145deg,#FFFFFF,#E6F4F1); }
+.vip-slot--rose { color:#A34E68; border-color:#E2BCC8; background:linear-gradient(145deg,#FFFFFF,#F9EAF0); }
+.job-vip-card { position:relative; overflow:hidden; }
+.job-vip-card::before { content:""; position:absolute; inset:0 0 auto 0; height:5px; background:currentColor; }
+.job-vip-card--blue { color:#326A9A; border-color:#B7CCDF; }
+.job-vip-card--gold { color:#A9782B; border-color:#D9C18D; }
+.job-vip-card--teal { color:#18756F; border-color:#ADD4CF; }
+.job-vip-card--violet { color:#76539B; border-color:#D0C0E0; }
+@media (max-width: 639px) {
+  .main-section-card { min-height:290px; }
+}
