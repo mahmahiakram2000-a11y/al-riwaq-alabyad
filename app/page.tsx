@@ -59,20 +59,21 @@ const jobSlots = [
 function getDates() {
   const now = new Date();
   const options = { timeZone: "Africa/Algiers" };
-  const gregorian = new Intl.DateTimeFormat("ar-DZ", {
-    ...options,
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(now);
-  let hijri = "التاريخ الهجري";
-  try {
-    hijri = new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura", {
+  const formatDate = (locale: string) =>
+    new Intl.DateTimeFormat(locale, {
       ...options,
       day: "numeric",
       month: "long",
       year: "numeric",
-    }).format(now);
+    })
+      .formatToParts(now)
+      .filter((part) => part.type !== "era")
+      .map((part) => part.value)
+      .join("");
+  const gregorian = formatDate("ar-DZ");
+  let hijri = "التاريخ الهجري";
+  try {
+    hijri = formatDate("ar-DZ-u-ca-islamic-umalqura");
   } catch {}
   return { gregorian, hijri };
 }
@@ -84,19 +85,24 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <section aria-label="التاريخ وعدد الزوار" className="border-b border-[#D8E0E7] bg-[#E4ECE7]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            <div className="calendar-date-card min-w-[190px] rounded-2xl px-4 py-3">
+      <section aria-label="التاريخ وتنبيهات المنصة وعدد الزوار" className="border-b border-[#D8E0E7] bg-[#E4ECE7]">
+        <div className="mx-auto grid max-w-7xl gap-4 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(390px,auto)_minmax(280px,1fr)_minmax(220px,auto)] lg:items-stretch">
+          <div className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 lg:col-span-1 lg:min-w-[390px]">
+            <div className="calendar-date-card min-w-0 rounded-2xl px-4 py-3">
               <span className="calendar-date-label block text-xs font-black">التاريخ الميلادي</span>
               <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.gregorian}</strong>
             </div>
-            <div className="calendar-date-card min-w-[190px] rounded-2xl px-4 py-3">
+            <div className="calendar-date-card min-w-0 rounded-2xl px-4 py-3">
               <span className="calendar-date-label block text-xs font-black">التاريخ الهجري</span>
               <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.hijri}</strong>
             </div>
           </div>
-          <div className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#C9D7E1] bg-[#173A4A] px-5 py-3 text-white shadow-sm sm:min-w-[220px]">
+          <aside className="homepage-announcement flex min-h-[88px] flex-col justify-center rounded-2xl border px-5 py-3 text-center sm:col-span-2 lg:col-span-1">
+            <span className="text-xs font-black tracking-wide">إعلانات وتنبيهات الرواق الأبيض</span>
+            <strong className="mt-1 text-sm font-black leading-7 sm:text-base">كل ما يهم عالم العقار والبناء في مكان واحد</strong>
+            <p className="mt-1 text-xs leading-6">تابع جديد العروض والخدمات والمستجدات التي تهم أصحاب المشاريع.</p>
+          </aside>
+          <div className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#C9D7E1] bg-[#173A4A] px-5 py-3 text-white shadow-sm sm:col-span-2 lg:col-span-1 lg:min-w-[220px]">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-xl" aria-hidden="true">◉</span>
             <span>
               <span className="block text-xs font-bold text-[#C7DCE7]">عدد الزوار</span>
