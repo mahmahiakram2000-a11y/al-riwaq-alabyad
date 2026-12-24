@@ -479,3 +479,32 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 .calendar-date-label { color: #164F70 !important; }
 .calendar-date-value { color: #102F43 !important; }
+
+/* Homepage balance: compact brand mark and a useful announcement panel. */
+.site-logo-frame {
+  width: 92px !important;
+  height: 92px !important;
+}
+.site-footer .site-logo-frame {
+  width: 64px !important;
+  height: 64px !important;
+}
+.homepage-announcement {
+  border-color: #B99A60;
+  background: linear-gradient(145deg, #F8FAFC 0%, #E8F1F7 100%);
+  color: #173A4A;
+  box-shadow: 0 8px 20px rgba(20, 65, 92, .13), inset 0 1px 0 #FFFFFF;
+}
+.homepage-announcement > span { color: #8B672E; }
+.homepage-announcement > strong { color: #173A4A; }
+.homepage-announcement > p { color: #456174; }
+@media (max-width: 639px) {
+  .site-logo-frame {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  .site-footer .site-logo-frame {
+    width: 56px !important;
+    height: 56px !important;
+  }
+}
