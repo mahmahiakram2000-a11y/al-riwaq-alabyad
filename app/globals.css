@@ -468,3 +468,14 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .calendar-date-label { font-size: .82rem; }
   .calendar-date-value { font-size: 1.2rem; }
 }
+
+
+/* Force identical blue calendar surfaces at every viewport, including desktop. */
+.calendar-date-card {
+  background-color: #E5F1F8 !important;
+  background-image: linear-gradient(145deg, #F0F7FC 0%, #DCECF7 100%) !important;
+  border: 2px solid #2D6E91 !important;
+  box-shadow: 0 8px 20px rgba(20, 65, 92, .22), inset 0 1px 0 #FFFFFF !important;
+}
+.calendar-date-label { color: #164F70 !important; }
+.calendar-date-value { color: #102F43 !important; }

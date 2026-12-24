@@ -59,20 +59,21 @@ const jobSlots = [
 function getDates() {
   const now = new Date();
   const options = { timeZone: "Africa/Algiers" };
-  const gregorian = new Intl.DateTimeFormat("ar-DZ", {
-    ...options,
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(now);
-  let hijri = "التاريخ الهجري";
-  try {
-    hijri = new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura", {
+  const formatDate = (locale: string) =>
+    new Intl.DateTimeFormat(locale, {
       ...options,
       day: "numeric",
       month: "long",
       year: "numeric",
-    }).format(now);
+    })
+      .formatToParts(now)
+      .filter((part) => part.type !== "era")
+      .map((part) => part.value)
+      .join("");
+  const gregorian = formatDate("ar-DZ");
+  let hijri = "التاريخ الهجري";
+  try {
+    hijri = formatDate("ar-DZ-u-ca-islamic-umalqura");
   } catch {}
   return { gregorian, hijri };
 }
