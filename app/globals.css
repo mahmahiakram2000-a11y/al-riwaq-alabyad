@@ -468,3 +468,48 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .calendar-date-label { font-size: .82rem; }
   .calendar-date-value { font-size: 1.2rem; }
 }
+
+
+/* Strongly visible homepage status strip: dates on the right, visitor counter on the left. */
+.home-status-strip { position:relative; isolation:isolate; }
+.home-status-strip > div { min-height:104px; }
+@media (min-width:640px) {
+  .home-status-strip > div { grid-template-columns:minmax(0,1fr) auto; }
+}
+@media (max-width:639px) {
+  .home-status-strip > div { padding-inline:1rem; }
+  .home-status-strip .calendar-date-card { flex:1 1 100%; }
+  .home-status-strip > div > div:last-child { width:100%; }
+}
+
+/* Partners section cards: distinct jewel-tone identities, matching the homepage portal cards. */
+.partner-section-card { position:relative; isolation:isolate; overflow:hidden; color:#fff; }
+.partner-section-card::after {
+  content:""; position:absolute; z-index:-1; inset:auto -25px -62px auto;
+  width:175px; height:175px; border:1px solid rgba(255,255,255,.24);
+  border-radius:42px; transform:rotate(28deg);
+}
+.partner-section-card--engineering { background:linear-gradient(145deg,#176B65 0%,#104D59 100%); border-color:#55A69B; }
+.partner-section-card--contractors { background:linear-gradient(145deg,#315B9B 0%,#233E70 100%); border-color:#7597C8; }
+.partner-section-card--construction-workers { background:linear-gradient(145deg,#A65E22 0%,#754017 100%); border-color:#D28A4C; }
+.partner-section-card--technicians { background:linear-gradient(145deg,#755095 0%,#4D356D 100%); border-color:#A88BC5; }
+.partner-section-card--equipment { background:linear-gradient(145deg,#18756F 0%,#12544F 100%); border-color:#68B7AE; }
+.partner-section-card--support { background:linear-gradient(145deg,#8A465C 0%,#633044 100%); border-color:#C47A91; }
+.partner-section-card:hover { border-color:#E4CD98; }
+.partner-section-card h2 { color:#fff; }
+.partner-section-card p { color:#F7E5B7; }
+
+/* Specialty cards: visible colored surfaces, full borders, and a clear lift on hover. */
+.partner-specialty-tile { position:relative; isolation:isolate; }
+.partner-specialty-tile:nth-child(6n+1) { border-color:#4D8A78; background:linear-gradient(145deg,#FFFFFF 0%,#E5F2EC 100%); }
+.partner-specialty-tile:nth-child(6n+2) { border-color:#668BB5; background:linear-gradient(145deg,#FFFFFF 0%,#E7F0FA 100%); }
+.partner-specialty-tile:nth-child(6n+3) { border-color:#B47C43; background:linear-gradient(145deg,#FFFFFF 0%,#F8EDDE 100%); }
+.partner-specialty-tile:nth-child(6n+4) { border-color:#9474AD; background:linear-gradient(145deg,#FFFFFF 0%,#F0EAF6 100%); }
+.partner-specialty-tile:nth-child(6n+5) { border-color:#4F969A; background:linear-gradient(145deg,#FFFFFF 0%,#E4F2F2 100%); }
+.partner-specialty-tile:nth-child(6n) { border-color:#A96F83; background:linear-gradient(145deg,#FFFFFF 0%,#F6E9EE 100%); }
+.partner-specialty-tile:hover { border-color:#B28A4E; box-shadow:0 22px 42px rgba(16,49,38,.25),0 0 0 2px rgba(178,138,78,.16); }
+.partner-specialty-tile h3 { color:#203C2F; }
+.partner-specialty-tile p { color:#405A4B; }
+@media (prefers-reduced-motion:reduce) {
+  .partner-section-card,.partner-specialty-tile { transition:none !important; }
+}
