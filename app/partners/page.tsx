@@ -16,7 +16,7 @@ export default function PartnersPage() {
             <div key={section.slug} className="flex flex-col">
               <Link
                 href={`/partners/${section.slug}`}
-                className="group flex min-h-[205px] flex-col items-center justify-center rounded-[24px] border-[3px] border-[#52796B] bg-gradient-to-br from-[#1B4438] via-[#204B3F] to-[#16372F] p-6 text-center shadow-[0_16px_34px_rgba(16,49,38,.24)] transition duration-200 hover:-translate-y-1 hover:border-[#D6BD83] hover:shadow-[0_22px_42px_rgba(16,49,38,.32)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#B99A5D] md:p-8"
+                className={`partner-section-card partner-section-card--${section.slug} group flex min-h-[220px] flex-col items-center justify-center rounded-[24px] border-[3px] p-6 text-center shadow-[0_16px_34px_rgba(16,49,38,.24)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_24px_48px_rgba(16,49,38,.32)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#B99A5D] md:p-8`}
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D6BD83]/75 bg-[#D6BD83]/15 text-sm font-black text-[#F0D99F]">{section.number}</span>
                 <h2 className="mt-5 text-xl font-black leading-9 text-white md:text-2xl">{section.title}</h2>
