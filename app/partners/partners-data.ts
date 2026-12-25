@@ -132,3 +132,15 @@ export const partnerSections: PartnerSection[] = [
   },
 ];
 
+
+
+/** Stable URL segment derived from the French specialty label. */
+export function specialtySlug(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
