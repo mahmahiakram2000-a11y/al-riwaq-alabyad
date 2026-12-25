@@ -84,9 +84,9 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <section aria-label="التاريخ وعدد الزوار" className="border-y border-[#B8C9BF] bg-[#E4ECE7] py-3 shadow-[0_8px_24px_rgba(23,58,48,.08)]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-[24px] border-2 border-[#8DA99A] bg-[#F3F7F3] px-5 py-4 shadow-[0_12px_28px_rgba(23,58,48,.12)] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+      <section id="site-status-strip" aria-label="التاريخ وعدد الزوار" dir="rtl" className="home-status-strip w-full border-y-2 border-[#C6A66B] bg-[#173A4A] py-4 shadow-[0_10px_28px_rgba(10,35,43,.28)]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-4 px-5 sm:grid-cols-[1fr_auto] sm:gap-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-start gap-3 sm:gap-5">
             <div className="calendar-date-card min-w-[190px] rounded-2xl px-4 py-3">
               <span className="calendar-date-label block text-xs font-black">التاريخ الميلادي</span>
               <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.gregorian}</strong>
@@ -96,7 +96,7 @@ export default function HomePage() {
               <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.hijri}</strong>
             </div>
           </div>
-          <div className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#C9D7E1] bg-[#173A4A] px-5 py-3 text-white shadow-sm sm:min-w-[220px]">
+          <div className="flex min-h-[76px] items-center gap-3 rounded-2xl border-2 border-[#D7C18E] bg-[#244F60] px-5 py-3 text-white shadow-[0_8px_20px_rgba(0,0,0,.22)] sm:min-w-[220px]">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-xl" aria-hidden="true">◉</span>
             <span>
               <span className="block text-xs font-bold text-[#C7DCE7]">عدد الزوار</span>
