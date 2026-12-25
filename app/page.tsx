@@ -84,8 +84,8 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <section aria-label="التاريخ وعدد الزوار" className="border-b border-[#D8E0E7] bg-[#E4ECE7]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-label="التاريخ وعدد الزوار" className="border-y border-[#B8C9BF] bg-[#E4ECE7] py-3 shadow-[0_8px_24px_rgba(23,58,48,.08)]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-[24px] border-2 border-[#8DA99A] bg-[#F3F7F3] px-5 py-4 shadow-[0_12px_28px_rgba(23,58,48,.12)] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             <div className="calendar-date-card min-w-[190px] rounded-2xl px-4 py-3">
               <span className="calendar-date-label block text-xs font-black">التاريخ الميلادي</span>
