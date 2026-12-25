@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { partnerSections } from "../partners-data";
+import { partnerSections, specialtySlug } from "../partners-data";
 
 export function generateStaticParams() {
   return partnerSections.map((section) => ({ section: section.slug }));
@@ -41,13 +41,14 @@ export default async function PartnerSectionPage({
 
         <section aria-label="تخصصات القسم" className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
           {section.specialties.map((specialty, index) => (
-            <div key={specialty.ar} className="flex flex-col">
-              <article className="partner-specialty-tile flex min-h-[180px] flex-col items-center justify-center rounded-[24px] border-[3px] p-5 text-center shadow-[0_13px_28px_rgba(16,49,38,.16)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_23px_42px_rgba(16,49,38,.24)]">
+            <Link key={specialty.ar} href={"/partners/" + section.slug + "/" + specialtySlug(specialty.fr)} className="group block rounded-[24px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#B99A5D]">
+              <article className="partner-specialty-tile flex min-h-[190px] flex-col items-center justify-center rounded-[24px] border-[3px] p-5 text-center shadow-[0_13px_28px_rgba(16,49,38,.16)] transition duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_23px_42px_rgba(16,49,38,.24)]">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#B99A5D] bg-[#F3EEDF] text-xs font-black text-[#775D2E]">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="mt-4 text-base font-black leading-8 text-[#203C2F] md:text-lg">{specialty.ar}</h3>
                 <p className="mt-2 text-sm font-extrabold leading-7 text-[#52645A]" dir="ltr">{specialty.fr}</p>
+                <span className="mt-4 text-sm font-black text-[#1C654C] underline-offset-4 group-hover:underline">عرض المهنيين ←</span>
               </article>
-            </div>
+            </Link>
           ))}
         </section>
 
