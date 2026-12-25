@@ -42,12 +42,11 @@ export default async function PartnerSectionPage({
         <section aria-label="تخصصات القسم" className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
           {section.specialties.map((specialty, index) => (
             <div key={specialty.ar} className="flex flex-col">
-              <article className="flex min-h-[160px] flex-col items-center justify-center rounded-[22px] border-[3px] border-[#52796B] bg-gradient-to-br from-white via-[#F8FBF8] to-[#EAF2EC] p-5 text-center shadow-[0_13px_28px_rgba(16,49,38,.16)] transition duration-200 hover:-translate-y-1 hover:border-[#A78343] hover:shadow-[0_19px_36px_rgba(16,49,38,.22)]">
+              <article className="partner-specialty-tile flex min-h-[180px] flex-col items-center justify-center rounded-[24px] border-[3px] p-5 text-center shadow-[0_13px_28px_rgba(16,49,38,.16)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_23px_42px_rgba(16,49,38,.24)]">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#B99A5D] bg-[#F3EEDF] text-xs font-black text-[#775D2E]">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="mt-4 text-base font-black leading-8 text-[#203C2F] md:text-lg">{specialty.ar}</h3>
                 <p className="mt-2 text-sm font-extrabold leading-7 text-[#52645A]" dir="ltr">{specialty.fr}</p>
               </article>
-              <p className="mt-3 rounded-xl border border-[#B9C9BE] bg-white/95 px-4 py-3 text-sm leading-8 text-[#344D40] shadow-[0_5px_14px_rgba(16,49,38,.08)]">{specialty.description}</p>
             </div>
           ))}
         </section>
