@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import algeriaLocations from "@/data/algeria-locations.json";
 import { MARKET_CATEGORIES, SELLER_LABELS } from "@/types/market";
 import type { MarketCategory, ProductCondition, SellerType, TransactionType } from "@/types/market";
+import { validateMarketDraft } from "@/lib/market/listing-validation";
 
 type PreviewImage = { file: File; url: string };
 
@@ -93,34 +94,17 @@ export function MarketPublishForm() {
     event.preventDefault();
     setPreview(false);
 
-    if (transaction === "rent" && category !== "tools") {
-      setNotice("الكراء متاح في قسم الأدوات والعتاد الصغير فقط.");
-      return;
-    }
-
-    const numericPrice = Number(price);
-    const numericQuantity = quantity === "" ? null : Number(quantity);
-    const numericMinimumOrder = minimumOrder === "" ? null : Number(minimumOrder);
-    const numericDeliveryCost = deliveryCost === "" ? null : Number(deliveryCost);
-
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
-      setNotice("يرجى إدخال سعر صحيح أكبر من الصفر.");
-      return;
-    }
-    if (numericQuantity !== null && (!Number.isFinite(numericQuantity) || numericQuantity <= 0)) {
-      setNotice("الكمية المتاحة يجب أن تكون رقماً أكبر من الصفر، أو اترك الحقل فارغاً.");
-      return;
-    }
-    if (numericMinimumOrder !== null && (!Number.isFinite(numericMinimumOrder) || numericMinimumOrder <= 0)) {
-      setNotice("الحد الأدنى للطلب يجب أن يكون رقماً أكبر من الصفر.");
-      return;
-    }
-    if (numericMinimumOrder !== null && numericQuantity !== null && numericMinimumOrder > numericQuantity) {
-      setNotice("الحد الأدنى للطلب لا يمكن أن يتجاوز الكمية المتاحة.");
-      return;
-    }
-    if (delivery && numericDeliveryCost !== null && (!Number.isFinite(numericDeliveryCost) || numericDeliveryCost < 0)) {
-      setNotice("تكلفة النقل يجب أن تكون صفراً أو أكثر.");
+    const validationError = validateMarketDraft({
+      category,
+      transaction,
+      price,
+      quantity,
+      minimumOrder,
+      delivery,
+      deliveryCost,
+    });
+    if (validationError) {
+      setNotice(validationError);
       return;
     }
 
