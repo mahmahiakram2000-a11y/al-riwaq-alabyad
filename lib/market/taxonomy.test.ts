@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASIC_MATERIAL_TYPES, getMarketItem, getMarketTypes } from "@/data/market/taxonomy";
+import { BASIC_MATERIAL_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -28,6 +28,6 @@ test("taxonomy item lookup resolves only items under their owning type", () => {
 });
 
 test("rental taxonomy is not enabled for basic construction materials", () => {
-  assert.deepEqual(getMarketTypes("basic-materials").flatMap((type) => type.items).map((item) => item.id).includes("rental-scaffolding"), false);
+  assert.equal(getMarketTypes("basic-materials").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
   assert.deepEqual(getMarketTypes("tools"), []);
 });
