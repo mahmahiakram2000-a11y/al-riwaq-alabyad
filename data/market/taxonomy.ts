@@ -124,8 +124,84 @@ export const BASIC_MATERIAL_TYPES: MarketTaxonomyType[] = [
   },
 ];
 
+
+export const FINISHING_TYPES: MarketTaxonomyType[] = [
+  {
+    id: "interior-floor-wall",
+    title: "الأرضيات والجدران الداخلية",
+    french: "Revêtements de Sols & Murs Intérieurs",
+    description: "مواد تغطية الأرضيات والجدران الداخلية والكسوات الداخلية.",
+    items: [
+      { id: "floor-ceramic-tiles", title: "بلاط السيراميك", french: "Carrelage Céramique" },
+      { id: "floor-porcelain-tiles", title: "بلاط البورسلان", french: "Grès Cérame" },
+      { id: "floor-marble", title: "الرخام", french: "Marbre" },
+      { id: "floor-granite", title: "الغرانيت", french: "Granite" },
+      { id: "floor-natural-stone", title: "الحجر الطبيعي للأرضيات", french: "Pierre Naturelle de Sol" },
+      { id: "floor-parquet-natural", title: "الباركيه الخشبي الطبيعي", french: "Parquet en Bois Massif" },
+      { id: "floor-parquet-laminate", title: "الباركيه المركب", french: "Sol Stratifié" },
+      { id: "wall-tiles", title: "بلاط الجدران", french: "Faïence Murale" },
+      { id: "wall-panels-interior", title: "ألواح تكسية الجدران الداخلية", french: "Panneaux Muraux Décoratifs" },
+      { id: "wallpaper", title: "ورق الجدران", french: "Papier Peint" },
+      { id: "floor-skirting", title: "وزرات الأرضيات", french: "Plinthes de Sol" },
+    ],
+  },
+  {
+    id: "paints-gypsum-coatings",
+    title: "الدهانات والجبس ومواد التلبيس",
+    french: "Peintures, Plâtre & Enduits",
+    description: "مواد تجهيز الأسطح والطلاء والتلبيس والجبس والأسقف المستعارة.",
+    items: [
+      { id: "paint-plastic", title: "دهانات بلاستيكية مائية", french: "Peinture Vinylique" },
+      { id: "paint-acrylic", title: "دهانات أكريليك", french: "Peinture Acrylique" },
+      { id: "paint-oil", title: "دهانات زيتية", french: "Peinture Glycéro" },
+      { id: "paint-epoxy", title: "دهانات إيبوكسي", french: "Peinture Époxy" },
+      { id: "paint-facade", title: "دهانات وطلاءات الواجهات", french: "Peinture de Façade" },
+      { id: "surface-primer", title: "مواد تحضير وتهيئة الأسطح", french: "Primaires & Sous-Couches" },
+      { id: "wall-putty", title: "معجون تسوية الجدران", french: "Enduit de Lissage" },
+      { id: "building-plaster", title: "جبس البناء والتلبيس", french: "Plâtre de Construction" },
+      { id: "decorative-plaster", title: "الجبس الزخرفي", french: "Plâtre Décoratif" },
+      { id: "gypsum-boards", title: "ألواح الجبس", french: "Plaques de Plâtre" },
+      { id: "ceiling-systems", title: "أنظمة الأسقف المستعارة", french: "Systèmes de Faux Plafonds" },
+      { id: "jointing-compounds", title: "مواد ملء الفواصل ومعالجة الألواح", french: "Enduits à Joints" },
+    ],
+  },
+  {
+    id: "thermal-waterproof-acoustic-insulation",
+    title: "مواد العزل الحراري والمائي والصوتي",
+    french: "Isolation Thermique, Étanchéité & Isolation Acoustique",
+    description: "مواد حماية المباني من الحرارة والرطوبة وتسرب المياه والضوضاء.",
+    items: [
+      { id: "insulation-eps", title: "ألواح البوليسترين الممدد", french: "Polystyrène Expansé (EPS)" },
+      { id: "insulation-xps", title: "ألواح البوليسترين المبثوق", french: "Polystyrène Extrudé (XPS)" },
+      { id: "insulation-rock-wool", title: "الصوف الصخري", french: "Laine de Roche" },
+      { id: "insulation-glass-wool", title: "الصوف الزجاجي", french: "Laine de Verre" },
+      { id: "waterproof-bitumen-rolls", title: "لفائف العزل البيتومينية", french: "Membranes Bitumineuses" },
+      { id: "waterproof-liquid", title: "العزل المائي السائل", french: "Étanchéité Liquide" },
+      { id: "waterproof-membranes", title: "أغشية العزل المائي", french: "Membranes d'Étanchéité" },
+      { id: "acoustic-insulation-panels", title: "ألواح العزل الصوتي", french: "Panneaux d'Isolation Acoustique" },
+      { id: "insulation-accessories", title: "ملحقات تثبيت العوازل وحمايتها", french: "Accessoires pour Isolation" },
+    ],
+  },
+  {
+    id: "facade-cladding-decor",
+    title: "تكسية الواجهات والديكور الخارجي",
+    french: "Revêtements de Façade & Décoration Extérieure",
+    description: "مواد إكساء الواجهات الخارجية وطلائها وتزيينها، دون الأبواب والنوافذ.",
+    items: [
+      { id: "facade-natural-stone", title: "كسوة الواجهات بالحجر الطبيعي", french: "Parement en Pierre Naturelle" },
+      { id: "facade-artificial-stone", title: "كسوة الواجهات بالحجر الاصطناعي", french: "Pierre Reconstituée" },
+      { id: "facade-decorative-render", title: "طلاء وتلبيس الواجهات الزخرفي", french: "Enduit Décoratif de Façade" },
+      { id: "facade-weatherproof-coating", title: "طلاءات الواجهات المقاومة للعوامل الجوية", french: "Revêtement de Façade Imperméable" },
+      { id: "facade-composite-panels", title: "ألواح الواجهات المركبة", french: "Panneaux Composites de Façade" },
+      { id: "facade-cladding-panels", title: "ألواح تكسية الواجهات", french: "Panneaux de Bardage" },
+      { id: "facade-ventilated-systems", title: "أنظمة الواجهات المهواة", french: "Façades Ventilées" },
+      { id: "facade-decorative-profiles", title: "القطع والكرانيش الزخرفية للواجهات", french: "Moulures & Corniches de Façade" },
+    ],
+  },
+];
+
 export const MARKET_TAXONOMY: Partial<Record<MarketCategory, MarketTaxonomyType[]>> = {
-  "basic-materials": BASIC_MATERIAL_TYPES,
+  "basic-materials": BASIC_MATERIAL_TYPES,\n  finishing: FINISHING_TYPES,
 };
 
 export function getMarketTypes(category: MarketCategory) {
