@@ -614,3 +614,73 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .site-info-bar .calendar-date-card { min-height:60px; }
   .site-header .site-logo-frame { width:54px !important; height:50px !important; }
 }
+
+
+/* Announcement strip: configurable destination, with a clear empty state. */
+.site-info-bar__inner {
+  grid-template-columns: minmax(0,1.35fr) minmax(190px,1fr) minmax(0,.9fr) auto;
+}
+.site-info-bar__announcement {
+  min-width:0;
+  justify-self:stretch;
+}
+.site-info-bar__announcement-link,
+.site-info-bar__announcement-placeholder {
+  display:flex;
+  min-height:58px;
+  align-items:center;
+  justify-content:center;
+  padding:10px 16px;
+  border:1.5px solid #A9C4B5;
+  border-radius:15px;
+  background:linear-gradient(145deg,#F8FBF8,#EAF2EC);
+  color:#1B4C3B;
+  box-shadow:0 5px 14px rgba(22,65,48,.11),inset 0 1px 0 #fff;
+  font-weight:900;
+  text-align:center;
+  line-height:1.7;
+}
+.site-info-bar__announcement-link {
+  border-color:#B99A5D;
+  background:linear-gradient(145deg,#FFF9E9,#F0E3C6);
+  color:#294331;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.site-info-bar__announcement-link:hover {
+  transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(22,65,48,.16);
+}
+.site-info-bar__report {
+  display:flex;
+  min-height:58px;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  padding:10px 14px;
+  border:1.5px solid #2D6E91;
+  border-radius:15px;
+  background:#E5F1F8;
+  color:#164F70;
+  box-shadow:0 5px 13px rgba(20,65,92,.13),inset 0 1px 0 #fff;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.site-info-bar__report:hover { background:#D5E8F3; border-color:#1E5D80; }
+.site-info-bar__visitors { justify-self:stretch; }
+.site-info-bar__visitors strong { font-size:12px; }
+.property-publish-callout > div { position:relative; z-index:1; }
+.property-publish-callout h2 { color:#163D2D !important; }
+.property-category-card { height:100%; }
+.property-category-description { margin-top:auto; }
+@media (max-width:767px) {
+  .site-info-bar__inner { grid-template-columns:1fr; }
+  .site-info-bar__announcement { width:100%; }
+  .site-info-bar__report { justify-self:start; min-width:145px; }
+}
+@media (min-width:768px) {
+  .property-quick-link:last-child { grid-column:span 1; }
+  .property-category-card { min-height:12.5rem; }
+}
+@media (max-width:639px) {
+  .property-quick-link:last-child { grid-column:1 / -1; }
+}
