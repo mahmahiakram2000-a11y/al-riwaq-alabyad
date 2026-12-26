@@ -34,7 +34,7 @@ export const marketItems: MarketItem[] = [
     images: [materialsImage], isUrgent: true, publishedAt: "2026-12-24",
   },
   {
-    id: "MK-10004", title: "مضخة مياه متعددة الاستعمالات", category: "technical-equipment", condition: "new", transactionType: "sale",
+    id: "MK-10004", title: "مضخة مياه متعددة الاستعمالات", category: "technical-equipment", taxonomyTypeId: "plumbing-water-networks", taxonomyItemId: "water-pumps", condition: "new", transactionType: "sale",
     price: 28500, priceUnit: "للوحدة", quantity: 12, quantityUnit: "قطعة", minimumOrder: 1, brand: "Pedrollo",
     location: { wilayaCode: "25", wilayaName: "قسنطينة", commune: "قسنطينة" }, sellerType: "importer", sellerLabel: "مستورد",
     delivery: { available: true, cost: null, scope: "إلى مختلف الولايات بالاتفاق" }, negotiable: true,
@@ -43,7 +43,7 @@ export const marketItems: MarketItem[] = [
     images: [equipmentImage], publishedAt: "2026-12-18",
   },
   {
-    id: "MK-10005", title: "خلاطة إسمنت صغيرة", category: "tools", condition: "used", transactionType: "rent",
+    id: "MK-10005", title: "خلاطة إسمنت صغيرة", category: "tools", taxonomyTypeId: "small-site-equipment", taxonomyItemId: "small-concrete-mixers", condition: "used", transactionType: "rent",
     price: 2500, priceUnit: "لليوم", quantity: 2, quantityUnit: "آلة", brand: "معدات ورشات",
     location: { wilayaCode: "16", wilayaName: "الجزائر", commune: "باب الزوار" }, sellerType: "workshop", sellerLabel: "ورشة معدات",
     delivery: { available: true, cost: 1500, scope: "حسب المسافة وموقع الورشة" }, negotiable: true,
@@ -52,7 +52,7 @@ export const marketItems: MarketItem[] = [
     images: [toolsImage], publishedAt: "2026-12-23",
   },
   {
-    id: "MK-10006", title: "سقالة معدنية للواجهات", category: "tools", condition: "used", transactionType: "rent",
+    id: "MK-10006", title: "سقالة معدنية للواجهات", category: "tools", taxonomyTypeId: "scaffolding-supports", taxonomyItemId: "scaffolding-facade", condition: "used", transactionType: "rent",
     price: 180, priceUnit: "لليوم لكل إطار", quantity: 90, quantityUnit: "إطار", brand: "معدات ورشات",
     location: { wilayaCode: "19", wilayaName: "سطيف", commune: "سطيف" }, sellerType: "individual", sellerLabel: "فرد",
     delivery: { available: true, cost: null, scope: "النقل حسب الكمية والمسافة" }, negotiable: true,
@@ -61,7 +61,7 @@ export const marketItems: MarketItem[] = [
     images: [constructionImage], publishedAt: "2026-12-17",
   },
   {
-    id: "MK-10007", title: "فلاتر زيت وهواء لآليات الأشغال", category: "heavy-spare-parts", condition: "new", transactionType: "sale",
+    id: "MK-10007", title: "فلاتر زيت وهواء لآليات الأشغال", category: "heavy-spare-parts", taxonomyTypeId: "filters-belts-bearings", taxonomyItemId: "oil-filters", condition: "new", transactionType: "sale",
     price: 3200, priceUnit: "للقطعة", quantity: 35, quantityUnit: "قطعة", minimumOrder: 1, brand: "علامات متعددة",
     location: { wilayaCode: "12", wilayaName: "تبسة", commune: "تبسة" }, sellerType: "retailer", sellerLabel: "محل قطع غيار",
     delivery: { available: true, cost: null, scope: "تبسة والولايات المجاورة" }, negotiable: false,
@@ -70,7 +70,7 @@ export const marketItems: MarketItem[] = [
     images: [equipmentImage], publishedAt: "2026-12-21",
   },
   {
-    id: "MK-10008", title: "أبواب ألمنيوم جاهزة", category: "finishing", condition: "surplus", transactionType: "sale",
+    id: "MK-10008", title: "أبواب ألمنيوم جاهزة", category: "carpentry", taxonomyTypeId: "doors-interior-exterior", taxonomyItemId: "door-aluminium", condition: "surplus", transactionType: "sale",
     price: 14500, priceUnit: "للوحدة", quantity: 8, quantityUnit: "باب", minimumOrder: 1,
     location: { wilayaCode: "23", wilayaName: "عنابة", commune: "عنابة" }, sellerType: "individual", sellerLabel: "فائض ورشة",
     delivery: { available: false }, negotiable: true,
