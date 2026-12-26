@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { encyclopediaGlossary, encyclopediaArticles } from "@/data/mock/encyclopedia-articles";
+import { matchesEncyclopediaSearch, normalizeEncyclopediaSearch } from "@/lib/encyclopedia/search";
 
 export default function EncyclopediaGlossary() {
   const [query, setQuery] = useState("");
-  const normalized = query.trim().toLocaleLowerCase("ar");
+  const normalized = normalizeEncyclopediaSearch(query);
   const terms = useMemo(
     () => encyclopediaGlossary.filter(([fr, ar, definition]) =>
-      (fr + " " + ar + " " + definition).toLocaleLowerCase("ar").includes(normalized)
+      matchesEncyclopediaSearch(normalized, fr, ar, definition)
     ),
     [normalized]
   );
