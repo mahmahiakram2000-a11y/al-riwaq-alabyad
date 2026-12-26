@@ -20,8 +20,10 @@ test("rejects rental outside the tools category", () => {
   assert.match(validateMarketDraft({ ...validDraft, transaction: "rent" }) ?? "", /الكراء متاح/);
 });
 
-test("allows rental in the tools category", () => {
-  assert.equal(validateMarketDraft({ ...validDraft, category: "tools", transaction: "rent" }), null);
+test("allows rental only for tools types marked as rentable", () => {
+  assert.equal(validateMarketDraft({ ...validDraft, category: "tools", transaction: "rent", rentable: true }), null);
+  assert.match(validateMarketDraft({ ...validDraft, category: "tools", transaction: "rent", rentable: false }) ?? "", /أنواع الأدوات/);
+  assert.match(validateMarketDraft({ ...validDraft, category: "tools", transaction: "rent" }) ?? "", /أنواع الأدوات/);
 });
 
 test("rejects empty, zero, negative, and non-numeric prices", () => {
