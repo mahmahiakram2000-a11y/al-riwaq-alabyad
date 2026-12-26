@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { MarketItem } from "@/types/market";
 import { CONDITION_LABELS, TRANSACTION_LABELS } from "@/types/market";
+import { getMarketItem } from "@/data/market/taxonomy";
 
 export function MarketCard({ item }: { item: MarketItem }) {
+  const taxonomyItem = getMarketItem(item.category, item.taxonomyTypeId, item.taxonomyItemId);
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#C8D8CD] bg-white shadow-[0_8px_22px_rgba(27,63,48,.08)] transition duration-200 hover:-translate-y-1 hover:border-[#6F9B7D] hover:shadow-[0_18px_34px_rgba(27,63,48,.16)]">
       <Link href={`/market/${item.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#B58A49]" aria-label={`تفاصيل ${item.title}`}>
@@ -19,6 +21,7 @@ export function MarketCard({ item }: { item: MarketItem }) {
             <h3 className="text-base font-black leading-8 text-[#203C30]">{item.title}</h3>
             {item.isUrgent ? <span className="shrink-0 rounded-lg bg-[#FFF0E9] px-2 py-1 text-[11px] font-black text-[#A34F2B]">مستعجل</span> : null}
           </div>
+          {taxonomyItem ? <p className="mt-1 text-xs font-bold text-[#6C7D71]">{taxonomyItem.title}</p> : null}
           {item.brand ? <p className="mt-1 text-xs font-bold text-[#718176]">{item.brand}{item.model ? ` · ${item.model}` : ""}</p> : null}
           <div className="mt-4 rounded-xl border border-[#DCE7DF] bg-[#F4F8F5] px-4 py-3">
             <p className="text-xs font-bold text-[#64766A]">{item.transactionType === "rent" ? "سعر الكراء" : "السعر"}</p>
