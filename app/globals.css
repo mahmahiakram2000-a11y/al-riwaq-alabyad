@@ -812,3 +812,29 @@ button,a { -webkit-tap-highlight-color:transparent; }
     box-shadow: 0 12px 28px rgba(15,42,30,.20), 0 0 0 1px rgba(30,82,61,.12) !important;
   }
 }
+
+
+/* Heavy equipment cards: monochrome illustration left, editable Arabic/French labels right. */
+.partners-page .partners-heavy-card {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  min-height:174px;
+  text-align:right !important;
+  direction:ltr;
+  border:2px solid #AABBAF !important;
+  background:linear-gradient(110deg,#FFFFFF 0%,#F8FAF8 100%) !important;
+  box-shadow:0 8px 20px rgba(22,62,46,.12),inset 0 1px 0 #FFFFFF !important;
+}
+.partners-page .partners-heavy-card > div:last-child { text-align:right !important; direction:rtl; }
+.partners-page .partners-heavy-card .partners-heavy-art { flex:0 0 36%; }
+.partners-page .partners-heavy-card .partners-specialty-title { font-size:clamp(1rem,1.7vw,1.3rem); line-height:1.8; }
+.partners-page .partners-heavy-card .partners-specialty-fr { text-align:right !important; font-family:var(--font-latin),Arial,sans-serif; }
+.partners-page .partners-heavy-card:hover { border-color:#1E523D !important; box-shadow:0 13px 28px rgba(15,42,30,.18) !important; }
+@media (max-width:639px) {
+  .partners-page .partners-heavy-card { min-height:146px; gap:12px; padding:12px !important; }
+  .partners-page .partners-heavy-card .partners-heavy-art { flex-basis:36%; height:112px; min-width:100px; }
+  .partners-page .partners-heavy-card .partners-specialty-title { font-size:1rem; }
+  .partners-page .partners-heavy-card .partners-specialty-fr { font-size:.78rem; }
+}
