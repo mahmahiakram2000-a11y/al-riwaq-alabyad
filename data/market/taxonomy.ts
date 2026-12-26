@@ -412,7 +412,6 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     french: "Outillage Électroportatif",
     description: "أدوات كهربائية محمولة أو تعمل بالبطارية للأعمال الخفيفة والمتوسطة داخل الورشات.",
     rentable: true,
-    rentable: true,
     items: [
       { id: "power-drills", title: "المثاقب الكهربائية ومثاقب البطارية", french: "Perceuses Électriques & à Batterie" },
       { id: "power-hammer-drills", title: "المطارق الثاقبة والتكسير المحمولة", french: "Perforateurs & Marteaux-Piqueurs Portatifs" },
@@ -432,7 +431,6 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     french: "Instruments de Mesure & Traçage",
     description: "أجهزة وأدوات قياس الأبعاد والمناسيب والزوايا وتحديد مواقع العمل.",
     rentable: true,
-    rentable: true,
     items: [
       { id: "laser-distance-meters", title: "أجهزة قياس المسافة بالليزر", french: "Télémètres Laser" },
       { id: "laser-levels", title: "أجهزة الميزان الليزري", french: "Niveaux Laser" },
@@ -449,7 +447,6 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     title: "معدات الورشات الصغيرة",
     french: "Petit Matériel de Chantier",
     description: "معدات مساعدة قابلة للنقل للأعمال اليومية، دون الآليات الثقيلة أو مركبات الأشغال.",
-    rentable: true,
     rentable: true,
     items: [
       { id: "small-concrete-mixers", title: "خلاطات الخرسانة الصغيرة", french: "Bétonnières de Petit Volume" },
@@ -469,7 +466,6 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     title: "السقالات والدعامات ومعدات الوصول",
     french: "Échafaudages, Étaiements & Accès",
     description: "هياكل الوصول والعمل المؤقت والدعم القابل للفك وإعادة الاستخدام.",
-    rentable: true,
     rentable: true,
     items: [
       { id: "scaffolding-facade", title: "سقالات الواجهات", french: "Échafaudages de Façade" },
