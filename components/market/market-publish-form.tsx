@@ -103,8 +103,8 @@ export function MarketPublishForm() {
     event.preventDefault();
     setPreview(false);
 
-    if (category === "basic-materials" && (!taxonomyType || !taxonomyItem)) {
-      setNotice("يرجى تحديد نوع المنتج وصنفه ضمن مواد البناء الأساسية.");
+    if (taxonomyTypes.length > 0 && (!taxonomyType || !taxonomyItem)) {
+      setNotice("يرجى تحديد نوع المنتج وصنفه ضمن القسم المختار.");
       return;
     }
 
