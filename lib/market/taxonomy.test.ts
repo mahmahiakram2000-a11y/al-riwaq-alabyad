@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASIC_MATERIAL_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
+import { BASIC_MATERIAL_TYPES, CARPENTRY_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -69,4 +69,29 @@ test("type and item identifiers remain unique across the first three sections", 
 test("technical item lookup stays within its selected type", () => {
   assert.equal(getMarketItem("technical-equipment", "plumbing-water-networks", "pipe-ppr")?.title, "أنابيب PPR");
   assert.equal(getMarketItem("technical-equipment", "electrical-installations", "pipe-ppr"), undefined);
+});
+
+test("architectural carpentry exposes five complete types", () => {
+  assert.equal(CARPENTRY_TYPES.length, 5);
+  assert.deepEqual(getMarketTypes("carpentry").map((type) => type.id), [
+    "doors-interior-exterior",
+    "windows-frames",
+    "architectural-glass",
+    "garage-doors-metal-closures",
+    "architectural-railings-stairs",
+  ]);
+  assert.ok(CARPENTRY_TYPES.every((type) => type.items.length > 0));
+});
+
+test("all taxonomy identifiers remain unique across the first four sections", () => {
+  const allTypes = [...BASIC_MATERIAL_TYPES, ...FINISHING_TYPES, ...TECHNICAL_EQUIPMENT_TYPES, ...CARPENTRY_TYPES];
+  const typeIds = allTypes.map((type) => type.id);
+  const itemIds = allTypes.flatMap((type) => type.items.map((item) => item.id));
+  assert.equal(new Set(typeIds).size, typeIds.length);
+  assert.equal(new Set(itemIds).size, itemIds.length);
+});
+
+test("carpentry item lookup stays within its selected type", () => {
+  assert.equal(getMarketItem("carpentry", "doors-interior-exterior", "door-security")?.title, "أبواب الأمان والمدرعة");
+  assert.equal(getMarketItem("carpentry", "architectural-glass", "door-security"), undefined);
 });
