@@ -11,7 +11,7 @@ const groups = [
     title: "الأراضي المعروضة للبيع",
     slug: "lands-for-sale",
     description:
-      "تضم هذا القسم الأراضي المعروضة للبيع بمختلف طبيعتها ومواقعها، سواء كانت داخل النسيج العمراني أو مخصصة للنشاط الفلاحي أو الصناعي أو السياحي. وتهدف إلى مساعدة الباحثين عن الأراضي على استكشاف الخيارات المتاحة والتعرف على خصائص كل عرض وموقعه واستعماله المعلن.",
+      "تجمع هذه المساحة قطع الأراضي المطروحة للبيع وفق طبيعتها العقارية ومحيطها الجغرافي، سواء داخل التجمعات الحضرية أو في النطاقات الفلاحية والصناعية والسياحية، لتسهيل مقارنة المواقع والخصائص قبل اتخاذ القرار.",
     categories: [
       { title: "أراض في منطقة حضرية", slug: "urban-land", description: "قطع أراضٍ تقع داخل النسيج العمراني للمدن والتجمعات السكنية." },
       { title: "أراض في منطقة فلاحية", slug: "agricultural-land", description: "أراضٍ ذات موقع أو طابع فلاحي، مخصصة أو قابلة للاستغلال في الأنشطة الزراعية وفق وضعيتها." },
@@ -24,7 +24,7 @@ const groups = [
     title: "المباني المعروضة للبيع",
     slug: "buildings-for-sale",
     description:
-      "تجمع هذا القسم العقارات المبنية المعروضة للبيع، بما يشمل الشقق السكنية والمنازل المستقلة والمحلات التجارية والمكاتب الخدماتية. وهي موجهة للأفراد والمهنيين الراغبين في اقتناء عقارات جاهزة أو قائمة، وفق المواصفات والمعلومات الواردة في كل إعلان.",
+      "يستعرض هذا القسم العقارات القائمة والجاهزة للتملك، من شقق ومنازل مستقلة إلى محلات تجارية ومكاتب مهنية، مع توضيح المعطيات الأساسية لكل عرض بما يخدم الأفراد والمهنيين.",
     categories: [
       { title: "شقق داخل العمارات", slug: "apartments-for-sale", description: "شقق سكنية مستقلة ضمن مبانٍ جماعية، بمختلف المساحات والتقسيمات." },
       { title: "منازل مستقلة", slug: "independent-houses-for-sale", description: "منازل منفصلة عن المباني الجماعية، بمختلف أنواعها ومساحاتها." },
@@ -37,7 +37,7 @@ const groups = [
     title: "المشاريع المعروضة للبيع",
     slug: "projects-for-sale",
     description:
-      "تضم هذا القسم المشاريع الاستثمارية غير الفلاحية والمشاريع الفلاحية والتجهيزات الطبية والأصول التجارية المعروضة للبيع، وتتيح للمهتمين التعرف على طبيعة كل عرض ومكوناته وموقعه وشروطه.",
+      "يُعنى بالفرص الاستثمارية المتكاملة المعروضة للتنازل أو البيع، مثل المشاريع الفلاحية وغير الفلاحية والتجهيزات الطبية والأصول التجارية، مع إبراز مكونات كل مشروع وشروطه المعلنة.",
     categories: [
       { title: "المشاريع الاستثمارية", slug: "investment-projects", description: "مشاريع استثمارية غير فلاحية قائمة ومتكاملة، معروضة للبيع كوحدة استثمارية واحدة." },
       { title: "المشاريع الفلاحية", slug: "agricultural-projects", description: "مزارع ومستثمرات ومشاريع مرتبطة بالإنتاج والاستغلال الفلاحي." },
@@ -50,7 +50,7 @@ const groups = [
     title: "العقارات المعروضة للكراء",
     slug: "properties-for-rent",
     description:
-      "تضم هذا القسم العقارات المعروضة للإيجار بمختلف استعمالاتها، من محلات تجارية وشقق سكنية ومنازل مستقلة إلى قاعات الأفراح. وتساعد الباحثين عن عقار للكراء على الاطلاع على العروض المتاحة ومقارنة المواقع والمساحات والشروط المعلنة.",
+      "يُسهّل الوصول إلى الخيارات الإيجارية المتنوعة — من محلات ومكاتب وشقق ومنازل إلى قاعات الأفراح — مع إتاحة مقارنة الموقع والمساحة وشروط الكراء بوضوح.",
     categories: [
       { title: "محلات تجارية", slug: "commercial-shops-for-rent", description: "محلات معروضة للكراء من أجل ممارسة الأنشطة التجارية والمهنية." },
       { title: "شقق داخل العمارات", slug: "apartments-for-rent", description: "شقق سكنية متاحة للكراء، بمختلف المساحات والمواقع والتجهيزات." },
@@ -63,7 +63,7 @@ const groups = [
     title: "العقارات قيد الإنجاز والحجز",
     slug: "under-construction-and-reservation",
     description:
-      "تخصص هذا القسم للمشاريع السكنية والعقارية التي لا تزال في طور الإنجاز أو التي يفتح المرقّون العقاريون المؤهلون قانوناً باب الحجز فيها. وتتيح للراغبين في الاقتناء الاطلاع على المشاريع ومواقعها ومواصفاتها، والتعرف على صيغ التعاقد المعروضة، بما فيها عقد حفظ الحق وعقد البيع على التصاميم، وفق الشروط والأحكام القانونية والتنظيمية المعمول بها.",
+      "يُخصص للمشاريع التي يفتح فيها المرقون العقاريون المعتمدون باب الحجز أو الاقتناء أثناء الإنجاز، مع تعريف الزائر بصيغ التعاقد المعتمدة (كعقد حفظ الحق والبيع على التصاميم) ضمن الأطر القانونية السارية.",
     categories: [
       { title: "عقد حفظ الحق", slug: "reservation-contracts", description: "عروض عقارية يُقترح فيها حجز العقار وفق صيغة عقد حفظ الحق." },
       { title: "عقد البيع على التصاميم", slug: "plan-sales", description: "عروض لاقتناء عقارات في إطار البيع على التصاميم، وفق الصيغة التعاقدية المعتمدة." },
@@ -93,17 +93,17 @@ export default async function PropertiesPage() {
     <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
       <section className="bg-brand-dark text-white">
         <div className="mx-auto max-w-7xl px-5 py-14 md:py-20">
-          <p className="mb-4 text-sm font-semibold text-emerald-200">تصفح العقارات</p>
-          <h1 className="text-3xl font-bold leading-tight md:text-5xl">العروض العقارية</h1>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-white/75 md:text-lg">
-            اكتشف الأراضي والمباني والمشاريع والعقارات المعروضة للكراء، إضافة إلى العقارات قيد الإنجاز والحجز.
+          <p className="mb-4 text-center text-sm font-semibold text-emerald-200">تصفح العقارات</p>
+          <h1 className="text-center text-3xl font-bold leading-tight md:text-5xl">العروض العقارية</h1>
+          <p className="mx-auto mt-5 max-w-3xl text-center text-base leading-8 text-white/85 md:text-lg">
+            دليلك المنظم للوصول إلى الفرص العقارية في الجزائر، من الأراضي والمباني والمشاريع إلى خيارات الكراء والعقارات قيد الإنجاز والحجز.
           </p>
-          <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {visibleGroups.map((group) => (
               <a
                 key={group.number}
                 href={`#group-${group.number}`}
-                className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
+                className="property-quick-link rounded-xl border border-[#D9C99F] bg-[#F8F4E9] px-3 py-3 text-center text-sm font-extrabold text-[#163D2D] shadow-[0_5px_14px_rgba(0,0,0,.14)] transition hover:-translate-y-0.5 hover:bg-[#E9DDBF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
               >
                 {group.title}
               </a>
@@ -119,16 +119,16 @@ export default async function PropertiesPage() {
           <span className="font-semibold text-brand">العروض العقارية</span>
         </nav>
 
-        <div className="mb-10 overflow-hidden rounded-3xl border border-[#AFC2B4] bg-gradient-to-l from-[#D5E3D9] via-[#EAF0E9] to-[#F4EBDD] p-6 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:p-8">
+        <div className="property-publish-callout relative isolate z-0 mb-10 overflow-hidden rounded-3xl border border-[#AFC2B4] bg-gradient-to-l from-[#D5E3D9] via-[#EAF0E9] to-[#F4EBDD] p-6 shadow-[0_12px_28px_rgba(22,61,45,.12)] md:flex md:items-center md:justify-between md:gap-8 md:p-8">
           <div className="flex items-start gap-4">
             <div>
-              <h2 className="text-xl font-black text-white md:text-2xl">هل تريد نشر عقارك على الموقع؟</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-[#42594B] md:text-base">
-                قدّم طلبك لعرض عقارك، وسيتولى فريق الرواق الأبيض مراجعته قبل نشره.
+              <h2 className="text-xl font-black text-[#163D2D] md:text-2xl">هل تريد إدراج عقارك ضمن المنصة؟</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-7 text-[#304B3D] md:text-base">
+                أرسل تفاصيل العرض ليقوم فريق الرواق الأبيض بمراجعته والتحقق من مطابقته قبل ظهوره للزوار.
               </p>
             </div>
           </div>
-          <Link href="/publish-property" className="mt-5 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#285C49] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1F4939] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2 md:mt-0">
+          <Link href="/publish-property" className="relative z-10 mt-5 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#285C49] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1F4939] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2 md:mt-0">
             <span>قدّم طلب نشر عقارك</span>
           </Link>
         </div>
@@ -148,7 +148,7 @@ export default async function PropertiesPage() {
                 <p className="mx-auto mt-4 max-w-4xl text-sm leading-8 text-[#E1ECE5] md:text-base md:leading-9">{group.description}</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
+              <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
                 {group.categories.map((category) => (
                   <article
                     key={category.title}
@@ -157,7 +157,7 @@ export default async function PropertiesPage() {
                     <div className="text-center">
                       <h3 className="text-base font-black leading-7 text-[#263D31] md:text-lg">{category.title}</h3>
                     </div>
-                    <p className="property-category-description mt-3">{category.description}</p>
+                    <p className="property-category-description mt-auto pt-3">{category.description}</p>
                     {category.title === "أراض في منطقة حضرية" && (
                       <Link href="/properties/urban-land" aria-label="فتح قسم أراض في منطقة حضرية" className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white" />
                     )}

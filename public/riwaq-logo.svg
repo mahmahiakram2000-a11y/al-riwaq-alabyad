@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1312 1199" role="img" aria-labelledby="title desc">
 <title id="title">RIWAQ ALABYADE</title><desc id="desc">Architectural arcade emblem in teal and deep slate, with the RIWAQ ALABYADE wordmark.</desc>
-<rect width="1312" height="1199" fill="#fff"/>
-<path fill="#075C68" d="M258 698V376c0-134 57-221 169-284L640 36l153 88c77 44 117 94 117 165v76l-103 59V292c0-21-11-38-30-50L640 158 494 243c-57 34-82 77-82 137v318H258Z"/>
-<path fill="#075C68" d="M258 698 347 662v36Z"/>
-<path fill="#263F4B" d="M446 698V403c0-62 26-113 86-153l211 219v229H446Z"/>
+
+<path fill="#A8D5C8" d="M258 698V376c0-134 57-221 169-284L640 36l153 88c77 44 117 94 117 165v76l-103 59V292c0-21-11-38-30-50L640 158 494 243c-57 34-82 77-82 137v318H258Z"/>
+<path fill="#A8D5C8" d="M258 698 347 662v36Z"/>
+<path fill="#F5FAF6" d="M446 698V403c0-62 26-113 86-153l211 219v229H446Z"/>
 <path fill="#fff" d="M466 678V408c0-22 7-42 22-60 20 25 28 48 28 77v229h227v24H466Z"/>
 <path fill="#fff" d="M545 662V451c0-18 5-34 15-47 12 17 17 34 17 54v204h166v18H545Z"/>
 <path fill="#fff" d="M598 645V473c0-14 4-27 12-38 9 14 13 27 13 44v166h120v17H598Z"/>
 <path fill="#fff" d="M632 628V490c0-12 3-22 10-32 8 12 11 23 11 37v133h90v16H632Z"/>
 <path fill="#fff" d="M659 612V508c0-10 3-19 8-27 6 10 9 19 9 31v100h67v16H659Z"/>
 <path fill="#fff" d="M684 598V526c0-9 3-17 8-24 6 9 8 17 8 28v68h43v14h-59Z"/>
-<path fill="#075C68" d="M752 385 823 343v355h-71Z"/>
-<path fill="#075C68" d="M840 256 902 223v475h-62Z"/>
-<path fill="#263F4B" d="M920 311 992 362v336h-72Z"/>
-<text x="640" y="925" text-anchor="middle" fill="#263F4B" font-family="Arial,Helvetica,sans-serif" font-size="238" font-weight="500" letter-spacing="22">RIWAQ</text>
-<text x="640" y="1040" text-anchor="middle" fill="#075C68" font-family="Arial,Helvetica,sans-serif" font-size="80" font-weight="600" letter-spacing="43">ALABYADE</text>
+<path fill="#A8D5C8" d="M752 385 823 343v355h-71Z"/>
+<path fill="#A8D5C8" d="M840 256 902 223v475h-62Z"/>
+<path fill="#F5FAF6" d="M920 311 992 362v336h-72Z"/>
+<text x="640" y="925" text-anchor="middle" fill="#F5FAF6" font-family="Arial,Helvetica,sans-serif" font-size="238" font-weight="500" letter-spacing="22">RIWAQ</text>
+<text x="640" y="1040" text-anchor="middle" fill="#A8D5C8" font-family="Arial,Helvetica,sans-serif" font-size="80" font-weight="600" letter-spacing="43">ALABYADE</text>
 </svg>
