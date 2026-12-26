@@ -393,7 +393,6 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     french: "Outillage à Main",
     description: "أدوات العمل اليدوية المستعملة في القياس والقص والشد والتثبيت وأعمال الورشات.",
     rentable: true,
-    rentable: true,
     items: [
       { id: "hand-hammers", title: "المطارق والمناجل اليدوية", french: "Marteaux & Massettes" },
       { id: "hand-screwdrivers", title: "مفكات البراغي", french: "Tournevis" },
