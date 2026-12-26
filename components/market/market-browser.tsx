@@ -10,7 +10,9 @@ import { MarketCard } from "@/components/market/market-card";
 
 export function MarketBrowser({ initialCategory = "" }: { initialCategory?: string }) {
   const [keyword, setKeyword] = useState("");
-  const [category, setCategory] = useState(initialCategory);\n  const [taxonomyType, setTaxonomyType] = useState("");\n  const [taxonomyItem, setTaxonomyItem] = useState("");
+  const [category, setCategory] = useState(initialCategory);
+  const [taxonomyType, setTaxonomyType] = useState("");
+  const [taxonomyItem, setTaxonomyItem] = useState("");
   const [condition, setCondition] = useState("");
   const [transaction, setTransaction] = useState("");
   const [wilaya, setWilaya] = useState("");
@@ -20,14 +22,18 @@ export function MarketBrowser({ initialCategory = "" }: { initialCategory?: stri
   const [maximumPrice, setMaximumPrice] = useState("");
   const [sort, setSort] = useState("newest");
 
-  const selectedWilaya = algeriaLocations.find((item) => item.code === wilaya);\n  const taxonomyTypes = category ? getMarketTypes(category as MarketCategory) : [];\n  const taxonomyItems = taxonomyTypes.find((item) => item.id === taxonomyType)?.items ?? [];
+  const selectedWilaya = algeriaLocations.find((item) => item.code === wilaya);
+  const taxonomyTypes = category ? getMarketTypes(category as MarketCategory) : [];
+  const taxonomyItems = taxonomyTypes.find((item) => item.id === taxonomyType)?.items ?? [];
   const results = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLocaleLowerCase("ar");
     const filtered = marketItems.filter((item) => {
       const matchesKeyword = !normalizedKeyword || [item.title, item.brand ?? "", item.description, ...item.specifications.map((spec) => spec.value)]
         .join(" ").toLocaleLowerCase("ar").includes(normalizedKeyword);
       return matchesKeyword
-        && (!category || item.category === category)\n        && (!taxonomyType || item.taxonomyTypeId === taxonomyType)\n        && (!taxonomyItem || item.taxonomyItemId === taxonomyItem)
+        && (!category || item.category === category)
+        && (!taxonomyType || item.taxonomyTypeId === taxonomyType)
+        && (!taxonomyItem || item.taxonomyItemId === taxonomyItem)
         && (!condition || item.condition === condition)
         && (!transaction || item.transactionType === transaction)
         && (!wilaya || item.location.wilayaCode === wilaya)
