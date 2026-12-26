@@ -200,9 +200,105 @@ export const FINISHING_TYPES: MarketTaxonomyType[] = [
   },
 ];
 
+
+export const TECHNICAL_EQUIPMENT_TYPES: MarketTaxonomyType[] = [
+  {
+    id: "plumbing-water-networks",
+    title: "السباكة وشبكات المياه",
+    french: "Plomberie & Réseaux d'Eau",
+    description: "الأنابيب وشبكات التوزيع والصرف والخزانات والمضخات والأدوات الصحية.",
+    items: [
+      { id: "pipe-pvc", title: "أنابيب PVC", french: "Tubes PVC" },
+      { id: "pipe-ppr", title: "أنابيب PPR", french: "Tubes PPR" },
+      { id: "pipe-multilayer", title: "أنابيب متعددة الطبقات", french: "Tubes Multicouches" },
+      { id: "pipe-pex", title: "أنابيب PEX", french: "Tubes PEX" },
+      { id: "pipe-fittings", title: "وصلات وملحقات الأنابيب", french: "Raccords de Tuyauterie" },
+      { id: "valves-taps", title: "المحابس والصمامات والحنفيات", french: "Vannes, Robinets & Clapets" },
+      { id: "water-tanks", title: "خزانات المياه الأرضية والعلوية", french: "Citernes & Réservoirs d'Eau" },
+      { id: "water-pumps", title: "مضخات المياه", french: "Pompes à Eau" },
+      { id: "sanitary-toilets", title: "المراحيض", french: "WC & Toilettes" },
+      { id: "sanitary-sinks", title: "الأحواض والمغاسل", french: "Lavabos & Éviers" },
+      { id: "sanitary-showers", title: "الدوش ومستلزماته", french: "Douches & Accessoires" },
+      { id: "sanitary-faucets", title: "الخلاطات والحنفيات الصحية", french: "Mitigeurs & Robinetterie Sanitaire" },
+      { id: "drainage-systems", title: "مواد وتجهيزات الصرف الصحي", french: "Équipements d'Évacuation" },
+    ],
+  },
+  {
+    id: "heating-gas-systems",
+    title: "التدفئة المركزية والغاز",
+    french: "Chauffage Central & Gaz",
+    description: "أجهزة التدفئة والمياه الساخنة ومكونات شبكات الغاز والتدفئة.",
+    items: [
+      { id: "heating-radiators", title: "المشعاعات الحرارية", french: "Radiateurs" },
+      { id: "heating-boilers", title: "الغلايات", french: "Chaudières" },
+      { id: "heating-water-heaters", title: "سخانات المياه", french: "Chauffe-Eau" },
+      { id: "heating-circulation-pumps", title: "مضخات تدوير التدفئة", french: " circulateurs de Chauffage" },
+      { id: "heating-pipes", title: "أنابيب وملحقات التدفئة", french: "Tubes & Accessoires de Chauffage" },
+      { id: "gas-pipes-fittings", title: "أنابيب ووصلات الغاز", french: "Tubes & Raccords de Gaz" },
+      { id: "gas-regulators", title: "منظمات ضغط الغاز", french: "Détendeurs de Gaz" },
+      { id: "gas-safety-valves", title: "صمامات أمان الغاز", french: "Vannes de Sécurité Gaz" },
+      { id: "gas-built-in-hobs", title: "مواقد الغاز المدمجة", french: "Tables de Cuisson à Gaz" },
+      { id: "heating-controls", title: "منظمات الحرارة والتحكم", french: "Thermostats & Régulation" },
+    ],
+  },
+  {
+    id: "cooling-air-conditioning-ventilation",
+    title: "التبريد والتكييف والتهوية",
+    french: "Climatisation, Réfrigération & Ventilation",
+    description: "أجهزة التكييف والتهوية ومكوناتها وملحقات توزيع الهواء.",
+    items: [
+      { id: "ac-split", title: "مكيفات سبليت", french: "Climatiseurs Split" },
+      { id: "ac-central", title: "أنظمة التكييف المركزي", french: "Climatisation Centrale" },
+      { id: "ac-portable", title: "مكيفات متنقلة", french: "Climatiseurs Mobiles" },
+      { id: "ventilation-extractors", title: "مراوح الشفط والطرد", french: "Extracteurs & Ventilateurs" },
+      { id: "ventilation-ducts", title: "قنوات ومجاري الهواء", french: "Conduits de Ventilation" },
+      { id: "ventilation-grilles", title: "شبكات ومخارج الهواء", french: "Grilles & Bouches d'Air" },
+      { id: "refrigeration-insulation", title: "عوازل أنابيب التبريد", french: "Isolation des Tuyaux Frigorifiques" },
+      { id: "air-filters", title: "فلاتر الهواء", french: "Filtres à Air" },
+      { id: "ac-copper-pipes", title: "أنابيب النحاس وملحقات التكييف", french: "Tubes Cuivre & Accessoires Frigorifiques" },
+    ],
+  },
+  {
+    id: "electrical-installations",
+    title: "التجهيزات والتركيبات الكهربائية",
+    french: "Équipements & Installations Électriques",
+    description: "الكابلات والأسلاك والحماية والتوزيع والمفاتيح والمقابس والإنارة.",
+    items: [
+      { id: "electrical-cables", title: "الكابلات والأسلاك الكهربائية", french: "Câbles & Fils Électriques" },
+      { id: "electrical-conduits", title: "أنابيب وقنوات تمرير الأسلاك", french: "Gaines & Conduits Électriques" },
+      { id: "distribution-panels", title: "لوحات التوزيع الكهربائية", french: "Tableaux Électriques" },
+      { id: "circuit-breakers", title: "القواطع وأجهزة الحماية", french: "Disjoncteurs & Protection" },
+      { id: "switches-sockets", title: "المفاتيح والمقابس", french: "Interrupteurs & Prises" },
+      { id: "electrical-accessories", title: "علب وملحقات التركيب الكهربائي", french: "Boîtes & Accessoires Électriques" },
+      { id: "indoor-lighting", title: "تجهيزات الإنارة الداخلية", french: "Éclairage Intérieur" },
+      { id: "outdoor-lighting", title: "تجهيزات الإنارة الخارجية", french: "Éclairage Extérieur" },
+      { id: "led-lighting", title: "مصابيح وتجهيزات LED", french: "Éclairage LED" },
+      { id: "floodlights", title: "الكشافات ومصابيح الورشات", french: "Projecteurs & Éclairage de Chantier" },
+      { id: "earthing-materials", title: "مواد التأريض والحماية الكهربائية", french: "Matériel de Mise à la Terre" },
+    ],
+  },
+  {
+    id: "solar-energy-systems",
+    title: "تجهيزات الطاقة الشمسية",
+    french: "Équipements d'Énergie Solaire",
+    description: "الألواح الشمسية ومكونات التحويل والتخزين والحماية والتركيب.",
+    items: [
+      { id: "solar-panels", title: "الألواح الشمسية", french: "Panneaux Solaires" },
+      { id: "solar-inverters", title: "محولات الطاقة الشمسية", french: "Onduleurs Solaires" },
+      { id: "solar-batteries", title: "بطاريات التخزين", french: "Batteries de Stockage" },
+      { id: "solar-controllers", title: "منظمات الشحن", french: "Régulateurs de Charge" },
+      { id: "solar-mounting", title: "هياكل تثبيت الألواح", french: "Structures de Montage" },
+      { id: "solar-cables-connectors", title: "كابلات وموصلات الطاقة الشمسية", french: "Câbles & Connecteurs Solaires" },
+      { id: "solar-protection", title: "أجهزة الحماية والفصل", french: "Protections & Sectionneurs" },
+      { id: "solar-water-heaters", title: "سخانات المياه الشمسية", french: "Chauffe-Eau Solaires" },
+      { id: "solar-pumping-kits", title: "مجموعات الضخ بالطاقة الشمسية", french: "Kits de Pompage Solaire" },
+    ],
+  },
+];
+
 export const MARKET_TAXONOMY: Partial<Record<MarketCategory, MarketTaxonomyType[]>> = {
   "basic-materials": BASIC_MATERIAL_TYPES,
-  finishing: FINISHING_TYPES,
+  "technical-equipment": TECHNICAL_EQUIPMENT_TYPES,
 };
 
 export function getMarketTypes(category: MarketCategory) {
