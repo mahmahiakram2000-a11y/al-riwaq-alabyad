@@ -7,7 +7,7 @@ const equipmentImage = "https://images.unsplash.com/photo-1581092921461-eab62e97
 
 export const marketItems: MarketItem[] = [
   {
-    id: "MK-10001", title: "إسمنت مقاوم 42.5", category: "basic-materials", condition: "new", transactionType: "sale",
+    id: "MK-10001", title: "إسمنت مقاوم 42.5", category: "basic-materials", taxonomyTypeId: "binders-foundations", taxonomyItemId: "cement-sulfate-resistant", condition: "new", transactionType: "sale",
     price: 950, priceUnit: "للكيس 50 كغ", quantity: 800, quantityUnit: "كيس", minimumOrder: 20, brand: "GICA",
     location: { wilayaCode: "05", wilayaName: "باتنة", commune: "باتنة", locality: "المنطقة الصناعية" }, sellerType: "wholesaler", sellerLabel: "تاجر جملة",
     delivery: { available: true, cost: null, scope: "باتنة والولايات المجاورة حسب الكمية" }, negotiable: true,
@@ -16,7 +16,7 @@ export const marketItems: MarketItem[] = [
     images: [materialsImage, constructionImage], isFeatured: true, publishedAt: "2026-12-22",
   },
   {
-    id: "MK-10002", title: "حديد تسليح بأقطار مختلفة", category: "basic-materials", condition: "new", transactionType: "sale",
+    id: "MK-10002", title: "حديد تسليح بأقطار مختلفة", category: "basic-materials", taxonomyTypeId: "reinforcement-steel", taxonomyItemId: "rebar-ribbed", condition: "new", transactionType: "sale",
     price: 14800, priceUnit: "للقنطار", quantity: 120, quantityUnit: "قنطار", minimumOrder: 5, brand: "منتج محلي",
     location: { wilayaCode: "16", wilayaName: "الجزائر", commune: "الدار البيضاء" }, sellerType: "retailer", sellerLabel: "موزع مواد بناء",
     delivery: { available: true, cost: null, scope: "الجزائر وضواحيها" }, negotiable: true,
