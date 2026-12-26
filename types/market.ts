@@ -22,7 +22,7 @@ export interface MarketItem {
   minimumOrder?: number;
   brand?: string;
   model?: string;
-  location: { wilayaCode: string; commune: string; locality?: string };
+  location: { wilayaCode: string; wilayaName: string; commune: string; locality?: string };
   sellerType: SellerType;
   sellerLabel: string;
   delivery: { available: boolean; cost?: number | null; scope?: string };
