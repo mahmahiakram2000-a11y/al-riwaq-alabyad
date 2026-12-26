@@ -8,11 +8,12 @@ export interface MarketDraftValidationInput {
   minimumOrder: string;
   delivery: boolean;
   deliveryCost: string;
+  rentable?: boolean;
 }
 
 export function validateMarketDraft(input: MarketDraftValidationInput): string | null {
-  if (input.transaction === "rent" && input.category !== "tools") {
-    return "الكراء متاح في قسم الأدوات والعتاد الصغير فقط.";
+  if (input.transaction === "rent" && (input.category !== "tools" || input.rentable !== true)) {
+    return "الكراء متاح فقط لأنواع الأدوات والعتاد المؤهلة للكراء.";
   }
 
   const price = Number(input.price);
