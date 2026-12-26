@@ -24,7 +24,6 @@ const glossaryStructuredData = {
     name: arabic,
     alternateName: french,
     description: definition,
-    inDefinedTermSet: "https://al-riwaq-alabyad.vercel.app/encyclopedia/glossary",
   })),
 };
 
