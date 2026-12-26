@@ -40,7 +40,7 @@ export function SiteHeader() {
             ))}
           </nav>
         </details>
-        <Link href="/publish-property" className="rounded-xl border border-[#2C8174] bg-[#176B65] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#10544F]">انشر إعلانك</Link>
+        <Link href="/publish" className="rounded-xl border border-[#2C8174] bg-[#176B65] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#10544F]">انشر إعلانك</Link>
       </div>
     </header>
   );
