@@ -84,11 +84,13 @@ export const partnerSections: PartnerSection[] = [
 ["الرافعة السلية التلسكوبية","Nacelle élévatrice télescopique"],
 ["الرافعة السلية المفصلية","Nacelle élévatrice articulée"],
 ["الرافعة الشوكية الأرضية","Chariot élévateur frontal (Clark)"],
+["الرافعة الشوكية التلسكوبية","Chariot télescopique (Manitou)"],
 ["الشاحنة القلابة","Camion-benne"],
 ["شاحنة خلط الخرسانة","Camion malaxeur à béton (Toupie)"],
 ["شاحنة ضخ الخرسانة","Camion pompe à béton"],
 ["شاحنة الصهريج (مياه)","Camion-citerne (eau)"],
-["شاحنة الصهريج (وقود)","Camion-citerne (carburant)"]
+["شاحنة الصهريج (وقود)","Camion-citerne (carburant)"],
+["محطة خلط الخرسانة","Centrale à béton"]
 ])}
 ];
 export const totalPartnerSpecialties = partnerSections.reduce((n,s)=>n+s.specialties.length,0);
