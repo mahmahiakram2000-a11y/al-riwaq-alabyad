@@ -30,6 +30,7 @@ export function PartnerRegistrationForm() {
   const [phone,setPhone] = useState("");
   const [publicPhone,setPublicPhone] = useState(false);
   const [images,setImages] = useState<DraftImage[]>([]);
+  const [replaceIndex,setReplaceIndex] = useState<number|null>(null);
   const [preview,setPreview] = useState(false);
   const [notice,setNotice] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -39,6 +40,15 @@ export function PartnerRegistrationForm() {
   useEffect(()=>()=>{urls.current.forEach((url)=>URL.revokeObjectURL(url));urls.current.clear();},[]);
   const addImages=(event:ChangeEvent<HTMLInputElement>)=>{
     const files=Array.from(event.target.files??[]);
+    if(replaceIndex!==null){
+      const file=files[0];const index=replaceIndex;setReplaceIndex(null);
+      if(file&&["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size<=5*1024*1024){
+        const old=images[index];if(old){URL.revokeObjectURL(old.url);urls.current.delete(old.url);}
+        const url=URL.createObjectURL(file);urls.current.add(url);
+        setImages((current)=>current.map((item,i)=>i===index?{file,url}:item));setNotice("");
+      }else if(file){setNotice("الصورة غير مقبولة. استخدم JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميغابايت.");}
+      event.target.value="";return;
+    }
     const added:DraftImage[]=[];
     for(const file of files){
       if(images.length+added.length>=6) break;
@@ -87,7 +97,7 @@ export function PartnerRegistrationForm() {
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-black text-[#214632]">3. صور النشاط والأعمال</h2><span className="text-xs font-bold text-[#718176]">{images.length} / 6 صور</span></div>
       <p className="mt-2 text-sm leading-7 text-[#68796D]">أرفق صوراً للأعمال المنجزة أو الورشات أو المعدات أو واجهة المؤسسة. لا ترفق وثائق الهوية أو الملكية أو العقود. JPG وPNG وWEBP، بحد أقصى 5 ميغابايت للصورة.</p>
       <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addImages} className="mt-4 block w-full text-sm file:ml-3 file:rounded-lg file:border-0 file:bg-[#EAF2EC] file:px-4 file:py-2 file:font-bold file:text-[#285C49]"/>
-      {images.length?<div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{images.map((image,index)=><div key={image.url} className="overflow-hidden rounded-xl border border-[#D5E0D8] bg-[#F8FAF8]"><img src={image.url} alt={"صورة النشاط "+(index+1)} className="h-36 w-full object-cover"/><div className="flex items-center justify-between gap-2 p-2"><span className="text-xs font-bold text-[#53675B]">{index===0?"الصورة الرئيسية":"صورة "+(index+1)}</span><button type="button" onClick={()=>removeImage(index)} className="rounded-lg border border-[#E6C7C4] px-2 py-1 text-xs font-bold text-[#9B4640]">حذف</button></div></div>)}</div>:<div className="mt-4 rounded-xl border border-dashed border-[#BFCFC4] bg-[#F8FAF8] p-6 text-center text-sm text-[#7A887E]">لم تتم إضافة صور بعد.</div>}
+      {images.length?<div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{images.map((image,index)=><div key={image.url} className="overflow-hidden rounded-xl border border-[#D5E0D8] bg-[#F8FAF8]"><img src={image.url} alt={"صورة النشاط "+(index+1)} className="h-36 w-full object-cover"/><div className="flex items-center justify-between gap-2 p-2"><span className="text-xs font-bold text-[#53675B]">{index===0?"الصورة الرئيسية":"صورة "+(index+1)}</span><div className="flex gap-1"><button type="button" onClick={()=>{setReplaceIndex(index);fileInput.current?.click();}} className="rounded-lg border border-[#BFCFC4] px-2 py-1 text-xs font-bold text-[#285C49]">استبدال</button><button type="button" onClick={()=>removeImage(index)} className="rounded-lg border border-[#E6C7C4] px-2 py-1 text-xs font-bold text-[#9B4640]">حذف</button></div></div></div>)}</div>:<div className="mt-4 rounded-xl border border-dashed border-[#BFCFC4] bg-[#F8FAF8] p-6 text-center text-sm text-[#7A887E]">لم تتم إضافة صور بعد.</div>}
     </section>
     <section className="rounded-2xl border-2 border-[#C8D8CD] bg-white p-5 shadow-sm md:p-7">
       <h2 className="text-lg font-black text-[#214632]">4. معلومات التواصل</h2>
@@ -99,7 +109,7 @@ export function PartnerRegistrationForm() {
     <button type="submit" className="min-h-13 w-full rounded-xl border border-[#2C7156] bg-[#236047] px-6 py-4 text-sm font-extrabold text-white shadow-md transition hover:bg-[#194B38]">معاينة الملف المهني قبل الإرسال</button>
     {preview?<section className="space-y-5 rounded-2xl border-2 border-[#34765A] bg-[#F8FBF8] p-5 shadow-lg md:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-black text-[#214632]">معاينة الملف المهني</h2><span className="rounded-full border border-[#B9D7C2] bg-[#EDF6EF] px-3 py-1 text-xs font-extrabold text-[#286344]">معاينة محلية</span></div>
-      <div className="grid gap-3 sm:grid-cols-2"><p><strong>القسم:</strong> {section.title}</p><p><strong>التخصص:</strong> {specialty}</p><p><strong>الاسم:</strong> {contact}</p>{organization?<p><strong>المؤسسة:</strong> {organization}</p>:null}<p><strong>الموقع:</strong> {province?.name}، {province?.communes.find((item)=>item.code===commune)?.name}</p><p><strong>الهاتف:</strong> {publicPhone?phone:"غير معروض للزوار"}</p>{experience?<p><strong>الخبرة:</strong> {experience} سنة</p>:null}</div>
+      <div className="grid gap-3 sm:grid-cols-2"><p><strong>الصفة:</strong> {kind==="individual"?"مهني مستقل":kind==="company"?"مؤسسة أو مكتب":kind==="contractor"?"مقاول أو مؤسسة إنجاز":"مؤسسة آليات ومعدات"}</p><p><strong>القسم:</strong> {section.title}</p><p><strong>التخصص:</strong> {specialty}</p><p><strong>الاسم:</strong> {contact}</p>{organization?<p><strong>المؤسسة:</strong> {organization}</p>:null}<p><strong>الموقع:</strong> {province?.name}، {province?.communes.find((item)=>item.code===commune)?.name}</p><p><strong>الهاتف:</strong> {publicPhone?phone:"غير معروض للزوار"}</p>{experience?<p><strong>الخبرة:</strong> {experience} سنة</p>:null}{qualification?<p><strong>المؤهل:</strong> {qualification}</p>:null}</div>
       <div><strong>نطاق العمل:</strong><p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-[#53675B]">{coverage}</p></div><div><strong>نبذة النشاط:</strong><p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-[#53675B]">{description}</p></div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{images.map((image,index)=><img key={image.url} src={image.url} alt={"معاينة صورة "+(index+1)} className="h-36 w-full rounded-xl border border-[#D5E0D8] object-cover"/>)}</div>
       <p className="rounded-xl border border-[#D8CBAA] bg-[#FBF8EF] p-4 text-xs leading-7 text-[#74684D]">هذه المعاينة لا ترسل الطلب ولا تحفظه. الإرسال الفعلي ورفع الصور وربط الملف بلوحة الإدارة ستتم إضافتها في المرحلة الوظيفية.</p>
