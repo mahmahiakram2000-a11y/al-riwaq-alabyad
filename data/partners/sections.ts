@@ -4,26 +4,95 @@ export type PartnerSection = { slug: string; number: string; title: string; fren
 const make = (items: [string,string][]): PartnerSpecialty[] => items.map(([ar,fr],i)=>({slug:String(i+1).padStart(2,"0")+"-"+i,ar,fr}));
 
 export const partnerSections: PartnerSection[] = [
-{number:"01",slug:"legal-real-estate",title:"الإجراءات القانونية والعقارية",french:"Procédures Juridiques & Foncières",description:"يجمع هذا القسم الكفاءات المهنية المساندة للجوانب الإدارية والمالية والقانونية والتنظيمية للمشاريع العقارية، من التسيير والمحاسبة والتمويل إلى الإجراءات العقارية والجودة واللوجستيك والسلامة المهنية.",specialties:make([
-["مسير","Gérant"],["مسير موقع البناء","Gérant de chantier"],["محاسب مالي","Comptable financier"],["مختص في الضرائب والرسوم والنفقات العقارية","Spécialiste en fiscalité, taxes et charges immobilières"],["مختص في التمويل والقروض والتأمين","Spécialiste en financement, crédits et assurance"],["مختص في القانون العقاري والإجراءات","Spécialiste en droit foncier et procédures"],["مختص في الجودة والمراقبة","Contrôleur / Spécialiste qualité et suivi"],["مختص في اللوجستيك والتموين","Spécialiste en logistique et approvisionnement"],["مختص في السلامة المهنية","Préventionniste / Spécialiste HSE"]
+{number:"01",slug:"legal-real-estate",title:"قسم التسيير الإداري والمالي",french:"Département de gestion administrative et financière",description:"يضم هذا القسم التخصصات المسؤولة عن قيادة وتنظيم المشاريع العقارية ومؤسسات البناء من الناحية الإدارية والمالية والقانونية، بدءاً من تسيير الشركات والورشات والمحاسبة، وصولاً إلى الضرائب والتمويل والتأمين والإجراءات العقارية.",specialties:make([
+["تسيير مؤسسة أو شركة للبناء","Gestion d'entreprise ou société de construction"],
+["تسيير موقع البناء","Gestion de chantier"],
+["المحاسبة المالية","Comptabilité financière"],
+["الضرائب والرسوم والنفقات العقارية","Fiscalité, taxes et charges immobilières"],
+["التمويل والقروض والتأمين","Financement, crédits et assurance"],
+["القانون العقاري والإجراءات","Droit foncier et procédures"]
 ])},
-{number:"02",slug:"contractors",title:"المقاولون",french:"Entrepreneurs",description:"يضم المقاولين والمؤسسات المتخصصة في إنجاز الأشغال العمومية والخاصة والأشغال المتخصصة أو الثانوية، بما يتيح لأصحاب المشاريع الوصول إلى الجهة المنفذة المناسبة لطبيعة الأشغال.",specialties:make([
-["مقاول الأشغال العمومية","Entrepreneur de travaux publics"],["مقاول الأشغال الخاصة","Entrepreneur de travaux spéciaux"],["مقاول الأشغال المتخصصة أو الثانوية","Entrepreneur de travaux spécialisés / secondaires (CET — Corps d'État Techniques)"]
+{number:"02",slug:"field-supervision-safety",title:"قسم المتابعة الميدانية والسلامة المهنية",french:"Département du suivi terrain et sécurité professionnelle",description:"يُعنى هذا القسم بالتخصصات التي تضمن حسن سير الأشغال داخل مواقع البناء، من خلال الإشراف الميداني ومتابعة التنفيذ على أرض الواقع، ومراقبة الجودة، وتنظيم اللوجستيك والتموين، إلى جانب الإسعافات الأولية والطب المهني والسلامة المهنية والحراسة الأمنية.",specialties:make([
+["الإشراف الميداني","Supervision et suivi de terrain"],
+["الجودة والمراقبة","Qualité, contrôle et suivi"],
+["اللوجستيك والتموين","Logistique et approvisionnement"],
+["الإسعافات الأولية والطب المهني في مواقع البناء","Premiers secours et médecine du travail sur chantier"],
+["السلامة المهنية","Prévention et sécurité HSE (Hygiène, Sécurité, Environnement)"],
+["الحراسة الأمنية","Sécurité et gardiennage"]
 ])},
-{number:"03",slug:"engineers-studies",title:"المهندسون ومكاتب الدراسات",french:"Ingénieurs & Bureaux d’Études",description:"يجمع هذا القسم المهندسين ومكاتب الدراسات المكلفة بالتصميم والدراسات الفنية والتحليل والتخطيط، بما يرافق المشروع من مرحلة التصور إلى إعداد الحلول والمخططات التقنية.",specialties:make([
-["مهندس معماري","Architecte"],["مهندس مدني","Ingénieur en génie civil"],["مهندس جيوتقني","Ingénieur géotechnicien"],["مهندس طوبوغرافي","Ingénieur topographe"],["تخطيط العمل في موقع البناء","Planification de chantier / Engineering planning"],["مهندس كهروميكانيكي","Ingénieur électromécanicien"],["مكتب دراسات","Bureau d'études techniques (BET)"],["مصمم داخلي","Architecte d'intérieur / Designer d'intérieur"],["تخصصات هندسية أخرى","Autres spécialités d'ingénierie"]
+{number:"03",slug:"contractors",title:"قسم المقاولات والمؤسسات المنفذة",french:"Département des entrepreneurs et entreprises exécutantes",description:"يجمع هذا القسم مختلف فئات المقاولات والمؤسسات المؤهلة لإنجاز المشاريع على أرض الواقع، سواء تعلّق الأمر بالأشغال العمومية الكبرى، أو الأشغال الخاصة، أو الأشغال المتخصصة والثانوية (CET)، ويشمل هذا الأخير المؤسسات التي تنفذ حصصاً تقنية أو تخصصية من المشروع، وليس المقاولات الصغيرة فقط.",specialties:make([
+["مقاولات الأشغال العمومية","Travaux publics"],
+["مقاولات الأشغال الخاصة","Travaux spéciaux"],
+["مقاولات الأشغال المتخصصة أو الثانوية (CET)","Travaux spécialisés ou secondaires (CET — Corps d'État Techniques)"]
 ])},
-{number:"04",slug:"construction-works",title:"أشغال البناء والتنفيذ المعماري",french:"Travaux de Construction & Exécution Architecturale",description:"يجمع عمال البناء والحرفيين وفرق التنفيذ المعماري المكلفة بأعمال البناء والخرسانة والتسليح والعزل والجبس والطلاء والتلحيم والهدم والثقب، وفق طبيعة كل ورشة.",specialties:make([
-["عامل متعدد المهام","Ouvrier polyvalent"],["عامل بناء معماري","Maçon / Ouvrier du bâtiment"],["عامل القوالب الخرسانية","Coffreur / Coffreur-bancheur"],["عامل حديد التسليح","Ferrailleur"],["عامل تطبيق العزل","Étancheur / Isolateur"],["عامل الأسقف المستعارة","Plaquiste / Poseur de faux plafonds"],["عامل الطلاء المعماري","Peintre en bâtiment"],["عامل التلحيم المعماري","Soudeur métallier / Ferronnier"],["عامل التكسير والهدم والثقب","Démolisseur / Foreur-carotteur"]
+{number:"04",slug:"engineers-studies",title:"قسم الهندسة ومكاتب الدراسات",french:"Département d'ingénierie et bureaux d'études",description:"يشمل هذا القسم التخصصات الهندسية والفنية المسؤولة عن تصميم المشاريع ودراستها والتخطيط لها، من الهندسة المعمارية والمدنية والجيوتقنية والطوبوغرافية، إلى هندسة التخطيط والكهروميكانيك ومكاتب الدراسات والتصميم الداخلي.",specialties:make([
+["الهندسة المعمارية","Architecture"],
+["الهندسة المدنية","Génie civil"],
+["الهندسة الجيوتقنية","Géotechnique"],
+["الهندسة الطوبوغرافية","Topographie"],
+["هندسة التخطيط","Planification de chantier / Engineering planning"],
+["الهندسة الكهروميكانيكية","Électromécanique"],
+["مكتب دراسات","Bureau d'études techniques (BET)"],
+["التصميم الداخلي","Architecture d'intérieur / Design d'intérieur"],
+["تخصص هندسي آخر","Autre spécialité d'ingénierie"]
 ])},
-{number:"05",slug:"installations-equipment",title:"التركيبات والتجهيزات",french:"Installations & Équipements",description:"يختص هذا القسم بأعمال تركيب وتجهيز العناصر المعمارية والتكميلية داخل المباني وخارجها، من الأبواب والنوافذ والواجهات إلى الأسقف القرميدية وأبواب المرائب وتجهيز المطابخ ومساحات التخزين.",specialties:make([
-["تركيب الأبواب والنوافذ","Pose de portes et fenêtres (Menuiserie)"],["تركيب الواجهات الخارجية","Pose de façades / Façadier"],["تركيب الأسقف القرميدية","Couvreur / Pose de toitures en tuiles"],["تركيب أبواب الكراجات","Installation de portes de garage"],["تركيب المطابخ والمخازن","Agencement de cuisines et espaces de rangement"]
+{number:"05",slug:"construction-works",title:"قسم البناء والتنفيذ المعماري",french:"Département de construction et exécution architecturale",description:"يختص هذا القسم بالأعمال الميدانية المباشرة لتشييد المباني وتنفيذها، بدءاً من البناء المعماري والقوالب الخرسانية وحديد التسليح والعزل، وصولاً إلى الأسقف المستعارة والطلاء والتلحيم وأعمال التكسير والهدم والثقب.",specialties:make([
+["أعمال متعددة المهام","Travaux polyvalents"],
+["أعمال البناء المعماري","Maçonnerie"],
+["أعمال القوالب الخرسانية","Coffrage"],
+["أعمال حديد التسليح","Ferraillage"],
+["أعمال تطبيق العزل","Étanchéité et isolation"],
+["أعمال الأسقف المستعارة","Faux plafonds / Placoplâtre"],
+["أعمال الطلاء المعماري","Peinture en bâtiment"],
+["أعمال التلحيم المعماري","Soudure métallique"],
+["أعمال التكسير والهدم والثقب","Démolition et forage-carottage"]
 ])},
-{number:"06",slug:"technical-systems",title:"الأنظمة التقنية",french:"Systèmes Techniques",description:"يجمع هذا القسم المختصين في تصميم وتركيب وصيانة الأنظمة التقنية للمباني والمنشآت، بما يشمل المياه والتدفئة والتكييف والتهوية والكهرباء والتيار الضعيف والسلامة من الحرائق وغيرها.",specialties:make([
-["أنظمة السباكة والتدفئة المركزية","Plomberie et chauffage central"],["أنظمة التكييف والتبريد المركزي","Climatisation et refroidissement centralisé (CVC)"],["أنظمة التهوية ومعالجة الهواء","Ventilation et traitement de l'air"],["أنظمة الإضاءة والكهرباء المعمارية","Éclairage et électricité du bâtiment"],["أنظمة التيار الضعيف","Courants faibles (réseaux, sécurité, télécoms)"],["أنظمة إطفاء الحرائق","Systèmes de lutte contre l'incendie (SSI / Désenfumage)"],["أنظمة تخصصات أخرى","Autres systèmes techniques"]
+{number:"06",slug:"installations-equipment",title:"قسم التركيبات والتجهيزات",french:"Département des installations et équipements",description:"يضم هذا القسم أعمال تركيب وتجهيز العناصر المعمارية والتكميلية داخل المباني وخارجها، بما يشمل الأبواب والنوافذ، والواجهات الخارجية، والأسقف القرميدية، وأبواب الكراجات، وتجهيز المطابخ والمخازن.",specialties:make([
+["تركيب الأبواب والنوافذ","Pose de portes et fenêtres (Menuiserie)"],
+["تركيب الواجهات الخارجية","Pose de façades"],
+["تركيب الأسقف القرميدية","Pose de toitures en tuiles"],
+["تركيب أبواب الكراجات","Installation de portes de garage"],
+["تركيب المطابخ والمخازن","Agencement de cuisines et espaces de rangement"]
 ])},
-{number:"07",slug:"heavy-equipment",title:"الآليات الثقيلة",french:"Engins Lourds & Matériels de Chantier",description:"مساحة لعرض الآليات ومعدات الورشات للبيع أو الإيجار بمعلومات مستقلة لكل آلية. أما المشغلون فيظهرون في دليل موحد لكل عامل، مع بيان جميع أنواع الآليات التي يستطيع تشغيلها. وتشمل الخدمات المرتبطة كذلك الصيانة وقطع الغيار والملحقات.",specialties:make([
-["الحفر والتسوية والردم","Terrassement, nivellement et compactage"],["الرفع والمناولة في الورشات","Levage et manutention"],["النقل والخرسانة ومحطات الخلط","Transport, bétonnage et centrales"],["الآليات الإضافية وتجهيزات الأشغال","Engins complémentaires & équipements de chantier"],["مشغلو الآليات الثقيلة","Conducteurs / Opérateurs d'engins lourds"],["صيانة وإصلاح الآليات الثقيلة","Mécanique & maintenance des engins"],["الهيدروليك والكهرباء الصناعية للآليات","Hydraulique & électromécanique d'engins"],["التفتيش التقني ومراقبة السلامة","Contrôle technique & inspection VGP"],["كراء الآليات مع أو دون مشغل","Location d'engins avec ou sans chauffeur"],["موردو الملحقات وقطع الغيار","Fournisseurs d'accessoires & pièces détachées"]
+{number:"07",slug:"technical-systems",title:"قسم الأنظمة التقنية والتجهيزات الهندسية",french:"Département des systèmes techniques et équipements du bâtiment",description:"يُغطي هذا القسم الأنظمة التقنية الحيوية التي تضمن كفاءة المنشآت وراحتها وأمانها، مثل السباكة والتدفئة المركزية، والتكييف والتبريد، والتهوية، والإضاءة والكهرباء المعمارية، والتيار الضعيف، وأنظمة إطفاء الحرائق.",specialties:make([
+["أنظمة السباكة والتدفئة المركزية","Plomberie et chauffage central"],
+["أنظمة التكييف والتبريد المركزي","Climatisation et refroidissement centralisé (CVC)"],
+["أنظمة التهوية ومعالجة الهواء","Ventilation et traitement de l'air"],
+["أنظمة الإضاءة والكهرباء المعمارية","Éclairage et électricité du bâtiment"],
+["أنظمة التيار الضعيف","Courants faibles (réseaux, sécurité, télécoms)"],
+["أنظمة إطفاء الحرائق","Systèmes de lutte contre l'incendie (SSI / Désenfumage)"],
+["أنظمة أو تخصصات تقنية أخرى","Autres systèmes techniques"]
+])},
+{number:"08",slug:"heavy-equipment",title:"قسم الآليات الثقيلة",french:"Département des engins lourds",description:"يجمع هذا القسم مختلف الآليات والمعدات الثقيلة المستخدمة في الحفر والتسوية والرفع والنقل والخرسانة والأساسات والطرقات، إضافة إلى الخدمات المرتبطة بها من تشغيل وصيانة وتوريد ملحقات وقطع غيار وفحص تقني.",specialties:make([
+["الحفارة الهيدروليكية","Pelle hydraulique"],
+["الجرافة","Bulldozer"],
+["غرافة التحميل","Chargeuse sur pneus"],
+["غرافة الذراع الخلفي","Chargeuse-pelleteuse"],
+["آلية تسوية التربة","Niveleuse"],
+["المدحلة / آلية دك التربة","Compacteur / Rouleau compacteur"],
+["آلية دك الخوازيق","Engin de fonçage de pieux / Mouton de battage"],
+["آلية حفر الخنادق أو الحفر الموجه","Trancheuse / Foreuse directionnelle"],
+["الرافعة البرجية","Grue à tour"],
+["الرافعة الخطافية التلسكوبية","Grue mobile télescopique"],
+["الرافعة السلية التلسكوبية","Nacelle élévatrice télescopique"],
+["الرافعة السلية المفصلية","Nacelle élévatrice articulée"],
+["الرافعة الشوكية التلسكوبية","Chariot télescopique"],
+["الرافعة الشوكية الأرضية","Chariot élévateur frontal (Clark)"],
+["الشاحنة القلابة","Camion-benne"],
+["شاحنة خلط الخرسانة","Camion malaxeur à béton (Toupie)"],
+["شاحنة ضخ الخرسانة","Camion pompe à béton"],
+["محطة خلط الخرسانة","Centrale à béton"],
+["شاحنة تحميل الآليات الثقيلة ونقلها","Porte-engin / Porte-char"],
+["شاحنة الصهريج (مياه)","Camion-citerne (eau)"],
+["شاحنة الصهريج (وقود)","Camion-citerne (carburant)"],
+["آلية الحفر للآبار والأساسات العميقة","Foreuse de fondations / Sondeuse"],
+["آلية قشط وفرش الإسفلت","Finisseur d'enrobé / Raboteuse"],
+["مطرقة هيدروليكية مركّبة على الحفارة","BRH (Brise-Roche Hydraulique)"],
+["تشغيل الآليات الثقيلة","Conduite et exploitation d'engins lourds"],
+["صيانة وإصلاح الآليات الثقيلة","Maintenance et réparation d'engins"],
+["توريد ملحقات الآليات وقطع الغيار","Fourniture d'accessoires et pièces détachées"],
+["الهيدروليك والكهرباء الصناعية للآليات","Hydraulique et électromécanique d'engins"],
+["السلامة والتفتيش التقني للآليات","Contrôle technique et inspection VGP"]
 ])}
 ];
 export const totalPartnerSpecialties = partnerSections.reduce((n,s)=>n+s.specialties.length,0);
