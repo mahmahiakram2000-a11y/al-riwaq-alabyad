@@ -41,7 +41,7 @@ export default async function MarketItemPage({ params }: { params: Promise<{ id:
                 <p><strong>البائع:</strong> {SELLER_LABELS[item.sellerType]}</p>
                 <p><strong>الكمية:</strong> {item.quantity ?? "حسب المتوفر"} {item.quantityUnit ?? ""}</p>
                 {item.minimumOrder ? <p><strong>الحد الأدنى للطلب:</strong> {item.minimumOrder}</p> : null}
-                <p><strong>الموقع:</strong> {item.location.commune}</p>
+                <p><strong>الموقع:</strong> {item.location.commune}، {item.location.wilayaName}</p>
                 <p><strong>التوصيل:</strong> {item.delivery.available ? item.delivery.scope ?? "متاح حسب الاتفاق" : "غير متاح"}</p>
                 {item.delivery.cost ? <p><strong>تكلفة التوصيل المعلنة:</strong> {new Intl.NumberFormat("ar-DZ").format(item.delivery.cost)} دج</p> : null}
               </div>
