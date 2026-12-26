@@ -298,6 +298,7 @@ export const TECHNICAL_EQUIPMENT_TYPES: MarketTaxonomyType[] = [
 
 export const MARKET_TAXONOMY: Partial<Record<MarketCategory, MarketTaxonomyType[]>> = {
   "basic-materials": BASIC_MATERIAL_TYPES,
+  finishing: FINISHING_TYPES,
   "technical-equipment": TECHNICAL_EQUIPMENT_TYPES,
 };
 
