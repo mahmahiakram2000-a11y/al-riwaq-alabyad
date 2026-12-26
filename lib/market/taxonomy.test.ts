@@ -40,10 +40,10 @@ test("taxonomy item lookup resolves only items under their owning type", () => {
   assert.equal(getMarketItem("finishing", "paints-gypsum-coatings", "floor-ceramic-tiles"), undefined);
 });
 
-test("rental taxonomy is not enabled for materials or finishing", () => {
+test("rental taxonomy stays disabled outside the tools category", () => {
   assert.equal(getMarketTypes("basic-materials").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
   assert.equal(getMarketTypes("finishing").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
-  assert.deepEqual(getMarketTypes("tools"), []);
+  assert.ok(getMarketTypes("tools").length > 0);
 });
 
 test("technical equipment exposes five complete types", () => {
