@@ -210,7 +210,7 @@ export default function HomePage() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <article className="faq-card rounded-[24px] border border-[#C7D4DE] bg-white p-6 shadow-md"><h3 className="text-base font-black text-[#173A4A]">كيف أتواصل مع المعلن أو المهني؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">عبر بيانات التواصل المعروضة في كل إعلان أو بطاقة مهنية.</p></article>
-          <article className="rounded-[24px] border border-[#D7E0E7] bg-white p-6 shadow-sm"><h3 className="text-base font-black text-[#173A4A]">هل يمكنني نشر إعلان؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">نعم، عبر زر «انشر إعلانك» أعلى الصفحة.</p></article>
+          <article className="rounded-[24px] border border-[#D7E0E7] bg-white p-6 shadow-sm"><h3 className="text-base font-black text-[#173A4A]">هل يمكنني نشر إعلان؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">نعم، عبر زر «انشر إعلانك» أعلى الصفحة، ثم اختر المجال المناسب لإعلانك.</p></article>
           <article className="rounded-[24px] border border-[#D7E0E7] bg-white p-6 shadow-sm"><h3 className="text-base font-black text-[#173A4A]">كيف أضيف نشاطي المهني؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">عبر زر «أضف نشاطك المهني» في الأسفل.</p></article>
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-[#173A4A] p-6 text-white">
@@ -235,7 +235,7 @@ export default function HomePage() {
       <section id="about" className="about-panel border-y border-[#D8E0E7]">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 md:grid-cols-[1fr_auto] md:items-center">
           <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من نحن</p><h2 className="mt-3 text-2xl font-black text-[#173A4A]">الرواق الأبيض للترقية العقارية</h2><p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">منصة عقارية جزائرية تجمع الفرص والمعرفة، وتقرّب بين المواطن والمستثمر والمهني عبر فضاء رقمي منظم للعقار والبناء.</p></div>
-          <a href="/publish-property" className="rounded-full border border-[#176B65]/30 bg-[#E9F3F1] px-6 py-3.5 text-sm font-black text-[#145A55]">قدّم طلب نشر عقارك</a>
+          <a href="/publish" className="rounded-full border border-[#176B65]/30 bg-[#E9F3F1] px-6 py-3.5 text-sm font-black text-[#145A55]">انتقل إلى بوابة نشر الإعلانات</a>
         </div>
       </section>
 
