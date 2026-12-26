@@ -1,0 +1,141 @@
+import type { MarketCategory } from "@/types/market";
+
+export interface MarketTaxonomyItem {
+  id: string;
+  title: string;
+  french?: string;
+  keywords?: string[];
+}
+
+export interface MarketTaxonomyType {
+  id: string;
+  title: string;
+  french: string;
+  description: string;
+  items: MarketTaxonomyItem[];
+}
+
+export const BASIC_MATERIAL_TYPES: MarketTaxonomyType[] = [
+  {
+    id: "binders-foundations",
+    title: "مواد الربط والأساسات",
+    french: "Liants & Matériaux de Fondation",
+    description: "الإسمنت والجير وإضافات الخرسانة ومواد المعالجة.",
+    items: [
+      { id: "cement-grey", title: "الإسمنت العادي", french: "Ciment Gris", keywords: ["إسمنت رمادي"] },
+      { id: "cement-white", title: "الإسمنت الأبيض", french: "Ciment Blanc" },
+      { id: "cement-sulfate-resistant", title: "الإسمنت المقاوم للكبريتات", french: "Ciment Résistant aux Sulfates" },
+      { id: "cement-rapid-setting", title: "الإسمنت سريع التصلب", french: "Ciment à Prise Rapide" },
+      { id: "lime", title: "الجير المستخدم في البناء", french: "Chaux de Construction" },
+      { id: "concrete-plasticizers", title: "ملدنات الخرسانة", french: "Plastifiants pour Béton" },
+      { id: "concrete-superplasticizers", title: "الملدنات الفائقة", french: "Superplastifiants" },
+      { id: "concrete-accelerators", title: "مسرّعات التصلب", french: "Accélérateurs de Prise" },
+      { id: "concrete-retarders", title: "مبطئات التصلب", french: "Retardateurs de Prise" },
+      { id: "concrete-waterproof-admixtures", title: "إضافات مقاومة نفاذية الماء", french: "Adjuvants Hydrofuges" },
+      { id: "concrete-curing", title: "مواد معالجة وحماية الخرسانة", french: "Produits de Cure & Protection du Béton" },
+    ],
+  },
+  {
+    id: "aggregates-fill",
+    title: "الركام ومواد الردم",
+    french: "Granulats & Matériaux de Remblai",
+    description: "الرمال والحصى والتربة ومواد الردم وطبقات التأسيس.",
+    items: [
+      { id: "sand-fine", title: "الرمل الناعم", french: "Sable Fin" },
+      { id: "sand-coarse", title: "الرمل الخشن", french: "Sable Grossier" },
+      { id: "sand-concrete", title: "رمل الخرسانة", french: "Sable à Béton" },
+      { id: "sand-washed", title: "الرمل المغسول", french: "Sable Lavé" },
+      { id: "gravel-crushed", title: "الحصى المكسر", french: "Gravier Concassé" },
+      { id: "gravel-rounded", title: "الحصى المدحرج", french: "Gravier Roulé" },
+      { id: "gravel-screenings", title: "الحصى بمقاسات مختلفة", french: "Gravillons" },
+      { id: "gravel-coarse", title: "الحصى الكبير", french: "Gros Gravier" },
+      { id: "earth-fill", title: "التراب ومواد الردم", french: "Terre de Remblai" },
+      { id: "tout-venant", title: "مواد الردم المختارة وطبقات التأسيس", french: "Tout-Venant" },
+      { id: "road-base", title: "مواد طبقات الطرق والأساسات", french: "Matériaux de Fondation Routière" },
+      { id: "natural-clay", title: "الطين المخصص للبناء", french: "Argile de Construction" },
+    ],
+  },
+  {
+    id: "reinforcement-steel",
+    title: "حديد التسليح والهياكل المعدنية",
+    french: "Acier pour Armature & Structures Métalliques",
+    description: "حديد التسليح والشبكات والمقاطع والصفائح والهياكل المعدنية.",
+    items: [
+      { id: "rebar-ribbed", title: "حديد التسليح المضلع", french: "Acier HA" },
+      { id: "rebar-smooth", title: "حديد التسليح الأملس", french: "Acier Rond Lisse" },
+      { id: "rebar-mesh", title: "شبكات حديد التسليح الجاهزة", french: "Treillis Soudés" },
+      { id: "steel-rods-wire", title: "قضبان وأسلاك الحديد", french: "Barres & Fils d'Acier" },
+      { id: "steel-ipn-ipe", title: "المقاطع الحديدية IPN وIPE", french: "Profilés IPN & IPE" },
+      { id: "steel-hea-heb-upn", title: "المقاطع الحديدية HEA وHEB وUPN", french: "Profilés HEA, HEB & UPN" },
+      { id: "steel-hollow-sections", title: "المقاطع المعدنية المربعة والمستطيلة", french: "Tubes Carrés & Rectangulaires" },
+      { id: "steel-sheets", title: "الصفائح الحديدية", french: "Tôles en Acier" },
+      { id: "steel-structures", title: "الهياكل المعدنية الإنشائية الجاهزة", french: "Structures Métalliques" },
+    ],
+  },
+  {
+    id: "masonry-wall-materials",
+    title: "مواد الجدران والبناء",
+    french: "Matériaux de Maçonnerie",
+    description: "الآجر والبلوك والطوب واللبن والحجر الطبيعي.",
+    items: [
+      { id: "brick-hollow", title: "الآجر المفرغ", french: "Brique Creuse" },
+      { id: "brick-solid", title: "الآجر المصمت", french: "Brique Pleine" },
+      { id: "brick-insulating", title: "الآجر العازل", french: "Brique Isolante" },
+      { id: "block-concrete-hollow", title: "الطوب الإسمنتي المجوف", french: "Parpaing Creux" },
+      { id: "block-concrete-solid", title: "الطوب الإسمنتي المصمت", french: "Parpaing Plein" },
+      { id: "block-lightweight", title: "الطوب الخفيف", french: "Bloc Léger" },
+      { id: "block-aerated", title: "البلوك الخلوي الخفيف", french: "Béton Cellulaire" },
+      { id: "hourdis", title: "لبنات الهوردي", french: "Hourdis" },
+      { id: "glass-brick", title: "الطوب الزجاجي", french: "Brique de Verre" },
+      { id: "earth-brick", title: "اللبن الترابي", french: "Briques en Terre Crue" },
+      { id: "natural-stone", title: "الحجر الطبيعي للبناء", french: "Pierre Naturelle de Construction" },
+    ],
+  },
+  {
+    id: "concrete-precast",
+    title: "الخرسانة والعناصر الإنشائية الجاهزة",
+    french: "Béton & Éléments Préfabriqués",
+    description: "الخرسانة الجاهزة والعوارض والأعصاب والألواح والعناصر الخرسانية.",
+    items: [
+      { id: "ready-mix-concrete", title: "الخرسانة الجاهزة", french: "Béton Prêt à l'Emploi" },
+      { id: "precast-reinforced-concrete", title: "العناصر الخرسانية المسلحة الجاهزة", french: "Éléments Préfabriqués en Béton Armé" },
+      { id: "concrete-beams", title: "العوارض الخرسانية", french: "Poutres en Béton" },
+      { id: "concrete-joists", title: "الأعصاب الخرسانية للأسقف", french: "Poutrelles" },
+      { id: "precast-slabs", title: "الألواح الخرسانية الجاهزة", french: "Dalles Préfabriquées" },
+      { id: "precast-columns", title: "العناصر الخرسانية المخصصة للأعمدة", french: "Éléments de Poteaux" },
+      { id: "concrete-pipes", title: "الأنابيب الخرسانية", french: "Tuyaux en Béton" },
+      { id: "concrete-inspection-chambers", title: "البالوعات وغرف التفتيش الخرسانية", french: "Regards en Béton" },
+      { id: "precast-barriers", title: "الحواجز والعناصر الخرسانية الجاهزة", french: "Barrières & Éléments Préfabriqués" },
+    ],
+  },
+  {
+    id: "roof-covering",
+    title: "مواد الأسقف والتغطية الإنشائية",
+    french: "Matériaux de Toiture & Couverture",
+    description: "القرميد وألواح التغطية وملحقات تثبيت الأسقف.",
+    items: [
+      { id: "roof-terracotta-tiles", title: "قرميد الطين", french: "Tuiles en Terre Cuite" },
+      { id: "roof-concrete-tiles", title: "قرميد الإسمنت", french: "Tuiles en Béton" },
+      { id: "roof-steel-sheets", title: "ألواح التغطية المعدنية", french: "Bac Acier" },
+      { id: "roof-corrugated-sheets", title: "ألواح التغطية المموجة", french: "Plaques Ondulées" },
+      { id: "roof-translucent-sheets", title: "ألواح تغطية الأسقف الشفافة", french: "Plaques Translucides" },
+      { id: "roof-fixings", title: "ملحقات تثبيت الأسقف", french: "Accessoires de Fixation de Toiture" },
+    ],
+  },
+];
+
+export const MARKET_TAXONOMY: Partial<Record<MarketCategory, MarketTaxonomyType[]>> = {
+  "basic-materials": BASIC_MATERIAL_TYPES,
+};
+
+export function getMarketTypes(category: MarketCategory) {
+  return MARKET_TAXONOMY[category] ?? [];
+}
+
+export function getMarketType(category: MarketCategory, typeId?: string) {
+  return getMarketTypes(category).find((type) => type.id === typeId);
+}
+
+export function getMarketItem(category: MarketCategory, typeId?: string, itemId?: string) {
+  return getMarketType(category, typeId)?.items.find((item) => item.id === itemId);
+}
