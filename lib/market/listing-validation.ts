@@ -9,6 +9,7 @@ export interface MarketDraftValidationInput {
   delivery: boolean;
   deliveryCost: string;
   rentable?: boolean;
+  rentable?: boolean;
 }
 
 export function validateMarketDraft(input: MarketDraftValidationInput): string | null {
