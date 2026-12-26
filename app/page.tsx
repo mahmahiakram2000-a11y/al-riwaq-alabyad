@@ -56,64 +56,19 @@ const jobSlots = [
   { number: "04", title: "فرصة عمل VIP الرابعة", accent: "violet" },
 ];
 
-function getDates() {
-  const now = new Date();
-  const options = { timeZone: "Africa/Algiers" };
-  const gregorian = new Intl.DateTimeFormat("ar-DZ", {
-    ...options,
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(now);
-  let hijri = "التاريخ الهجري";
-  try {
-    hijri = new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura", {
-      ...options,
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(now);
-  } catch {}
-  return { gregorian, hijri };
-}
 
 export const dynamic = "force-dynamic";
 
 export default function HomePage() {
-  const dates = getDates();
-
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <section aria-label="التاريخ وعدد الزوار" className="border-b border-[#D8E0E7] bg-[#E4ECE7]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            <div className="calendar-date-card min-w-[190px] rounded-2xl px-4 py-3">
-              <span className="calendar-date-label block text-xs font-black">التاريخ الميلادي</span>
-              <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.gregorian}</strong>
-            </div>
-            <div className="calendar-date-card min-w-[190px] rounded-2xl px-4 py-3">
-              <span className="calendar-date-label block text-xs font-black">التاريخ الهجري</span>
-              <strong className="calendar-date-value mt-1 block text-base font-black leading-7 sm:text-lg">{dates.hijri}</strong>
-            </div>
-          </div>
-          <div className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#C9D7E1] bg-[#173A4A] px-5 py-3 text-white shadow-sm sm:min-w-[220px]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-xl" aria-hidden="true">◉</span>
-            <span>
-              <span className="block text-xs font-bold text-[#C7DCE7]">عدد الزوار</span>
-              <strong className="mt-1 block text-sm font-extrabold">سيُفعّل قريباً</strong>
-            </span>
-          </div>
-        </div>
-      </section>
-
       <section className="hero-mesh relative isolate overflow-hidden text-white">
         <div className="hero-geometry pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-5 py-20 md:py-28">
-          <div className="max-w-4xl">
+          <div className="mx-auto max-w-5xl text-center">
             <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-[#E8F3F4]">منصة عقارية جزائرية تجمع الفرص والمعرفة</span>
-            <h1 className="mt-7 text-4xl font-black leading-[1.45] sm:text-5xl md:text-6xl">الرواق الأبيض للترقية العقارية</h1>
-            <p className="mx-auto mt-6 max-w-4xl text-center text-lg font-bold leading-9 text-[#E1F0EF] md:text-xl md:leading-10">منصة رقمية متكاملة تجمع العروض العقارية، وشبكة المهنيين، وسوق البناء، والمحتوى المعرفي المتخصص في الجزائر.</p>
-            <p className="mx-auto mt-5 max-w-5xl text-justify text-base leading-9 text-white/90 md:text-lg md:leading-10">توفّر منصة «الرواق الأبيض للترقية العقارية» مساراً رقمياً منظماً يبدأ من اكتشاف العقار المناسب، ويمر بالوصول إلى المهني المؤهل، ويصل إلى الاستفادة من معرفة عقارية موثوقة. وتستند المنصة إلى أربع بوابات موضوعاتية متكاملة: العروض العقارية، والشركاء والمهنيون، وسوق البناء، والموسوعة العقارية؛ بما يخدم المستثمر والمهني والمواطن في قطاع العقار والبناء بالجزائر.</p>
+            <h1 className="mt-7 text-center text-4xl font-black leading-[1.45] sm:text-5xl md:text-6xl">الرواق الأبيض للترقية العقارية</h1>
+            <p className="mx-auto mt-6 max-w-4xl text-center text-lg font-bold leading-9 text-[#E1F0EF] md:text-xl md:leading-10">منصة رقمية متكاملة في الجزائر تجمع بين العروض العقارية، وشبكة المهنيين، وسوق البناء، والموسوعة العقارية؛ لتمنح المستثمر والمهني والمواطن مساراً واضحاً وموثوقاً من اكتشاف العقار إلى إتمام المشروع.</p>
             </div>
         </div>
       </section>

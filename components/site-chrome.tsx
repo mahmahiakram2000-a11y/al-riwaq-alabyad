@@ -19,7 +19,7 @@ function BrandLogo() {
 
 export function SiteHeader() {
   return (
-    <header className="site-header sticky top-0 z-50 border-b border-[#B7C6B8] bg-[#F4F5EF]/95 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
+    <header className="site-header sticky top-0 z-50 border-b border-[#477568] bg-[#153B2E]/98 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
         <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة">
           <BrandLogo />
@@ -40,7 +40,7 @@ export function SiteHeader() {
             ))}
           </nav>
         </details>
-        <Link href="/publish" className="rounded-xl border border-[#2C8174] bg-[#176B65] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#10544F]">انشر إعلانك</Link>
+        <Link href="/publish" className="rounded-xl border border-[#D5BD84] bg-[#D5BD84] px-5 py-3 text-sm font-extrabold text-[#183B30] shadow-md transition hover:-translate-y-0.5 hover:bg-[#E5D4AB]">انشر إعلانك</Link>
       </div>
     </header>
   );

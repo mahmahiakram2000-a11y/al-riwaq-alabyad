@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Roboto, Tajawal } from "next/font/google";
 import "./globals.css";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteInfoBar } from "@/components/site-info-bar";
 
 const arabicFont = Tajawal({ subsets: ["arabic", "latin"], weight: ["400", "500", "700", "800", "900"], variable: "--font-arabic", display: "swap" });
 const latinFont = Roboto({ subsets: ["latin"], weight: ["400", "500", "700", "900"], variable: "--font-latin", display: "swap" });
@@ -19,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={`${arabicFont.variable} ${latinFont.variable}`}><SiteHeader />{children}<SiteFooter /></body>
+      <body className={`${arabicFont.variable} ${latinFont.variable}`}><SiteHeader /><SiteInfoBar />{children}<SiteFooter /></body>
     </html>
   );
 }
