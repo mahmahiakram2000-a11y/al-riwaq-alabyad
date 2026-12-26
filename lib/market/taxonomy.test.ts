@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASIC_MATERIAL_TYPES, FINISHING_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
+import { BASIC_MATERIAL_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -44,4 +44,29 @@ test("rental taxonomy is not enabled for materials or finishing", () => {
   assert.equal(getMarketTypes("basic-materials").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
   assert.equal(getMarketTypes("finishing").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
   assert.deepEqual(getMarketTypes("tools"), []);
+});
+
+test("technical equipment exposes five complete types", () => {
+  assert.equal(TECHNICAL_EQUIPMENT_TYPES.length, 5);
+  assert.deepEqual(getMarketTypes("technical-equipment").map((type) => type.id), [
+    "plumbing-water-networks",
+    "heating-gas-systems",
+    "cooling-air-conditioning-ventilation",
+    "electrical-installations",
+    "solar-energy-systems",
+  ]);
+  assert.ok(TECHNICAL_EQUIPMENT_TYPES.every((type) => type.items.length > 0));
+});
+
+test("type and item identifiers remain unique across the first three sections", () => {
+  const allTypes = [...BASIC_MATERIAL_TYPES, ...FINISHING_TYPES, ...TECHNICAL_EQUIPMENT_TYPES];
+  const typeIds = allTypes.map((type) => type.id);
+  const itemIds = allTypes.flatMap((type) => type.items.map((item) => item.id));
+  assert.equal(new Set(typeIds).size, typeIds.length);
+  assert.equal(new Set(itemIds).size, itemIds.length);
+});
+
+test("technical item lookup stays within its selected type", () => {
+  assert.equal(getMarketItem("technical-equipment", "plumbing-water-networks", "pipe-ppr")?.title, "أنابيب PPR");
+  assert.equal(getMarketItem("technical-equipment", "electrical-installations", "pipe-ppr"), undefined);
 });
