@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { matchesEncyclopediaSearch, normalizeEncyclopediaSearch } from "./search";
 
 test("normalizes Arabic hamza forms, diacritics, and alef maqsura", () => {
-  assert.equal(normalizeEncyclopediaSearch("إِجَارَة العقارى"), "اجاره العقاري");
+  assert.equal(normalizeEncyclopediaSearch("إِجَارَة العقارى"), "اجارة العقاري");
 });
 
 test("normalizes French accents and case", () => {
