@@ -37,7 +37,7 @@ function HeavyEquipmentArt({sp}:{sp:Specialty}){
  const art=HEAVY_ART[sp.fr];
  if(!art) return null;
  const x=art.column*20, y=art.row*(100/3);
- return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art h-[132px] w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:h-[142px] sm:w-[30%]" style={{backgroundImage:"url('/images/partners/heavy-equipment-sprite.png')",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
+ return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art aspect-[40/31] h-auto w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:w-[30%]" style={{backgroundImage:"url('/images/partners/heavy-equipment-atlas.png')",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
 }
 
 function SpecialtyCard({sectionSlug,sp,index,illustrated=false}:{sectionSlug:string;sp:Specialty;index:number;illustrated?:boolean}){
@@ -65,7 +65,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
   <div className="space-y-10">
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">خدمات النقل وتشغيل الآليات وصيانتها</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">خدمات نقل الآليات الثقيلة وتشغيلها وصيانتها، إضافة إلى توفير ملحقاتها وقطع غيارها.</p></div>
-    {renderCards(services,0)}
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{services.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={i} illustrated={Boolean(HEAVY_ART[sp.fr])}/>)}</div>
    </section>
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">الآليات الثقيلة</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">الآليات والمعدات المستخدمة في مواقع العمل، مرتبة حسب طبيعة الاستخدام.</p></div>
