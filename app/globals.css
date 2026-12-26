@@ -684,3 +684,51 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (max-width:639px) {
   .property-quick-link:last-child { grid-column:1 / -1; }
 }
+
+
+/* Partners directory polish — warm canvas, restrained emerald/gold hierarchy. */
+.partners-page { background:#F5F7F5 !important; color:#1F2924 !important; }
+.partners-page .partners-hero {
+  border:1px solid rgba(201,169,106,.35) !important;
+  border-radius:16px !important;
+  background:linear-gradient(135deg,#163E2E 0%,#1E523D 100%) !important;
+  box-shadow:0 8px 24px rgba(15,42,30,.10) !important;
+}
+.partners-page .partners-hero h1 { font-size:clamp(1.85rem,3vw,2.35rem) !important; line-height:1.55 !important; font-weight:800 !important; }
+.partners-page .partners-hero .partners-hero-fr { color:#D9C396 !important; font-size:15px !important; }
+.partners-page .partners-hero p { line-height:1.75 !important; }
+.partners-page .partners-section-card,
+.partners-page .partners-specialty-card {
+  border:1px solid #E2E8E4 !important;
+  border-radius:14px !important;
+  background:#FFFFFF !important;
+  box-shadow:0 4px 14px rgba(15,42,30,.05) !important;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease !important;
+}
+.partners-page .partners-section-card:hover,
+.partners-page .partners-specialty-card:hover {
+  transform:translateY(-3px);
+  border-color:#1E523D !important;
+  box-shadow:0 10px 24px rgba(15,42,30,.10) !important;
+}
+.partners-page .partners-count {
+  background:#EAF3EE !important;
+  color:#163E2E !important;
+  font-weight:700 !important;
+}
+.partners-page .partners-number { color:#B8934A !important; font-size:12px !important; font-weight:700 !important; }
+.partners-page .partners-section-title { color:#1F2924 !important; font-size:20px !important; font-weight:700 !important; line-height:1.7 !important; }
+.partners-page .partners-section-fr { color:#5B6862 !important; font-size:13px !important; font-weight:600 !important; }
+.partners-page .partners-description { color:#5B6862 !important; font-size:14px !important; line-height:1.65 !important; }
+.partners-page .partners-explore { color:#163E2E !important; font-size:14px !important; font-weight:800 !important; }
+.partners-page .partners-specialties-heading { color:#163E2E !important; font-size:23px !important; font-weight:700 !important; }
+.partners-page .partners-specialties-heading::after {
+  content:""; display:block; width:54px; height:3px; margin:9px auto 0;
+  border-radius:99px; background:#B8934A;
+}
+.partners-page .partners-specialty-title { color:#1F2924 !important; font-size:18px !important; font-weight:700 !important; line-height:1.7 !important; }
+.partners-page .partners-specialty-fr { color:#5B6862 !important; font-size:13px !important; font-weight:600 !important; }
+.partners-page .partners-sticky-control { opacity:.78; }
+@media (prefers-reduced-motion:reduce) {
+  .partners-page .partners-section-card,.partners-page .partners-specialty-card { transition:none !important; }
+}
