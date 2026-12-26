@@ -52,3 +52,23 @@ export const MARKET_CATEGORIES: {
   { id: "tools", number: "05", title: "الأدوات والعتاد ومعدات الوقاية", french: "Outillage & Équipements de Chantier", description: "الأدوات اليدوية والكهربائية ومعدات الورشات الصغيرة والسقالات والوقاية. البيع والكراء متاحان للأصناف المؤهلة." },
   { id: "heavy-spare-parts", number: "06", title: "قطع الغيار والملحقات والمواد الاستهلاكية", french: "Pièces de Rechange, Accessoires & Consommables", description: "قطع غيار الآليات ومعدات البناء والملحقات ومواد التثبيت واللصق والاستهلاك." },
 ];
+
+export const CONDITION_LABELS: Record<ProductCondition, string> = {
+  new: "جديد",
+  used: "مستعمل",
+  surplus: "فائض ورشة",
+};
+
+export const TRANSACTION_LABELS: Record<TransactionType, string> = {
+  sale: "للبيع",
+  rent: "للكراء",
+};
+
+export const SELLER_LABELS: Record<SellerType, string> = {
+  wholesaler: "تاجر جملة",
+  retailer: "محل تجاري",
+  factory: "مصنع",
+  importer: "مستورد",
+  individual: "فرد",
+  workshop: "ورشة أو مقاولة",
+};
