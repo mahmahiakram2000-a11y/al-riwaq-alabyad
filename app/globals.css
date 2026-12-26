@@ -789,3 +789,26 @@ button,a { -webkit-tap-highlight-color:transparent; }
   outline: 3px solid #B8934A !important;
   outline-offset: 3px !important;
 }
+
+
+/* Desktop-only contrast correction for partner directory cards. */
+@media (min-width: 1024px) {
+  .partners-page {
+    background: #DCE6DF !important;
+  }
+  .partners-page .partners-section-card,
+  .partners-page .partners-specialty-card {
+    background: #FFFFFF !important;
+    border: 2px solid #9FB5A7 !important;
+    box-shadow: 0 3px 0 rgba(22,62,46,.06), 0 10px 26px rgba(22,62,46,.14), inset 0 1px 0 #FFFFFF !important;
+  }
+  .partners-page .partners-specialty-card {
+    background: #FFFDF8 !important;
+    border-color: #AABBAF !important;
+  }
+  .partners-page .partners-section-card:hover,
+  .partners-page .partners-specialty-card:hover {
+    border-color: #1E523D !important;
+    box-shadow: 0 12px 28px rgba(15,42,30,.20), 0 0 0 1px rgba(30,82,61,.12) !important;
+  }
+}
