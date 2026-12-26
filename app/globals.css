@@ -675,7 +675,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (max-width:767px) {
   .site-info-bar__inner { grid-template-columns:1fr; }
   .site-info-bar__announcement { width:100%; }
-  .site-info-bar__report { justify-self:start; min-width:145px; }
+  .site-info-bar__report { justify-self:end; min-width:145px; }
 }
 @media (min-width:768px) {
   .property-quick-link:last-child { grid-column:span 1; }
