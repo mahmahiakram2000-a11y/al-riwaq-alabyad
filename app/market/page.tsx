@@ -7,7 +7,8 @@ export const metadata = {
   description: "سوق متخصص لمواد البناء والتشطيب والتجهيزات والأدوات وقطع غيار الآليات الثقيلة في الجزائر.",
 };
 
-export default async function MarketPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {\n  const { category: selectedCategory = "" } = await searchParams;
+export default async function MarketPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category: selectedCategory = "" } = await searchParams;
   return (
     <main dir="rtl" className="min-h-screen bg-[#F0F5F1] px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
