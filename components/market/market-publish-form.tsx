@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import algeriaLocations from "@/data/algeria-locations.json";
 import { MARKET_CATEGORIES, SELLER_LABELS } from "@/types/market";
+import { getMarketTypes, getMarketType, getMarketItem } from "@/data/market/taxonomy";
 import type { MarketCategory, ProductCondition, SellerType, TransactionType } from "@/types/market";
 import { validateMarketDraft } from "@/lib/market/listing-validation";
 
@@ -11,6 +12,8 @@ type PreviewImage = { file: File; url: string };
 
 export function MarketPublishForm() {
   const [category, setCategory] = useState<MarketCategory>("basic-materials");
+  const [taxonomyType, setTaxonomyType] = useState("");
+  const [taxonomyItem, setTaxonomyItem] = useState("");
   const [condition, setCondition] = useState<ProductCondition>("new");
   const [transaction, setTransaction] = useState<TransactionType>("sale");
   const [sellerType, setSellerType] = useState<SellerType>("retailer");
@@ -37,12 +40,18 @@ export function MarketPublishForm() {
   const urls = useRef(new Set<string>());
   const fileInput = useRef<HTMLInputElement>(null);
   const selectedWilaya = algeriaLocations.find((item) => item.code === wilaya);
+  const taxonomyTypes = getMarketTypes(category);
+  const taxonomyItems = taxonomyTypes.find((item) => item.id === taxonomyType)?.items ?? [];
+  const selectedType = getMarketType(category, taxonomyType);
+  const selectedItem = getMarketItem(category, taxonomyType, taxonomyItem);
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
   useEffect(() => () => { urls.current.forEach((url) => URL.revokeObjectURL(url)); urls.current.clear(); }, []);
 
   const handleCategory = (value: MarketCategory) => {
     setCategory(value);
+    setTaxonomyType("");
+    setTaxonomyItem("");
     if (value !== "tools") { setTransaction("sale"); setPriceUnit("للوحدة"); setDeposit(""); }
   };
 
@@ -94,6 +103,11 @@ export function MarketPublishForm() {
     event.preventDefault();
     setPreview(false);
 
+    if (category === "basic-materials" && (!taxonomyType || !taxonomyItem)) {
+      setNotice("يرجى تحديد نوع المنتج وصنفه ضمن مواد البناء الأساسية.");
+      return;
+    }
+
     const validationError = validateMarketDraft({
       category,
       transaction,
@@ -119,7 +133,7 @@ export function MarketPublishForm() {
       <section className="rounded-2xl border-2 border-[#C8D8CD] bg-white p-5 shadow-sm md:p-7">
         <h2 className="text-lg font-black text-[#214632]">1. تصنيف الإعلان</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
-          <label className="block"><span className="mb-2 block text-sm font-extrabold">القسم الرئيسي</span><select value={category} onChange={(e) => handleCategory(e.target.value as MarketCategory)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm">{MARKET_CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+          <label className="block"><span className="mb-2 block text-sm font-extrabold">القسم الرئيسي</span><select value={category} onChange={(e) => handleCategory(e.target.value as MarketCategory)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm">{MARKET_CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>{taxonomyTypes.length ? <><label className="block"><span className="mb-2 block text-sm font-extrabold">نوع المنتج</span><select required value={taxonomyType} onChange={(e) => { setTaxonomyType(e.target.value); setTaxonomyItem(""); }} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">اختر النوع</option>{taxonomyTypes.map((item) => <option key={item.id} value={item.id}>{item.title} — {item.french}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-extrabold">صنف المنتج</span><select required disabled={!taxonomyType} value={taxonomyItem} onChange={(e) => setTaxonomyItem(e.target.value)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm disabled:bg-[#EEF2EF]"><option value="">اختر الصنف</option>{taxonomyItems.map((item) => <option key={item.id} value={item.id}>{item.title}{item.french ? ` — ${item.french}` : ""}</option>)}</select></label></> : null}
           <label className="block"><span className="mb-2 block text-sm font-extrabold">نوع المعاملة</span><select value={transaction} onChange={(e) => { setTransaction(e.target.value as TransactionType); setPriceUnit(e.target.value === "rent" ? "لليوم" : "للوحدة"); }} disabled={category !== "tools"} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm disabled:bg-[#EEF2EF]"><option value="sale">للبيع</option>{category === "tools" ? <option value="rent">للكراء</option> : null}</select><span className="mt-1 block text-xs text-[#78867C]">{category === "tools" ? "يمكن بيع أو كراء الأدوات والعتاد الصغير في هذا القسم." : "الكراء متاح في قسم الأدوات والعتاد الصغير فقط."}</span></label>
           <label className="block"><span className="mb-2 block text-sm font-extrabold">حالة المنتج</span><select value={condition} onChange={(e) => setCondition(e.target.value as ProductCondition)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="new">جديد</option><option value="used">مستعمل</option><option value="surplus">فائض ورشة</option></select></label>
           <label className="block"><span className="mb-2 block text-sm font-extrabold">نوع البائع</span><select value={sellerType} onChange={(e) => setSellerType(e.target.value as SellerType)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm">{Object.entries(SELLER_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -166,7 +180,7 @@ export function MarketPublishForm() {
       <section className="rounded-2xl border border-[#DCCBA5] bg-[#FBF7ED] p-5 text-sm leading-7 text-[#6E5B37]"><h2 className="font-black">تنبيه قبل المعاينة</h2><p className="mt-2">الرواق الأبيض منصة للتعريف بالعروض وربط الأطراف فقط. لا ترفق وثائق هوية أو ملكية أو عقوداً. عند الاتفاق، تتم الإجراءات والتعاقد خارج المنصة لدى موثق معتمد عند الاقتضاء.</p></section>
       {notice ? <p role="status" className="rounded-xl border border-[#DCCBA5] bg-[#FBF7ED] p-4 text-sm font-bold leading-7 text-[#725D36]">{notice}</p> : null}
       <div className="flex flex-wrap justify-end gap-3"><button type="button" onClick={() => { setPreview(false); setNotice("تمت إعادة الاستمارة إلى وضع التحرير. لا توجد بيانات محفوظة."); }} className="min-h-12 rounded-xl border border-[#BFCFC4] bg-white px-5 text-sm font-extrabold text-[#315C45]">إعادة التحرير</button><button type="submit" className="min-h-12 rounded-xl bg-[#1E5B43] px-7 text-sm font-black text-white shadow-md hover:bg-[#174633]">معاينة الإعلان</button></div>
-      {preview ? <section className="rounded-2xl border-2 border-[#7BA18A] bg-white p-6 shadow-md"><h2 className="text-lg font-black text-[#214632]">معاينة بيانات الإعلان</h2><h3 className="mt-3 text-xl font-black text-[#244735]">{title}</h3><p className="mt-2 text-sm text-[#627469]">{MARKET_CATEGORIES.find((item) => item.id === category)?.title} · {condition === "new" ? "جديد" : condition === "used" ? "مستعمل" : "فائض ورشة"} · {transaction === "sale" ? "للبيع" : "للكراء"}</p><p className="mt-2 text-lg font-black text-[#17634C]">{price ? new Intl.NumberFormat("ar-DZ").format(Number(price)) : "—"} دج {priceUnit}</p><p className="mt-2 text-sm text-[#627469]">{[brand, model].filter(Boolean).join(" · ") || "دون علامة أو طراز محدد"}</p><p className="mt-2 text-sm text-[#627469]">الموقع: {selectedWilaya?.name}، {commune}{locality ? `، ${locality}` : ""}</p><div className="mt-4 grid gap-2 rounded-xl bg-[#F5F8F5] p-4 text-sm text-[#52675B] sm:grid-cols-2"><p>نوع البائع: {SELLER_LABELS[sellerType]}</p><p>الكمية المتاحة: {quantity || "غير محددة"}</p><p>الحد الأدنى للطلب: {minimumOrder || "غير محدد"}</p><p>السعر قابل للتفاوض: {negotiable ? "نعم" : "لا"}</p><p>التوصيل أو النقل: {delivery ? "متاح" : "غير متاح"}</p>{delivery ? <><p>تكلفة النقل: {deliveryCost ? `${new Intl.NumberFormat("ar-DZ").format(Number(deliveryCost))} دج` : "تحدد بالاتفاق"}</p><p className="sm:col-span-2">نطاق التوصيل: {deliveryScope || "يحدد بالاتفاق"}</p></> : null}{transaction === "rent" ? <p className="sm:col-span-2">التأمين أو الرهن: {deposit || "يحدد بالاتفاق"}</p> : null}</div>{description ? <p className="mt-3 text-sm leading-7 text-[#52675B]">{description}</p> : null}<div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">{images.map((image, index) => <img key={image.url} src={image.url} alt={`صورة الإعلان ${index + 1}`} className="aspect-square w-full rounded-lg object-cover" />)}</div><p className="mt-4 text-xs leading-6 text-[#8A7652]">هذه تجربة داخل المتصفح فقط؛ لم يُرسل طلب إلى الإدارة ولم تُخزن البيانات.</p></section> : null}
+      {preview ? <section className="rounded-2xl border-2 border-[#7BA18A] bg-white p-6 shadow-md"><h2 className="text-lg font-black text-[#214632]">معاينة بيانات الإعلان</h2><h3 className="mt-3 text-xl font-black text-[#244735]">{title}</h3><p className="mt-2 text-sm text-[#627469]">{MARKET_CATEGORIES.find((item) => item.id === category)?.title}{selectedType ? ` · ${selectedType.title}` : ""}{selectedItem ? ` · ${selectedItem.title}` : ""} · {condition === "new" ? "جديد" : condition === "used" ? "مستعمل" : "فائض ورشة"} · {transaction === "sale" ? "للبيع" : "للكراء"}</p><p className="mt-2 text-lg font-black text-[#17634C]">{price ? new Intl.NumberFormat("ar-DZ").format(Number(price)) : "—"} دج {priceUnit}</p><p className="mt-2 text-sm text-[#627469]">{[brand, model].filter(Boolean).join(" · ") || "دون علامة أو طراز محدد"}</p><p className="mt-2 text-sm text-[#627469]">الموقع: {selectedWilaya?.name}، {commune}{locality ? `، ${locality}` : ""}</p><div className="mt-4 grid gap-2 rounded-xl bg-[#F5F8F5] p-4 text-sm text-[#52675B] sm:grid-cols-2"><p>نوع البائع: {SELLER_LABELS[sellerType]}</p><p>الكمية المتاحة: {quantity || "غير محددة"}</p><p>الحد الأدنى للطلب: {minimumOrder || "غير محدد"}</p><p>السعر قابل للتفاوض: {negotiable ? "نعم" : "لا"}</p><p>التوصيل أو النقل: {delivery ? "متاح" : "غير متاح"}</p>{delivery ? <><p>تكلفة النقل: {deliveryCost ? `${new Intl.NumberFormat("ar-DZ").format(Number(deliveryCost))} دج` : "تحدد بالاتفاق"}</p><p className="sm:col-span-2">نطاق التوصيل: {deliveryScope || "يحدد بالاتفاق"}</p></> : null}{transaction === "rent" ? <p className="sm:col-span-2">التأمين أو الرهن: {deposit || "يحدد بالاتفاق"}</p> : null}</div>{description ? <p className="mt-3 text-sm leading-7 text-[#52675B]">{description}</p> : null}<div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">{images.map((image, index) => <img key={image.url} src={image.url} alt={`صورة الإعلان ${index + 1}`} className="aspect-square w-full rounded-lg object-cover" />)}</div><p className="mt-4 text-xs leading-6 text-[#8A7652]">هذه تجربة داخل المتصفح فقط؛ لم يُرسل طلب إلى الإدارة ولم تُخزن البيانات.</p></section> : null}
     </form>
   );
 }
