@@ -63,36 +63,32 @@ export const partnerSections: PartnerSection[] = [
 ["أنظمة إطفاء الحرائق","Systèmes de lutte contre l'incendie (SSI / Désenfumage)"],
 ["أنظمة أو تخصصات تقنية أخرى","Autres systèmes techniques"]
 ])},
-{number:"08",slug:"heavy-equipment",title:"قسم الآليات الثقيلة",specialtyHeading:"الآليات الثقيلة",french:"Département des engins lourds",description:"يجمع هذا القسم مختلف الآليات والمعدات الثقيلة المستخدمة في الحفر والتسوية والرفع والنقل والخرسانة والأساسات والطرقات، إضافة إلى الخدمات المرتبطة بها من تشغيل وصيانة وتوريد ملحقات وقطع غيار وفحص تقني.",specialties:make([
+{number:"08",slug:"heavy-equipment",title:"قسم الآليات الثقيلة",specialtyHeading:"الآليات الثقيلة",french:"Département des engins lourds",description:"يجمع هذا القسم خدمات تشغيل الآليات الثقيلة وصيانتها وتوريد ملحقاتها ونقلها، إلى جانب الآليات والمعدات المستخدمة في أعمال الحفر والتسوية والرفع والنقل والخرسانة والطرقات.",specialties:make([
+["شاحنة تحميل الآليات الثقيلة ونقلها","Porte-engin / Porte-char","related"],
+["تشغيل الآليات الثقيلة","Conduite et exploitation d'engins lourds","related"],
+["صيانة وإصلاح الآليات الثقيلة","Maintenance et réparation d'engins","related"],
+["توريد ملحقات الآليات وقطع الغيار","Fourniture d'accessoires et pièces détachées","related"],
 ["الحفارة الهيدروليكية","Pelle hydraulique"],
 ["الجرافة الهيدروليكية","Bulldozer hydraulique"],
 ["غرافة التحميل","Chargeuse sur pneus"],
 ["غرافة الذراع الخلفي","Chargeuse-pelleteuse"],
 ["آلية تسوية التربة","Niveleuse"],
-["المدحلة / آلية دك التربة","Compacteur / Rouleau compacteur"],
+["آلية دك التربة","Compacteur / Rouleau compacteur"],
 ["آلية دك الخوازيق","Engin de fonçage de pieux / Mouton de battage"],
-["آلية حفر الخنادق أو الحفر الموجه","Trancheuse / Foreuse directionnelle"],
+["آلية حفر الخنادق","Trancheuse"],
+["آلية الحفر للآبار والأساسات العميقة","Foreuse de fondations / Sondeuse"],
+["آلية قشط وفرش الإسفلت","Finisseur d'enrobé / Raboteuse"],
+["مطرقة هيدروليكية مركّبة على الحفارة","BRH (Brise-Roche Hydraulique)"],
 ["الرافعة البرجية","Grue à tour"],
 ["الرافعة الخطافية التلسكوبية","Grue mobile télescopique"],
 ["الرافعة السلية التلسكوبية","Nacelle élévatrice télescopique"],
 ["الرافعة السلية المفصلية","Nacelle élévatrice articulée"],
-["الرافعة الشوكية التلسكوبية","Chariot télescopique"],
 ["الرافعة الشوكية الأرضية","Chariot élévateur frontal (Clark)"],
 ["الشاحنة القلابة","Camion-benne"],
 ["شاحنة خلط الخرسانة","Camion malaxeur à béton (Toupie)"],
 ["شاحنة ضخ الخرسانة","Camion pompe à béton"],
-["محطة خلط الخرسانة","Centrale à béton"],
-["شاحنة تحميل الآليات الثقيلة ونقلها","Porte-engin / Porte-char"],
 ["شاحنة الصهريج (مياه)","Camion-citerne (eau)"],
-["شاحنة الصهريج (وقود)","Camion-citerne (carburant)"],
-["آلية الحفر للآبار والأساسات العميقة","Foreuse de fondations / Sondeuse"],
-["آلية قشط وفرش الإسفلت","Finisseur d'enrobé / Raboteuse"],
-["مطرقة هيدروليكية مركّبة على الحفارة","BRH (Brise-Roche Hydraulique)"],
-["تشغيل الآليات الثقيلة","Conduite et exploitation d'engins lourds","related"],
-["صيانة وإصلاح الآليات الثقيلة","Maintenance et réparation d'engins","related"],
-["توريد ملحقات الآليات وقطع الغيار","Fourniture d'accessoires et pièces détachées","related"],
-["الهيدروليك والكهرباء الصناعية للآليات","Hydraulique et électromécanique d'engins","related"],
-["السلامة والتفتيش التقني للآليات","Contrôle technique et inspection VGP","related"]
+["شاحنة الصهريج (وقود)","Camion-citerne (carburant)"]
 ])}
 ];
 export const totalPartnerSpecialties = partnerSections.reduce((n,s)=>n+s.specialties.length,0);
