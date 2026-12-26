@@ -732,3 +732,33 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion:reduce) {
   .partners-page .partners-section-card,.partners-page .partners-specialty-card { transition:none !important; }
 }
+
+
+/* Navigation links are quiet by default; only the current destination is highlighted. */
+.site-header .site-primary-nav .site-nav-link {
+  border:1px solid rgba(220,237,226,.30) !important;
+  background:transparent !important;
+  color:#E8F1EB !important;
+  box-shadow:none !important;
+  font-weight:700 !important;
+}
+.site-header .site-primary-nav .site-nav-link:hover {
+  border-color:rgba(213,189,132,.68) !important;
+  background:rgba(255,255,255,.08) !important;
+  color:#FFFFFF !important;
+  box-shadow:none !important;
+}
+.site-header .site-primary-nav .site-nav-link.is-active {
+  border-color:#D5BD84 !important;
+  background:rgba(213,189,132,.16) !important;
+  color:#F4E6C4 !important;
+  box-shadow:inset 0 0 0 1px rgba(213,189,132,.12) !important;
+}
+.site-header .site-mobile-nav-link { color:#29473A; }
+.site-header .site-mobile-nav-link.is-active {
+  border-color:#B8934A !important;
+  background:#EAF3EE !important;
+  color:#163E2E !important;
+  font-weight:900;
+}
+.partners-page .partners-sticky-control { opacity:.78; }
