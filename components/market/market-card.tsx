@@ -1,8 +1,10 @@
 import Link from "next/link";
+import algeriaLocations from "@/data/algeria-locations.json";
 import type { MarketItem } from "@/types/market";
 import { CONDITION_LABELS, TRANSACTION_LABELS } from "@/types/market";
 
 export function MarketCard({ item }: { item: MarketItem }) {
+  const wilayaName = algeriaLocations.find((wilaya) => wilaya.code === item.location.wilayaCode)?.name ?? "الجزائر";
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#C8D8CD] bg-white shadow-[0_8px_22px_rgba(27,63,48,.08)] transition duration-200 hover:-translate-y-1 hover:border-[#6F9B7D] hover:shadow-[0_18px_34px_rgba(27,63,48,.16)]">
       <Link href={`/market/${item.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#B58A49]" aria-label={`تفاصيل ${item.title}`}>
@@ -26,12 +28,10 @@ export function MarketCard({ item }: { item: MarketItem }) {
             <p className="mt-0.5 text-xs font-bold text-[#64766A]">{item.priceUnit}{item.negotiable ? " · قابل للتفاوض" : ""}</p>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#566A5E]">
-            <span>{item.location.commune}، {item.location.wilayaCode === "05" ? "باتنة" : item.location.wilayaCode === "16" ? "الجزائر" : item.location.wilayaCode === "31" ? "وهران" : item.location.wilayaCode === "25" ? "قسنطينة" : item.location.wilayaCode === "19" ? "سطيف" : item.location.wilayaCode === "12" ? "تبسة" : "عنابة"}</span>
-            <span>{item.sellerLabel}</span>
+            <span>{item.location.commune}، {wilayaName}</span><span>{item.sellerLabel}</span>
           </div>
-          <div className="mt-auto flex items-center justify-between border-t border-[#E5ECE7] pt-4 mt-4 text-xs font-extrabold text-[#23664D]">
-            <span>{item.delivery.available ? "التوصيل متاح حسب الاتفاق" : "الاستلام من الموقع"}</span>
-            <span>التفاصيل ←</span>
+          <div className="mt-auto mt-4 flex items-center justify-between border-t border-[#E5ECE7] pt-4 text-xs font-extrabold text-[#23664D]">
+            <span>{item.delivery.available ? "التوصيل متاح حسب الاتفاق" : "الاستلام من الموقع"}</span><span>التفاصيل ←</span>
           </div>
         </div>
       </Link>
