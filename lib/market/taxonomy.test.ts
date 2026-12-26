@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BASIC_MATERIAL_TYPES, CARPENTRY_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, TOOLS_TYPES, SPARE_PARTS_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
+import { getMarketSpecificationFields } from "../../data/market/specification-fields";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -157,4 +158,26 @@ test("spare parts lookup stays within its selected type", () => {
 test("spare parts category lists components and consumables, not complete machines", () => {
   const ids = SPARE_PARTS_TYPES.flatMap((type) => type.items.map((item) => item.id));
   assert.equal(ids.some((id) => /excavator$|bulldozer$|loader$|crane$|truck$/i.test(id)), false);
+});
+
+test("every marketplace taxonomy type has a tailored specification set", () => {
+  const allTypes = [...BASIC_MATERIAL_TYPES, ...FINISHING_TYPES, ...TECHNICAL_EQUIPMENT_TYPES, ...CARPENTRY_TYPES, ...TOOLS_TYPES, ...SPARE_PARTS_TYPES];
+  assert.equal(allTypes.length, 33);
+  for (const type of allTypes) {
+    const fields = getMarketSpecificationFields(type.id);
+    assert.ok(fields.length >= 3, `Missing specification fields for ${type.id}`);
+    assert.equal(new Set(fields.map((field) => field.id)).size, fields.length);
+  }
+});
+
+test("only selected tool equipment types are marked rentable", () => {
+  const rentableTypes = TOOLS_TYPES.filter((type) => type.rentable).map((type) => type.id);
+  assert.deepEqual(rentableTypes, [
+    "manual-tools",
+    "electric-power-tools",
+    "measuring-layout-tools",
+    "small-site-equipment",
+    "scaffolding-supports",
+  ]);
+  assert.equal(TOOLS_TYPES.find((type) => type.id === "personal-protective-equipment")?.rentable, undefined);
 });
