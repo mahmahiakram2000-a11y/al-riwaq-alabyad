@@ -15,6 +15,12 @@ function getDates() {
   return { gregorian, hijri };
 }
 
+// عند نشر إعلان مهم، أضف عنوانه ورابطه هنا؛ اترك الرابط فارغاً لإظهار «قيد التطوير».
+const announcement = {
+  title: "مساحة الإعلانات المهمة",
+  href: "",
+};
+
 export function SiteInfoBar() {
   const dates = getDates();
   return (
@@ -30,17 +36,21 @@ export function SiteInfoBar() {
             <strong className="calendar-date-value block">{dates.hijri}</strong>
           </div>
         </div>
-        <details className="site-info-bar__notice">
-          <summary><span aria-hidden="true">♧</span><span>التنبيهات</span><span aria-hidden="true">⌄</span></summary>
-          <div className="site-info-bar__notice-panel">
-            ستظهر هنا التنبيهات المتعلقة بحسابك أو بتحديثات المنصة عند تفعيل نظام الإشعارات.
-          </div>
-        </details>
-        <div className="site-info-bar__visitors">
-          <span aria-hidden="true" className="text-xl">◉</span>
-          <span><small>عدد الزوار</small><strong>سيُفعّل بعد ربط الإحصاءات</strong></span>
-          <Link className="site-info-bar__report" href="/report">إبلاغ عن خلل</Link>
+        <div className="site-info-bar__announcement" aria-label="الإعلانات المهمة">
+          {announcement.href ? (
+            <Link href={announcement.href} className="site-info-bar__announcement-link">
+              {announcement.title}
+            </Link>
+          ) : (
+            <span className="site-info-bar__announcement-placeholder">
+              {announcement.title} — قيد التطوير
+            </span>
+          )}
         </div>
+        <div className="site-info-bar__visitors">
+          <span><small>عدد الزوار</small><strong>سيُفعّل بعد ربط الإحصاءات</strong></span>
+        </div>
+        <Link className="site-info-bar__report" href="/report">إبلاغ عن خلل</Link>
       </div>
     </section>
   );
