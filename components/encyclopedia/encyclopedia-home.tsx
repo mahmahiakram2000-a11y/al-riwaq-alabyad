@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { encyclopediaArticles, encyclopediaFaqs, encyclopediaGlossary, encyclopediaSections } from "@/data/mock/encyclopedia-articles";
+import { matchesEncyclopediaSearch, normalizeEncyclopediaSearch } from "@/lib/encyclopedia/search";
 
 export default function EncyclopediaHome() {
   const [query,setQuery]=useState("");
   const [activeTerm,setActiveTerm]=useState<string|null>(null);
-  const normalized=query.trim().toLocaleLowerCase("ar");
-  const results=useMemo(()=>normalized?encyclopediaArticles.filter(a=>(a.title+" "+a.excerpt).toLocaleLowerCase("ar").includes(normalized)):[],[normalized]);
-  const matchingTerms=useMemo(()=>normalized?encyclopediaGlossary.filter(([fr,ar,definition])=>(fr+" "+ar+" "+definition).toLocaleLowerCase("ar").includes(normalized)):[],[normalized]);
+  const normalized=normalizeEncyclopediaSearch(query);
+  const results=useMemo(()=>normalized?encyclopediaArticles.filter(a=>matchesEncyclopediaSearch(normalized,a.title,a.excerpt)):[],[normalized]);
+  const matchingTerms=useMemo(()=>normalized?encyclopediaGlossary.filter(([fr,ar,definition])=>matchesEncyclopediaSearch(normalized,fr,ar,definition)):[],[normalized]);
   const term=encyclopediaGlossary.find(([fr])=>fr===activeTerm);
   return <main dir="rtl" className="min-h-screen bg-[#F2F6F3] px-4 py-8 text-[#1D3029] sm:px-6 md:py-12">
     <div className="mx-auto max-w-7xl">
