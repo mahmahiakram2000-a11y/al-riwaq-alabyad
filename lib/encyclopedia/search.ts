@@ -5,6 +5,7 @@ export function normalizeEncyclopediaSearch(value: string): string {
     .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
     .replace(/[أإآٱ]/g, "ا")
     .replace(/ى/g, "ي")
+    .replace(/['’‘´]/g, "")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
