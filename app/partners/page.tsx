@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 "use client";
 
 const partnerSections = [
@@ -138,6 +140,7 @@ export default function PartnersPage() {
           <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold text-[#285C49]">
             <span className="rounded-full border border-[#C7D8CC] bg-[#F1F6F2] px-4 py-2">6 أقسام رئيسية</span>
             <span className="rounded-full border border-[#C7D8CC] bg-[#F1F6F2] px-4 py-2">{totalSpecialties} تخصصاً وخدمة</span>
+            <Link href="/partners/register" className="rounded-full border border-[#2C7156] bg-[#236047] px-5 py-2 text-white shadow-sm transition hover:bg-[#194B38]">سجّل نشاطك المهني</Link>
           </div>
         </section>
 
