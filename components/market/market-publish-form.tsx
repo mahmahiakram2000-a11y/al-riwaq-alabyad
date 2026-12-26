@@ -56,6 +56,7 @@ export function MarketPublishForm() {
     setCategory(value);
     setTaxonomyType("");
     setTaxonomyItem("");
+    setSpecifications({});
     if (value !== "tools") { setTransaction("sale"); setPriceUnit("للوحدة"); setDeposit(""); }
   };
 
@@ -120,6 +121,7 @@ export function MarketPublishForm() {
       minimumOrder,
       delivery,
       deliveryCost,
+      rentable: canRentSelectedType,
     });
     if (validationError) {
       setNotice(validationError);
