@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASIC_MATERIAL_TYPES, CARPENTRY_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, TOOLS_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
+import { BASIC_MATERIAL_TYPES, CARPENTRY_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, TOOLS_TYPES, SPARE_PARTS_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -125,4 +125,36 @@ test("tools item lookup stays within its selected type", () => {
 test("tools taxonomy contains no complete heavy machinery listings", () => {
   const ids = TOOLS_TYPES.flatMap((type) => type.items.map((item) => item.id));
   assert.equal(ids.some((id) => /excavator|bulldozer|loader|mobile-crane|dump-truck/i.test(id)), false);
+});
+
+test("spare parts and consumables expose seven complete types", () => {
+  assert.equal(SPARE_PARTS_TYPES.length, 7);
+  assert.deepEqual(getMarketTypes("heavy-spare-parts").map((type) => type.id), [
+    "mechanical-spare-parts",
+    "hydraulic-pneumatic-parts",
+    "electrical-electronic-spares",
+    "filters-belts-bearings",
+    "machinery-attachments",
+    "cutting-drilling-abrasives",
+    "fasteners-adhesives-sealants",
+  ]);
+  assert.ok(SPARE_PARTS_TYPES.every((type) => type.items.length > 0));
+});
+
+test("all taxonomy identifiers remain unique across all six sections", () => {
+  const allTypes = [...BASIC_MATERIAL_TYPES, ...FINISHING_TYPES, ...TECHNICAL_EQUIPMENT_TYPES, ...CARPENTRY_TYPES, ...TOOLS_TYPES, ...SPARE_PARTS_TYPES];
+  const typeIds = allTypes.map((type) => type.id);
+  const itemIds = allTypes.flatMap((type) => type.items.map((item) => item.id));
+  assert.equal(new Set(typeIds).size, typeIds.length);
+  assert.equal(new Set(itemIds).size, itemIds.length);
+});
+
+test("spare parts lookup stays within its selected type", () => {
+  assert.equal(getMarketItem("heavy-spare-parts", "hydraulic-pneumatic-parts", "hydraulic-pumps")?.title, "المضخات الهيدروليكية");
+  assert.equal(getMarketItem("heavy-spare-parts", "electrical-electronic-spares", "hydraulic-pumps"), undefined);
+});
+
+test("spare parts category lists components and consumables, not complete machines", () => {
+  const ids = SPARE_PARTS_TYPES.flatMap((type) => type.items.map((item) => item.id));
+  assert.equal(ids.some((id) => /excavator$|bulldozer$|loader$|crane$|truck$/i.test(id)), false);
 });
