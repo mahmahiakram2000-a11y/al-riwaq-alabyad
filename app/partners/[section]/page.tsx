@@ -15,9 +15,6 @@ const HEAVY_ART: Record<string, { column:number; row:number }> = {
  "Compacteur / Rouleau compacteur": {column:5,row:0},
  "Engin de fonçage de pieux / Mouton de battage": {column:0,row:1},
  "Trancheuse": {column:1,row:1},
- "Foreuse de fondations / Sondeuse": {column:3,row:3},
- "Finisseur d'enrobé / Raboteuse": {column:4,row:3},
- "BRH (Brise-Roche Hydraulique)": {column:5,row:3},
  "Grue à tour": {column:2,row:1},
  "Grue mobile télescopique": {column:3,row:1},
  "Nacelle élévatrice télescopique": {column:4,row:1},
@@ -27,17 +24,20 @@ const HEAVY_ART: Record<string, { column:number; row:number }> = {
  "Camion-benne": {column:2,row:2},
  "Camion malaxeur à béton (Toupie)": {column:3,row:2},
  "Camion pompe à béton": {column:4,row:2},
- "Camion-citerne (eau)": {column:1,row:3},
- "Camion-citerne (carburant)": {column:2,row:3},
  "Centrale à béton": {column:5,row:2},
  "Porte-engin / Porte-char": {column:0,row:3},
+ "Camion-citerne (eau)": {column:1,row:3},
+ "Camion-citerne (carburant)": {column:2,row:3},
+ "Foreuse de fondations / Sondeuse": {column:3,row:3},
+ "Finisseur d'enrobé / Raboteuse": {column:4,row:3},
+ "BRH (Brise-Roche Hydraulique)": {column:5,row:3},
 };
 
 function HeavyEquipmentArt({sp}:{sp:Specialty}){
  const art=HEAVY_ART[sp.fr];
  if(!art) return null;
- const x=art.column*20, y=art.row*(100/3);
- return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art h-[132px] w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:h-[142px] sm:w-[30%]" style={{backgroundImage:"url('/images/partners/heavy-equipment-sprite.webp')",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
+ const x=(art.column/5)*100, y=(art.row/3)*100;
+ return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art h-[132px] w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:h-[142px] sm:w-[30%]" style={{backgroundImage:"url('/images/partners/heavy-equipment-sprite.png')",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
 }
 
 function SpecialtyCard({sectionSlug,sp,index,illustrated=false}:{sectionSlug:string;sp:Specialty;index:number;illustrated?:boolean}){
