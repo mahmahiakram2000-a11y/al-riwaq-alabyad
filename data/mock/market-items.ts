@@ -25,7 +25,7 @@ export const marketItems: MarketItem[] = [
     images: [constructionImage], publishedAt: "2026-12-20",
   },
   {
-    id: "MK-10003", title: "بلاط سيراميك للأرضيات", category: "finishing", condition: "new", transactionType: "sale",
+    id: "MK-10003", title: "بلاط سيراميك للأرضيات", category: "finishing", taxonomyTypeId: "interior-floor-wall", taxonomyItemId: "floor-ceramic-tiles", condition: "new", transactionType: "sale",
     price: 1850, priceUnit: "للمتر المربع", quantity: 240, quantityUnit: "م²", minimumOrder: 10, brand: "سيراميك محلي",
     location: { wilayaCode: "31", wilayaName: "وهران", commune: "وهران" }, sellerType: "retailer", sellerLabel: "محل تجاري",
     delivery: { available: true, cost: 1200, scope: "وهران والبلديات القريبة" }, negotiable: false,
