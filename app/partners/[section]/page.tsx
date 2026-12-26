@@ -37,7 +37,7 @@ function HeavyEquipmentArt({sp}:{sp:Specialty}){
  const art=HEAVY_ART[sp.fr];
  if(!art) return null;
  const x=(art.column/5)*100, y=(art.row/3)*100;
- return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art h-[132px] w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:h-[142px] sm:w-[30%]" style={{backgroundImage:"url('/images/partners/heavy-equipment-sprite.png')",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
+ return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art aspect-[40/31] h-auto w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:w-[30%]" style={{backgroundImage:"url('/images/partners/heavy-equipment-sprite.png')",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
 }
 
 function SpecialtyCard({sectionSlug,sp,index,illustrated=false}:{sectionSlug:string;sp:Specialty;index:number;illustrated?:boolean}){
