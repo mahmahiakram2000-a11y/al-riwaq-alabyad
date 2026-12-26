@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASIC_MATERIAL_TYPES, CARPENTRY_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
+import { BASIC_MATERIAL_TYPES, CARPENTRY_TYPES, FINISHING_TYPES, TECHNICAL_EQUIPMENT_TYPES, TOOLS_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -94,4 +94,35 @@ test("all taxonomy identifiers remain unique across the first four sections", ()
 test("carpentry item lookup stays within its selected type", () => {
   assert.equal(getMarketItem("carpentry", "doors-interior-exterior", "door-security")?.title, "أبواب الأمان والمدرعة");
   assert.equal(getMarketItem("carpentry", "architectural-glass", "door-security"), undefined);
+});
+
+test("tools and small site equipment expose six complete types", () => {
+  assert.equal(TOOLS_TYPES.length, 6);
+  assert.deepEqual(getMarketTypes("tools").map((type) => type.id), [
+    "manual-tools",
+    "electric-power-tools",
+    "measuring-layout-tools",
+    "small-site-equipment",
+    "scaffolding-supports",
+    "personal-protective-equipment",
+  ]);
+  assert.ok(TOOLS_TYPES.every((type) => type.items.length > 0));
+});
+
+test("all taxonomy identifiers remain unique across the first five sections", () => {
+  const allTypes = [...BASIC_MATERIAL_TYPES, ...FINISHING_TYPES, ...TECHNICAL_EQUIPMENT_TYPES, ...CARPENTRY_TYPES, ...TOOLS_TYPES];
+  const typeIds = allTypes.map((type) => type.id);
+  const itemIds = allTypes.flatMap((type) => type.items.map((item) => item.id));
+  assert.equal(new Set(typeIds).size, typeIds.length);
+  assert.equal(new Set(itemIds).size, itemIds.length);
+});
+
+test("tools item lookup stays within its selected type", () => {
+  assert.equal(getMarketItem("tools", "small-site-equipment", "small-concrete-mixers")?.title, "خلاطات الخرسانة الصغيرة");
+  assert.equal(getMarketItem("tools", "personal-protective-equipment", "small-concrete-mixers"), undefined);
+});
+
+test("tools taxonomy contains no complete heavy machinery listings", () => {
+  const ids = TOOLS_TYPES.flatMap((type) => type.items.map((item) => item.id));
+  assert.equal(ids.some((id) => /excavator|bulldozer|loader|mobile-crane|dump-truck/i.test(id)), false);
 });
