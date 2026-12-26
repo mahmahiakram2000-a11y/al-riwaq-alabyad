@@ -181,3 +181,12 @@ test("only selected tool equipment types are marked rentable", () => {
   ]);
   assert.equal(TOOLS_TYPES.find((type) => type.id === "personal-protective-equipment")?.rentable, undefined);
 });
+
+test("sample marketplace listings reference valid taxonomy items", async () => {
+  const { marketItems } = await import("../../data/mock/market-items");
+  for (const listing of marketItems) {
+    assert.ok(listing.taxonomyTypeId, `Missing taxonomy type on ${listing.id}`);
+    assert.ok(listing.taxonomyItemId, `Missing taxonomy item on ${listing.id}`);
+    assert.ok(getMarketItem(listing.category, listing.taxonomyTypeId, listing.taxonomyItemId), `Invalid taxonomy path on ${listing.id}`);
+  }
+});
