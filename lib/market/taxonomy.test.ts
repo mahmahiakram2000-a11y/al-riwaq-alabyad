@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASIC_MATERIAL_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
+import { BASIC_MATERIAL_TYPES, FINISHING_TYPES, getMarketItem, getMarketTypes } from "../../data/market/taxonomy";
 
 test("basic construction materials expose the six approved types", () => {
   assert.equal(BASIC_MATERIAL_TYPES.length, 6);
@@ -14,20 +14,34 @@ test("basic construction materials expose the six approved types", () => {
   ]);
 });
 
-test("all type and item identifiers are unique within the taxonomy", () => {
-  const typeIds = BASIC_MATERIAL_TYPES.map((type) => type.id);
-  const itemIds = BASIC_MATERIAL_TYPES.flatMap((type) => type.items.map((item) => item.id));
+test("finishing materials expose four types with their own item lists", () => {
+  assert.equal(FINISHING_TYPES.length, 4);
+  assert.deepEqual(getMarketTypes("finishing").map((type) => type.id), [
+    "interior-floor-wall",
+    "paints-gypsum-coatings",
+    "thermal-waterproof-acoustic-insulation",
+    "facade-cladding-decor",
+  ]);
+  assert.ok(FINISHING_TYPES.every((type) => type.items.length > 0));
+});
+
+test("all known taxonomy type and item identifiers are unique", () => {
+  const allTypes = [...BASIC_MATERIAL_TYPES, ...FINISHING_TYPES];
+  const typeIds = allTypes.map((type) => type.id);
+  const itemIds = allTypes.flatMap((type) => type.items.map((item) => item.id));
   assert.equal(new Set(typeIds).size, typeIds.length);
   assert.equal(new Set(itemIds).size, itemIds.length);
-  assert.ok(BASIC_MATERIAL_TYPES.every((type) => type.items.length > 0));
 });
 
 test("taxonomy item lookup resolves only items under their owning type", () => {
   assert.equal(getMarketItem("basic-materials", "binders-foundations", "cement-sulfate-resistant")?.title, "الإسمنت المقاوم للكبريتات");
   assert.equal(getMarketItem("basic-materials", "aggregates-fill", "cement-sulfate-resistant"), undefined);
+  assert.equal(getMarketItem("finishing", "interior-floor-wall", "floor-ceramic-tiles")?.title, "بلاط السيراميك");
+  assert.equal(getMarketItem("finishing", "paints-gypsum-coatings", "floor-ceramic-tiles"), undefined);
 });
 
-test("rental taxonomy is not enabled for basic construction materials", () => {
+test("rental taxonomy is not enabled for materials or finishing", () => {
   assert.equal(getMarketTypes("basic-materials").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
+  assert.equal(getMarketTypes("finishing").flatMap((type) => type.items).some((item) => item.id === "rental-scaffolding"), false);
   assert.deepEqual(getMarketTypes("tools"), []);
 });
