@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-"use client";
-
 const partnerSections = [
   {
     number: "01",
