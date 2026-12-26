@@ -59,7 +59,6 @@ export function PropertyPublishForm() {
   const [replaceTarget, setReplaceTarget] = useState<number | null>(null);
   const [preview, setPreview] = useState(false);
   const [notice, setNotice] = useState("");
-  const [attempted, setAttempted] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const urls = useRef(new Set<string>());
   const selectedSection = sections.find((item) => item.slug === sectionSlug) ?? sections[0];
@@ -129,10 +128,9 @@ export function PropertyPublishForm() {
 
   const submitPreview = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setAttempted(true);
     setPreview(false);
-    if (!priceNegotiable && !price.trim()) {
-      setNotice("أدخل السعر أو اختر «السعر عند الاتفاق».");
+    if (!priceNegotiable && (!price.trim() || !Number.isFinite(Number(price)) || Number(price) <= 0)) {
+      setNotice("أدخل سعراً رقمياً صحيحاً أو اختر «السعر عند الاتفاق».");
       return;
     }
     if (!wilaya || !commune) {
