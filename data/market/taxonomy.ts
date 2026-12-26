@@ -201,7 +201,8 @@ export const FINISHING_TYPES: MarketTaxonomyType[] = [
 ];
 
 export const MARKET_TAXONOMY: Partial<Record<MarketCategory, MarketTaxonomyType[]>> = {
-  "basic-materials": BASIC_MATERIAL_TYPES,\n  finishing: FINISHING_TYPES,
+  "basic-materials": BASIC_MATERIAL_TYPES,
+  finishing: FINISHING_TYPES,
 };
 
 export function getMarketTypes(category: MarketCategory) {
