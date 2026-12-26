@@ -24,7 +24,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
  const isHeavy=section.slug==="heavy-equipment";
  const services=section.specialties.filter(sp=>sp.group==="related");
  const machines=section.specialties.filter(sp=>sp.group!=="related");
- const earthmoving=machines.slice(0,11), lifting=machines.slice(11,16), transport=machines.slice(16);
+ const earthmoving=machines.slice(0,11), lifting=machines.slice(11,17), transport=machines.slice(17,22), concrete=machines.slice(22);
  const renderCards=(items:Specialty[],offset:number,firstIsExcavator=false)=><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{items.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={offset+i} illustrated={firstIsExcavator&&i===0}/>)}</div>;
  return <main className="partners-page min-h-screen px-4 py-9 md:px-6 md:py-12"><div className="mx-auto max-w-7xl">
   <nav className="mb-6 text-sm font-bold text-[#66766C]"><Link href="/">الرواق الأبيض</Link><span className="mx-2">/</span><Link href="/partners">الشركاء والمهنيون</Link><span className="mx-2">/</span><span className="text-[#245B47]">{section.title}</span></nav>
@@ -39,7 +39,8 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">الآليات الثقيلة</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">الآليات والمعدات المستخدمة في مواقع العمل، مرتبة حسب طبيعة الاستخدام.</p></div>
     <div className="mb-8"><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">آليات الحفر والتسوية والطرقات</h3>{renderCards(earthmoving,services.length,true)}</div>
     <div className="mb-8"><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">آليات الرفع والوصول والعمل على الارتفاعات</h3>{renderCards(lifting,services.length+earthmoving.length)}</div>
-    <div><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">شاحنات النقل والخرسانة</h3>{renderCards(transport,services.length+earthmoving.length+lifting.length)}</div>
+    <div className="mb-8"><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">شاحنات النقل والخرسانة</h3>{renderCards(transport,services.length+earthmoving.length+lifting.length)}</div>
+    <div><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">محطات وتجهيزات إنتاج الخرسانة</h3>{renderCards(concrete,services.length+earthmoving.length+lifting.length+transport.length)}</div>
    </section>
   </div>}
  </div></main>;
