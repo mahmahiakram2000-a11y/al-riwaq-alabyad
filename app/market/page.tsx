@@ -7,7 +7,7 @@ export const metadata = {
   description: "سوق متخصص لمواد البناء والتشطيب والتجهيزات والأدوات وقطع غيار الآليات الثقيلة في الجزائر.",
 };
 
-export default function MarketPage() {
+export default async function MarketPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {\n  const { category: selectedCategory = "" } = await searchParams;
   return (
     <main dir="rtl" className="min-h-screen bg-[#F0F5F1] px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
@@ -32,7 +32,7 @@ export default function MarketPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {MARKET_CATEGORIES.map((category, index) => (
-              <a key={category.id} href="#market-products" className="group rounded-2xl border-2 border-[#C8D8CD] bg-white p-5 shadow-[0_7px_18px_rgba(27,63,48,.07)] transition hover:-translate-y-1 hover:border-[#6E9C7E] hover:shadow-lg">
+              <a key={category.id} href={`/market?category=${category.id}#market-products`} className="group rounded-2xl border-2 border-[#C8D8CD] bg-white p-5 shadow-[0_7px_18px_rgba(27,63,48,.07)] transition hover:-translate-y-1 hover:border-[#6E9C7E] hover:shadow-lg">
                 <div className="flex items-center justify-between"><span className="text-xs font-black text-[#A27B42]">{category.number}</span><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ["#2D7963","#3E6E9B","#9A7441","#795A91","#3B8285"][index] }} /></div>
                 <h3 className="mt-4 text-base font-black leading-7 text-[#244735]">{category.title}</h3>
                 <p dir="ltr" className="mt-1 text-[11px] font-bold text-[#8A7652]">{category.french}</p>
@@ -43,7 +43,7 @@ export default function MarketPage() {
         </section>
         <section id="market-products" className="scroll-mt-28">
           <div className="mb-5"><p className="text-xs font-black text-[#9A743C]">العروض المتاحة للمعاينة</p><h2 className="mt-1 text-xl font-black text-[#214632] md:text-2xl">المنتجات والمواد المعروضة</h2></div>
-          <MarketBrowser />
+          <MarketBrowser initialCategory={selectedCategory} />
         </section>
       </div>
     </main>
