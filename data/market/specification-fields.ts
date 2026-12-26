@@ -1,5 +1,3 @@
-import type { MarketCategory } from "@/types/market";
-
 export interface MarketSpecificationField {
   id: string;
   label: string;
@@ -217,10 +215,7 @@ const FIELDS_BY_TYPE: Record<string, MarketSpecificationField[]> = {
   ],
 };
 
-export function getMarketSpecificationFields(
-  category: MarketCategory,
-  taxonomyTypeId?: string,
-): MarketSpecificationField[] {
+export function getMarketSpecificationFields(taxonomyTypeId?: string): MarketSpecificationField[] {
   if (!taxonomyTypeId) return [];
   const fields = FIELDS_BY_TYPE[taxonomyTypeId] ?? [];
   return fields.map((field) => ({ ...field }));
