@@ -232,7 +232,7 @@ export const TECHNICAL_EQUIPMENT_TYPES: MarketTaxonomyType[] = [
       { id: "heating-radiators", title: "المشعاعات الحرارية", french: "Radiateurs" },
       { id: "heating-boilers", title: "الغلايات", french: "Chaudières" },
       { id: "heating-water-heaters", title: "سخانات المياه", french: "Chauffe-Eau" },
-      { id: "heating-circulation-pumps", title: "مضخات تدوير التدفئة", french: " circulateurs de Chauffage" },
+      { id: "heating-circulation-pumps", title: "مضخات تدوير التدفئة", french: "Circulateurs de Chauffage" },
       { id: "heating-pipes", title: "أنابيب وملحقات التدفئة", french: "Tubes & Accessoires de Chauffage" },
       { id: "gas-pipes-fittings", title: "أنابيب ووصلات الغاز", french: "Tubes & Raccords de Gaz" },
       { id: "gas-regulators", title: "منظمات ضغط الغاز", french: "Détendeurs de Gaz" },
