@@ -393,6 +393,7 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     french: "Outillage à Main",
     description: "أدوات العمل اليدوية المستعملة في القياس والقص والشد والتثبيت وأعمال الورشات.",
     rentable: true,
+    rentable: true,
     items: [
       { id: "hand-hammers", title: "المطارق والمناجل اليدوية", french: "Marteaux & Massettes" },
       { id: "hand-screwdrivers", title: "مفكات البراغي", french: "Tournevis" },
@@ -411,6 +412,7 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     title: "الأدوات الكهربائية وأدوات البطارية",
     french: "Outillage Électroportatif",
     description: "أدوات كهربائية محمولة أو تعمل بالبطارية للأعمال الخفيفة والمتوسطة داخل الورشات.",
+    rentable: true,
     rentable: true,
     items: [
       { id: "power-drills", title: "المثاقب الكهربائية ومثاقب البطارية", french: "Perceuses Électriques & à Batterie" },
@@ -431,6 +433,7 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     french: "Instruments de Mesure & Traçage",
     description: "أجهزة وأدوات قياس الأبعاد والمناسيب والزوايا وتحديد مواقع العمل.",
     rentable: true,
+    rentable: true,
     items: [
       { id: "laser-distance-meters", title: "أجهزة قياس المسافة بالليزر", french: "Télémètres Laser" },
       { id: "laser-levels", title: "أجهزة الميزان الليزري", french: "Niveaux Laser" },
@@ -447,6 +450,7 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     title: "معدات الورشات الصغيرة",
     french: "Petit Matériel de Chantier",
     description: "معدات مساعدة قابلة للنقل للأعمال اليومية، دون الآليات الثقيلة أو مركبات الأشغال.",
+    rentable: true,
     rentable: true,
     items: [
       { id: "small-concrete-mixers", title: "خلاطات الخرسانة الصغيرة", french: "Bétonnières de Petit Volume" },
@@ -466,6 +470,7 @@ export const TOOLS_TYPES: MarketTaxonomyType[] = [
     title: "السقالات والدعامات ومعدات الوصول",
     french: "Échafaudages, Étaiements & Accès",
     description: "هياكل الوصول والعمل المؤقت والدعم القابل للفك وإعادة الاستخدام.",
+    rentable: true,
     rentable: true,
     items: [
       { id: "scaffolding-facade", title: "سقالات الواجهات", french: "Échafaudages de Façade" },
