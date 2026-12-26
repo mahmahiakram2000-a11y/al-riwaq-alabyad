@@ -296,10 +296,99 @@ export const TECHNICAL_EQUIPMENT_TYPES: MarketTaxonomyType[] = [
   },
 ];
 
+
+export const CARPENTRY_TYPES: MarketTaxonomyType[] = [
+  {
+    id: "doors-interior-exterior",
+    title: "الأبواب الداخلية والخارجية",
+    french: "Portes Intérieures & Extérieures",
+    description: "الأبواب الجاهزة بمختلف خاماتها واستعمالاتها، مع أقفالها ومفصلاتها ومقابضها.",
+    items: [
+      { id: "door-interior-wood", title: "أبواب داخلية خشبية", french: "Portes Intérieures en Bois" },
+      { id: "door-interior-engineered", title: "أبواب داخلية مركبة", french: "Portes Intérieures Composites" },
+      { id: "door-exterior-wood", title: "أبواب خارجية خشبية", french: "Portes Extérieures en Bois" },
+      { id: "door-aluminium", title: "أبواب الألومنيوم", french: "Portes en Aluminium" },
+      { id: "door-pvc", title: "أبواب PVC", french: "Portes en PVC" },
+      { id: "door-steel", title: "أبواب حديدية ومعدنية", french: "Portes Métalliques" },
+      { id: "door-security", title: "أبواب الأمان والمدرعة", french: "Portes Blindées & de Sécurité" },
+      { id: "door-fire-rated", title: "أبواب مقاومة للحريق", french: "Portes Coupe-Feu" },
+      { id: "door-locks", title: "أقفال وأنظمة غلق الأبواب", french: "Serrures & Systèmes de Verrouillage" },
+      { id: "door-handles-hinges", title: "مقابض ومفصلات وملحقات الأبواب", french: "Poignées, Charnières & Accessoires" },
+    ],
+  },
+  {
+    id: "windows-frames",
+    title: "النوافذ والإطارات",
+    french: "Fenêtres & Châssis",
+    description: "النوافذ وإطاراتها بمختلف المواد وأنظمة الفتح، دون خدمات التركيب.",
+    items: [
+      { id: "window-aluminium", title: "نوافذ الألومنيوم", french: "Fenêtres en Aluminium" },
+      { id: "window-pvc", title: "نوافذ PVC", french: "Fenêtres en PVC" },
+      { id: "window-wood", title: "نوافذ خشبية", french: "Fenêtres en Bois" },
+      { id: "window-sliding", title: "نوافذ منزلقة", french: "Fenêtres Coulissantes" },
+      { id: "window-hinged", title: "نوافذ مفصلية", french: "Fenêtres à Battants" },
+      { id: "window-tilt-turn", title: "نوافذ قابلة للإمالة والفتح", french: "Fenêtres Oscillo-Battantes" },
+      { id: "window-roof-skylights", title: "نوافذ السقف والمناور", french: "Fenêtres de Toit & Skydomes" },
+      { id: "window-frames-profiles", title: "إطارات ومقاطع النوافذ", french: "Dormants & Profilés de Fenêtres" },
+      { id: "window-hardware", title: "مقابض ومفصلات وملحقات النوافذ", french: "Poignées, Ferrures & Accessoires" },
+      { id: "window-mosquito-screens", title: "شبكات الحماية من الحشرات", french: "Moustiquaires" },
+    ],
+  },
+  {
+    id: "architectural-glass",
+    title: "الزجاج المعماري",
+    french: "Vitrage Architectural",
+    description: "ألواح الزجاج المخصصة للنوافذ والفتحات والتقسيمات المعمارية.",
+    items: [
+      { id: "glass-clear", title: "الزجاج الشفاف", french: "Verre Clair" },
+      { id: "glass-tinted", title: "الزجاج الملون", french: "Verre Teinté" },
+      { id: "glass-tempered", title: "الزجاج المقسى", french: "Verre Trempé" },
+      { id: "glass-laminated", title: "الزجاج المصفح الآمن", french: "Verre Feuilleté de Sécurité" },
+      { id: "glass-double-glazing", title: "الزجاج المزدوج العازل", french: "Double Vitrage Isolant" },
+      { id: "glass-decorative", title: "الزجاج المزخرف والمصنفر", french: "Verre Décoratif & Dépoli" },
+      { id: "glass-mirrors", title: "المرايا المعمارية", french: "Miroirs Architecturaux" },
+      { id: "glass-partition-panels", title: "ألواح الزجاج للقواطع الداخلية", french: "Vitrages pour Cloisons Intérieures" },
+    ],
+  },
+  {
+    id: "garage-doors-metal-closures",
+    title: "أبواب المرائب وأنظمة الغلق المعدني",
+    french: "Portes de Garage & Fermetures Métalliques",
+    description: "أبواب المرائب والستائر المعدنية والبوابات وأنظمة الغلق الجاهزة.",
+    items: [
+      { id: "garage-sectional-doors", title: "أبواب المرائب المقطعية", french: "Portes de Garage Sectionnelles" },
+      { id: "garage-rolling-doors", title: "أبواب المرائب المتدحرجة", french: "Portes de Garage Enroulables" },
+      { id: "metal-roller-shutters", title: "الستائر المعدنية المتدحرجة", french: "Rideaux Métalliques" },
+      { id: "metal-gates", title: "البوابات المعدنية", french: "Portails Métalliques" },
+      { id: "security-grilles", title: "قضبان وشبكات الحماية", french: "Grilles de Protection" },
+      { id: "metal-fences-panels", title: "ألواح وأسوار معدنية جاهزة", french: "Panneaux & Clôtures Métalliques" },
+      { id: "garage-motors-controls", title: "محركات وأجهزة التحكم في أبواب المرائب", french: "Motorisations & Commandes de Portes de Garage" },
+      { id: "metal-closure-accessories", title: "ملحقات أنظمة الغلق المعدني", french: "Accessoires de Fermetures Métalliques" },
+    ],
+  },
+  {
+    id: "architectural-railings-stairs",
+    title: "الدرابزين والسلالم المعمارية",
+    french: "Garde-Corps & Escaliers Architecturaux",
+    description: "السلالم والدرابزين والحواجز الجاهزة من الخشب أو المعدن أو الزجاج.",
+    items: [
+      { id: "stairs-wood", title: "سلالم خشبية جاهزة", french: "Escaliers en Bois" },
+      { id: "stairs-metal", title: "سلالم معدنية جاهزة", french: "Escaliers Métalliques" },
+      { id: "stairs-spiral", title: "سلالم حلزونية", french: "Escaliers Hélicoïdaux" },
+      { id: "railings-wood", title: "درابزين خشبي", french: "Garde-Corps en Bois" },
+      { id: "railings-metal", title: "درابزين معدني", french: "Garde-Corps Métalliques" },
+      { id: "railings-glass", title: "درابزين زجاجي", french: "Garde-Corps en Verre" },
+      { id: "handrails", title: "مساند اليد للسلالم", french: "Mains Courantes" },
+      { id: "staircase-accessories", title: "ملحقات السلالم والدرابزين", french: "Accessoires d'Escaliers & Garde-Corps" },
+    ],
+  },
+];
+
 export const MARKET_TAXONOMY: Partial<Record<MarketCategory, MarketTaxonomyType[]>> = {
   "basic-materials": BASIC_MATERIAL_TYPES,
   finishing: FINISHING_TYPES,
   "technical-equipment": TECHNICAL_EQUIPMENT_TYPES,
+  carpentry: CARPENTRY_TYPES,
 };
 
 export function getMarketTypes(category: MarketCategory) {
