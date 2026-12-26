@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marketItems } from "@/data/mock/market-items";
 import { CONDITION_LABELS, MARKET_CATEGORIES, SELLER_LABELS, TRANSACTION_LABELS } from "@/types/market";
+import { getMarketType, getMarketItem } from "@/data/market/taxonomy";
 
 export function generateStaticParams() {
   return marketItems.map((item) => ({ id: item.id }));
@@ -12,6 +13,8 @@ export default async function MarketItemPage({ params }: { params: Promise<{ id:
   const item = marketItems.find((entry) => entry.id === id);
   if (!item) notFound();
   const category = MARKET_CATEGORIES.find((entry) => entry.id === item.category);
+  const taxonomyType = getMarketType(item.category, item.taxonomyTypeId);
+  const taxonomyItem = getMarketItem(item.category, item.taxonomyTypeId, item.taxonomyItemId);
 
   return (
     <main dir="rtl" className="min-h-screen bg-[#F0F5F1] px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
@@ -25,6 +28,7 @@ export default async function MarketItemPage({ params }: { params: Promise<{ id:
             {item.images.length > 1 ? <div className="grid grid-cols-2 gap-2 border-t border-[#E3EBE5] p-3">{item.images.slice(1).map((src) => <img key={src} src={src} alt={item.title} className="h-36 w-full rounded-lg object-cover" />)}</div> : null}
             <div className="p-6 md:p-8">
               <p className="text-xs font-black text-[#9A743C]">{category?.title}</p>
+              {taxonomyType || taxonomyItem ? <p className="mt-2 text-xs font-bold text-[#6B7C70]">{taxonomyType?.title}{taxonomyItem ? ` · ${taxonomyItem.title}` : ""}</p> : null}
               <h1 className="mt-2 text-2xl font-black leading-10 text-[#204632] md:text-3xl">{item.title}</h1>
               <p className="mt-4 text-sm leading-8 text-[#5E7164]">{item.description}</p>
               <h2 className="mt-7 border-b border-[#E3EBE5] pb-3 text-lg font-black text-[#254B37]">المواصفات والتفاصيل</h2>
