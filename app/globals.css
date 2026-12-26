@@ -762,3 +762,30 @@ button,a { -webkit-tap-highlight-color:transparent; }
   font-weight:900;
 }
 .partners-page .partners-sticky-control { opacity:.78; }
+
+
+/* Stronger partner-directory contrast: separate the page canvas from every card. */
+.partners-page {
+  background: #E6EDE8 !important;
+  color: #1F2924 !important;
+}
+.partners-page .partners-section-card {
+  border: 1.5px solid #B8C9BE !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 5px 0 rgba(22,62,46,.045), 0 8px 20px rgba(22,62,46,.10), inset 0 1px 0 #FFFFFF !important;
+}
+.partners-page .partners-specialty-card {
+  border: 1.5px solid #B8C9BE !important;
+  background: #FFFEFA !important;
+  box-shadow: 0 4px 0 rgba(22,62,46,.04), 0 7px 18px rgba(22,62,46,.09), inset 0 1px 0 #FFFFFF !important;
+}
+.partners-page .partners-section-card:hover,
+.partners-page .partners-specialty-card:hover {
+  border-color: #1E523D !important;
+  box-shadow: 0 10px 24px rgba(15,42,30,.16), 0 0 0 1px rgba(30,82,61,.10) !important;
+}
+.partners-page .partners-section-card:focus-visible,
+.partners-page .partners-specialty-card:focus-visible {
+  outline: 3px solid #B8934A !important;
+  outline-offset: 3px !important;
+}
