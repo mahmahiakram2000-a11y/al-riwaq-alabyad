@@ -28,6 +28,7 @@ on:
   push:
     branches:
       - main
+      - feat/marketplace-ui-20261226
     paths:
       - "app/properties/urban-land/**"
       - "app/properties/apartments/**"
