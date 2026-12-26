@@ -7,9 +7,9 @@ import { CONDITION_LABELS, MARKET_CATEGORIES, TRANSACTION_LABELS } from "@/types
 import type { ProductCondition, TransactionType } from "@/types/market";
 import { MarketCard } from "@/components/market/market-card";
 
-export function MarketBrowser() {
+export function MarketBrowser({ initialCategory = "" }: { initialCategory?: string }) {
   const [keyword, setKeyword] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(initialCategory);\n  const [priceUnit, setPriceUnit] = useState("");
   const [condition, setCondition] = useState("");
   const [transaction, setTransaction] = useState("");
   const [wilaya, setWilaya] = useState("");
@@ -31,18 +31,18 @@ export function MarketBrowser() {
         && (!wilaya || item.location.wilayaCode === wilaya)
         && (!commune || item.location.commune === commune)
         && (!minimumPrice || item.price >= Number(minimumPrice))
-        && (!maximumPrice || item.price <= Number(maximumPrice));
+        && (!priceUnit || item.priceUnit === priceUnit)\n        && (!minimumPrice || (priceUnit && item.price >= Number(minimumPrice)))\n        && (!maximumPrice || (priceUnit && item.price <= Number(maximumPrice)));
     });
     return filtered.sort((a, b) => {
       if (sort === "price-low") return a.price - b.price;
       if (sort === "price-high") return b.price - a.price;
       return b.publishedAt.localeCompare(a.publishedAt);
     });
-  }, [keyword, category, condition, transaction, wilaya, commune, minimumPrice, maximumPrice, sort]);
+  }, [keyword, category, condition, transaction, wilaya, commune, priceUnit, minimumPrice, maximumPrice, sort]);
 
   const resetFilters = () => {
     setKeyword(""); setCategory(""); setCondition(""); setTransaction("");
-    setWilaya(""); setCommune(""); setMinimumPrice(""); setMaximumPrice(""); setSort("newest");
+    setWilaya(""); setCommune(""); setPriceUnit(""); setMinimumPrice(""); setMaximumPrice(""); setSort("newest");
   };
 
   return (
@@ -93,7 +93,7 @@ export function MarketBrowser() {
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 text-xs font-bold text-[#53695B]">الترتيب
               <select value={sort} onChange={(event) => setSort(event.target.value)} className="min-h-10 rounded-lg border border-[#C5D4C9] bg-[#F8FAF8] px-2 text-xs">
-                <option value="newest">الأحدث</option><option value="price-low">الأقل سعراً</option><option value="price-high">الأعلى سعراً</option>
+                <option value="newest">الأحدث</option><option value="price-low" disabled={!priceUnit}>الأقل سعراً</option><option value="price-high" disabled={!priceUnit}>الأعلى سعراً</option>
               </select>
             </label>
             <button type="button" onClick={resetFilters} className="min-h-10 rounded-lg border border-[#B9CBBE] px-4 text-xs font-extrabold text-[#315C45] transition hover:bg-[#EEF5F0]">إعادة ضبط الفلاتر</button>
