@@ -17,7 +17,7 @@ test("accepts a valid sale listing", () => {
 });
 
 test("rejects rental outside the tools category", () => {
-  assert.match(validateMarketDraft({ ...validDraft, transaction: "rent" }), /الكراء متاح/);
+  assert.match(validateMarketDraft({ ...validDraft, transaction: "rent" }) ?? "", /الكراء متاح/);
 });
 
 test("allows rental in the tools category", () => {
