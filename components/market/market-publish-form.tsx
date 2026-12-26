@@ -15,6 +15,7 @@ export function MarketPublishForm() {
   const [sellerType, setSellerType] = useState<SellerType>("retailer");
   const [wilaya, setWilaya] = useState("");
   const [commune, setCommune] = useState("");
+  const [locality, setLocality] = useState("");
   const [title, setTitle] = useState("");
   const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
@@ -90,6 +91,39 @@ export function MarketPublishForm() {
 
   const submitPreview = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setPreview(false);
+
+    if (transaction === "rent" && category !== "tools") {
+      setNotice("الكراء متاح في قسم الأدوات والعتاد الصغير فقط.");
+      return;
+    }
+
+    const numericPrice = Number(price);
+    const numericQuantity = quantity === "" ? null : Number(quantity);
+    const numericMinimumOrder = minimumOrder === "" ? null : Number(minimumOrder);
+    const numericDeliveryCost = deliveryCost === "" ? null : Number(deliveryCost);
+
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      setNotice("يرجى إدخال سعر صحيح أكبر من الصفر.");
+      return;
+    }
+    if (numericQuantity !== null && (!Number.isFinite(numericQuantity) || numericQuantity <= 0)) {
+      setNotice("الكمية المتاحة يجب أن تكون رقماً أكبر من الصفر، أو اترك الحقل فارغاً.");
+      return;
+    }
+    if (numericMinimumOrder !== null && (!Number.isFinite(numericMinimumOrder) || numericMinimumOrder <= 0)) {
+      setNotice("الحد الأدنى للطلب يجب أن يكون رقماً أكبر من الصفر.");
+      return;
+    }
+    if (numericMinimumOrder !== null && numericQuantity !== null && numericMinimumOrder > numericQuantity) {
+      setNotice("الحد الأدنى للطلب لا يمكن أن يتجاوز الكمية المتاحة.");
+      return;
+    }
+    if (delivery && numericDeliveryCost !== null && (!Number.isFinite(numericDeliveryCost) || numericDeliveryCost < 0)) {
+      setNotice("تكلفة النقل يجب أن تكون صفراً أو أكثر.");
+      return;
+    }
+
     setPreview(true);
     setNotice("هذه معاينة محلية فقط؛ لم يتم إرسال الإعلان أو حفظه أو رفع الصور إلى الخادم.");
   };
@@ -128,7 +162,7 @@ export function MarketPublishForm() {
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <label className="block"><span className="mb-2 block text-sm font-extrabold">الولاية</span><select required value={wilaya} onChange={(e) => { setWilaya(e.target.value); setCommune(""); }} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">اختر الولاية</option>{algeriaLocations.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
           <label className="block"><span className="mb-2 block text-sm font-extrabold">البلدية</span><select required disabled={!selectedWilaya} value={commune} onChange={(e) => setCommune(e.target.value)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm disabled:bg-[#EEF2EF]"><option value="">اختر البلدية</option>{selectedWilaya?.communes.map((item) => <option key={item.code} value={item.name}>{item.name}</option>)}</select></label>
-          <label className="block md:col-span-2"><span className="mb-2 block text-sm font-extrabold">المنطقة أو العنوان التقريبي</span><input maxLength={120} placeholder="اختياري، دون إدخال عنوان شخصي دقيق" className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-4 text-sm" /></label>
+          <label className="block md:col-span-2"><span className="mb-2 block text-sm font-extrabold">المنطقة أو العنوان التقريبي</span><input maxLength={120} value={locality} onChange={(e) => setLocality(e.target.value)} placeholder="اختياري، دون إدخال عنوان شخصي دقيق" className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-4 text-sm" /></label>
         </div>
         <label className="mt-5 flex items-center gap-3 text-sm font-bold"><input type="checkbox" checked={delivery} onChange={(e) => setDelivery(e.target.checked)} className="h-4 w-4 accent-[#23664D]" />التوصيل أو النقل متاح</label>
         {delivery ? <div className="mt-4 grid gap-4 md:grid-cols-2"><label className="block"><span className="mb-2 block text-sm font-extrabold">تكلفة النقل (دج)</span><input type="number" min="0" value={deliveryCost} onChange={(e) => setDeliveryCost(e.target.value)} placeholder="تحدد حسب المسافة إن لم تكن ثابتة" className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-4 text-sm" /></label><label className="block"><span className="mb-2 block text-sm font-extrabold">نطاق التوصيل</span><input maxLength={140} value={deliveryScope} onChange={(e) => setDeliveryScope(e.target.value)} placeholder="مثال: داخل الولاية أو ولايات مجاورة" className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-4 text-sm" /></label></div> : null}
@@ -148,7 +182,7 @@ export function MarketPublishForm() {
       <section className="rounded-2xl border border-[#DCCBA5] bg-[#FBF7ED] p-5 text-sm leading-7 text-[#6E5B37]"><h2 className="font-black">تنبيه قبل المعاينة</h2><p className="mt-2">الرواق الأبيض منصة للتعريف بالعروض وربط الأطراف فقط. لا ترفق وثائق هوية أو ملكية أو عقوداً. عند الاتفاق، تتم الإجراءات والتعاقد خارج المنصة لدى موثق معتمد عند الاقتضاء.</p></section>
       {notice ? <p role="status" className="rounded-xl border border-[#DCCBA5] bg-[#FBF7ED] p-4 text-sm font-bold leading-7 text-[#725D36]">{notice}</p> : null}
       <div className="flex flex-wrap justify-end gap-3"><button type="button" onClick={() => { setPreview(false); setNotice("تمت إعادة الاستمارة إلى وضع التحرير. لا توجد بيانات محفوظة."); }} className="min-h-12 rounded-xl border border-[#BFCFC4] bg-white px-5 text-sm font-extrabold text-[#315C45]">إعادة التحرير</button><button type="submit" className="min-h-12 rounded-xl bg-[#1E5B43] px-7 text-sm font-black text-white shadow-md hover:bg-[#174633]">معاينة الإعلان</button></div>
-      {preview ? <section className="rounded-2xl border-2 border-[#7BA18A] bg-white p-6 shadow-md"><h2 className="text-lg font-black text-[#214632]">معاينة بيانات الإعلان</h2><h3 className="mt-3 text-xl font-black text-[#244735]">{title}</h3><p className="mt-2 text-sm text-[#627469]">{MARKET_CATEGORIES.find((item) => item.id === category)?.title} · {condition === "new" ? "جديد" : condition === "used" ? "مستعمل" : "فائض ورشة"} · {transaction === "sale" ? "للبيع" : "للكراء"}</p><p className="mt-2 text-lg font-black text-[#17634C]">{price ? new Intl.NumberFormat("ar-DZ").format(Number(price)) : "—"} دج {priceUnit}</p><p className="mt-2 text-sm text-[#627469]">{brand} {model} · {selectedWilaya?.name}، {commune}</p>{description ? <p className="mt-3 text-sm leading-7 text-[#52675B]">{description}</p> : null}<div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">{images.map((image, index) => <img key={image.url} src={image.url} alt={`صورة الإعلان ${index + 1}`} className="aspect-square w-full rounded-lg object-cover" />)}</div><p className="mt-4 text-xs leading-6 text-[#8A7652]">هذه تجربة داخل المتصفح فقط؛ لم يُرسل طلب إلى الإدارة ولم تُخزن البيانات.</p></section> : null}
+      {preview ? <section className="rounded-2xl border-2 border-[#7BA18A] bg-white p-6 shadow-md"><h2 className="text-lg font-black text-[#214632]">معاينة بيانات الإعلان</h2><h3 className="mt-3 text-xl font-black text-[#244735]">{title}</h3><p className="mt-2 text-sm text-[#627469]">{MARKET_CATEGORIES.find((item) => item.id === category)?.title} · {condition === "new" ? "جديد" : condition === "used" ? "مستعمل" : "فائض ورشة"} · {transaction === "sale" ? "للبيع" : "للكراء"}</p><p className="mt-2 text-lg font-black text-[#17634C]">{price ? new Intl.NumberFormat("ar-DZ").format(Number(price)) : "—"} دج {priceUnit}</p><p className="mt-2 text-sm text-[#627469]">{[brand, model].filter(Boolean).join(" · ") || "دون علامة أو طراز محدد"}</p><p className="mt-2 text-sm text-[#627469]">الموقع: {selectedWilaya?.name}، {commune}{locality ? `، ${locality}` : ""}</p><div className="mt-4 grid gap-2 rounded-xl bg-[#F5F8F5] p-4 text-sm text-[#52675B] sm:grid-cols-2"><p>نوع البائع: {SELLER_LABELS[sellerType]}</p><p>الكمية: {quantity ? `${quantity}` : "غير محددة"} {quantity ? "وحدة" : ""}</p><p>الحد الأدنى للطلب: {minimumOrder || "غير محدد"}</p><p>السعر قابل للتفاوض: {negotiable ? "نعم" : "لا"}</p><p>التوصيل أو النقل: {delivery ? "متاح" : "غير متاح"}</p>{delivery ? <><p>تكلفة النقل: {deliveryCost ? `${new Intl.NumberFormat("ar-DZ").format(Number(deliveryCost))} دج` : "تحدد بالاتفاق"}</p><p className="sm:col-span-2">نطاق التوصيل: {deliveryScope || "يحدد بالاتفاق"}</p></> : null}{transaction === "rent" ? <p className="sm:col-span-2">التأمين أو الرهن: {deposit || "يحدد بالاتفاق"}</p> : null}</div>{description ? <p className="mt-3 text-sm leading-7 text-[#52675B]">{description}</p> : null}<div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">{images.map((image, index) => <img key={image.url} src={image.url} alt={`صورة الإعلان ${index + 1}`} className="aspect-square w-full rounded-lg object-cover" />)}</div><p className="mt-4 text-xs leading-6 text-[#8A7652]">هذه تجربة داخل المتصفح فقط؛ لم يُرسل طلب إلى الإدارة ولم تُخزن البيانات.</p></section> : null}
     </form>
   );
 }
