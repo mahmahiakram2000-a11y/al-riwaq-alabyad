@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import algeriaLocations from "@/data/algeria-locations.json";
 import { marketItems } from "@/data/mock/market-items";
 import { CONDITION_LABELS, MARKET_CATEGORIES } from "@/types/market";
-import type { ProductCondition } from "@/types/market";
+import type { MarketCategory, ProductCondition } from "@/types/market";
+import { getMarketTypes } from "@/data/market/taxonomy";
 import { MarketCard } from "@/components/market/market-card";
 
 export function MarketBrowser({ initialCategory = "" }: { initialCategory?: string }) {
   const [keyword, setKeyword] = useState("");
-  const [category, setCategory] = useState(initialCategory);
+  const [category, setCategory] = useState(initialCategory);\n  const [taxonomyType, setTaxonomyType] = useState("");\n  const [taxonomyItem, setTaxonomyItem] = useState("");
   const [condition, setCondition] = useState("");
   const [transaction, setTransaction] = useState("");
   const [wilaya, setWilaya] = useState("");
@@ -19,14 +20,14 @@ export function MarketBrowser({ initialCategory = "" }: { initialCategory?: stri
   const [maximumPrice, setMaximumPrice] = useState("");
   const [sort, setSort] = useState("newest");
 
-  const selectedWilaya = algeriaLocations.find((item) => item.code === wilaya);
+  const selectedWilaya = algeriaLocations.find((item) => item.code === wilaya);\n  const taxonomyTypes = category ? getMarketTypes(category as MarketCategory) : [];\n  const taxonomyItems = taxonomyTypes.find((item) => item.id === taxonomyType)?.items ?? [];
   const results = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLocaleLowerCase("ar");
     const filtered = marketItems.filter((item) => {
       const matchesKeyword = !normalizedKeyword || [item.title, item.brand ?? "", item.description, ...item.specifications.map((spec) => spec.value)]
         .join(" ").toLocaleLowerCase("ar").includes(normalizedKeyword);
       return matchesKeyword
-        && (!category || item.category === category)
+        && (!category || item.category === category)\n        && (!taxonomyType || item.taxonomyTypeId === taxonomyType)\n        && (!taxonomyItem || item.taxonomyItemId === taxonomyItem)
         && (!condition || item.condition === condition)
         && (!transaction || item.transactionType === transaction)
         && (!wilaya || item.location.wilayaCode === wilaya)
@@ -40,10 +41,10 @@ export function MarketBrowser({ initialCategory = "" }: { initialCategory?: stri
       if (priceUnit && sort === "price-high") return b.price - a.price;
       return b.publishedAt.localeCompare(a.publishedAt);
     });
-  }, [keyword, category, condition, transaction, wilaya, commune, priceUnit, minimumPrice, maximumPrice, sort]);
+  }, [keyword, category, taxonomyType, taxonomyItem, condition, transaction, wilaya, commune, priceUnit, minimumPrice, maximumPrice, sort]);
 
   const resetFilters = () => {
-    setKeyword(""); setCategory(""); setCondition(""); setTransaction("");
+    setKeyword(""); setCategory(""); setTaxonomyType(""); setTaxonomyItem(""); setCondition(""); setTransaction("");
     setWilaya(""); setCommune(""); setPriceUnit(""); setMinimumPrice(""); setMaximumPrice(""); setSort("newest");
   };
 
@@ -52,7 +53,7 @@ export function MarketBrowser({ initialCategory = "" }: { initialCategory?: stri
       <section className="rounded-2xl border-2 border-[#C7D8CD] bg-white p-5 shadow-[0_10px_28px_rgba(27,63,48,.08)] md:p-6" aria-label="البحث وتصفية المنتجات">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <label className="block md:col-span-2"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">ابحث عن منتج أو علامة تجارية</span><input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="مثال: إسمنت، مضخة، حديد..." className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-4 text-sm outline-none focus:border-[#347454] focus:ring-2 focus:ring-[#347454]/15" /></label>
-          <label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">القسم</span><select value={category} onChange={(event) => { const nextCategory = event.target.value; setCategory(nextCategory); if (nextCategory && nextCategory !== "tools") setTransaction(""); }} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">كل الأقسام</option>{MARKET_CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+          <label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">القسم</span><select value={category} onChange={(event) => { const nextCategory = event.target.value; setCategory(nextCategory); setTaxonomyType(""); setTaxonomyItem(""); if (nextCategory && nextCategory !== "tools") setTransaction(""); }} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">كل الأقسام</option>{MARKET_CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>{taxonomyTypes.length ? <><label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">النوع</span><select value={taxonomyType} onChange={(event) => { setTaxonomyType(event.target.value); setTaxonomyItem(""); }} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">كل الأنواع</option>{taxonomyTypes.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">الصنف</span><select value={taxonomyItem} onChange={(event) => setTaxonomyItem(event.target.value)} disabled={!taxonomyType} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm disabled:bg-[#EEF2EF]"><option value="">كل الأصناف</option>{taxonomyItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></> : null}
           <label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">نوع المعاملة</span><select value={transaction} onChange={(event) => setTransaction(event.target.value)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">بيع وكراء</option><option value="sale">للبيع</option><option value="rent" disabled={Boolean(category) && category !== "tools"}>للكراء</option></select></label>
           <label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">حالة المنتج</span><select value={condition} onChange={(event) => setCondition(event.target.value)} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">كل الحالات</option>{(Object.entries(CONDITION_LABELS) as [ProductCondition,string][]).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label className="block"><span className="mb-2 block text-sm font-extrabold text-[#30483D]">الولاية</span><select value={wilaya} onChange={(event) => { setWilaya(event.target.value); setCommune(""); }} className="min-h-12 w-full rounded-xl border border-[#BFCFC4] bg-[#F8FAF8] px-3 text-sm"><option value="">كل الولايات</option>{algeriaLocations.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
