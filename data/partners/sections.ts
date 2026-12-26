@@ -70,7 +70,7 @@ export const partnerSections: PartnerSection[] = [
 ["توريد ملحقات الآليات وقطع الغيار","Fourniture d'accessoires et pièces détachées","related"],
 ["الحفارة الهيدروليكية","Pelle hydraulique"],
 ["الجرافة الهيدروليكية","Bulldozer hydraulique"],
-["غرافة التحميل","Chargeuse sur pneus"],
+["غرافة العجلات","Chargeuse sur pneus"],
 ["غرافة الذراع الخلفي","Chargeuse-pelleteuse"],
 ["آلية تسوية التربة","Niveleuse"],
 ["آلية دك التربة","Compacteur / Rouleau compacteur"],
