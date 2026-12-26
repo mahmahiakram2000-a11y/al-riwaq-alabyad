@@ -1,4 +1,4 @@
-name: Public property pages validation
+name: Public pages validation
 
 on:
   workflow_dispatch:
@@ -11,6 +11,10 @@ on:
       - "app/properties/rural-land/**"
       - "app/properties/apartments/**"
       - "components/properties/**"
+      - "app/encyclopedia/**"
+      - "components/encyclopedia/**"
+      - "lib/encyclopedia/**"
+      - "data/mock/encyclopedia-articles.ts"
       - "lib/db/pool.ts"
       - "lib/api/public-listings-client.ts"
       - "lib/public-listing-location-core.ts"
@@ -28,6 +32,10 @@ on:
       - "app/properties/urban-land/**"
       - "app/properties/apartments/**"
       - "components/properties/**"
+      - "app/encyclopedia/**"
+      - "components/encyclopedia/**"
+      - "lib/encyclopedia/**"
+      - "data/mock/encyclopedia-articles.ts"
       - "lib/db/pool.ts"
       - "lib/api/public-listings-client.ts"
       - "lib/db/public-listings.ts"
@@ -42,7 +50,7 @@ permissions:
 
 jobs:
   build:
-    name: Typecheck and build public property pages
+    name: Typecheck and build public pages
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
