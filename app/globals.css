@@ -1212,3 +1212,34 @@ body {
   text-align-last: center !important;
   text-justify: inter-word;
 }
+
+/* Partner specialty cards: one full-width row per specialty on every viewport. */
+.partners-page .partners-specialty-card:not(.partners-heavy-card) {
+  display:flex !important; width:100% !important; min-height:135px;
+  flex-direction:column !important; align-items:stretch !important;
+  justify-content:center !important; text-align:justify !important;
+}
+.partners-page .partners-specialty-title,
+.partners-page .partners-specialty-fr {
+  display:block !important; width:100% !important; color:#1F2924 !important;
+  font-size:20px !important; font-weight:800 !important; line-height:1.8 !important;
+  text-align:justify !important; text-justify:inter-word; text-align-last:start;
+}
+.partners-page .partners-specialty-fr {
+  direction:ltr; font-family:var(--font-latin),Arial,sans-serif !important;
+}
+/* Reduce heavy-equipment artwork footprint by approximately one quarter. */
+.partners-page .partners-heavy-card .partners-heavy-art {
+  flex-basis:27% !important; width:27% !important; min-width:84px !important;
+}
+.partners-page .partners-heavy-card > div:last-child { flex:1 1 0 !important; }
+.partners-page .partners-heavy-card .partners-specialty-title,
+.partners-page .partners-heavy-card .partners-specialty-fr {
+  font-size:20px !important; font-weight:800 !important; text-align:justify !important;
+}
+@media (max-width:639px) {
+  .partners-page .partners-heavy-card .partners-heavy-art {
+    flex-basis:27% !important; width:27% !important; min-width:78px !important; height:84px !important;
+  }
+  .partners-page .partners-heavy-card .partners-specialty-fr { font-size:20px !important; }
+}
