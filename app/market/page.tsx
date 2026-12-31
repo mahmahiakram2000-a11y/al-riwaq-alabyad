@@ -14,7 +14,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
   return (
     <main dir="rtl" className="page-surface page-surface--market min-h-screen px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
-        <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#C8D7CC] bg-white px-4 py-3 text-xs font-bold text-[#52675A] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "سوق البناء" }]} />
+        <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "سوق البناء" }]} />
         <SitePageHero className="site-page-hero site-page-hero--market relative mb-8 overflow-hidden text-white">
           <div className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[44px] border border-white/10" />
           <div className="pointer-events-none absolute -left-4 -top-12 h-52 w-52 rotate-12 rounded-[38px] border border-white/10" />
