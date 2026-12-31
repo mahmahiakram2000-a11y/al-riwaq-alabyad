@@ -14,7 +14,7 @@ type SiteBreadcrumbProps = {
 
 export function SiteBreadcrumb({
   items,
-  className = "",
+  className = "site-page-breadcrumb",
   ariaLabel = "مسار التصفح",
   separator = "←",
 }: SiteBreadcrumbProps) {
