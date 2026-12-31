@@ -1084,3 +1084,41 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .page-surface--properties .property-group-heading { margin-bottom: 1.1rem !important; }
 }
 
+
+
+/* Property pages: neutral charcoal canvas, distinct from the emerald site header. */
+.page-surface--properties {
+  background: linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
+  color: #F3F5F7 !important;
+}
+.page-surface--properties .site-page-hero--properties {
+  background: rgba(255,255,255,.035) !important;
+  border-color: rgba(220,229,238,.28) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+.page-surface--properties .site-page-hero--properties::before,
+.page-surface--properties .site-page-hero--properties::after {
+  border-color: rgba(225,234,242,.10) !important;
+}
+.page-surface--properties .property-group-panel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.page-surface--properties .property-group-heading h2 { color:#F2F4F6 !important; }
+.page-surface--properties .property-group-description { color:#C6D0DA !important; }
+.page-surface--properties .property-category-card {
+  background:#F3F1E7 !important;
+  color:#26313B !important;
+  border-color:#D8D8D0 !important;
+}
+.page-surface--properties .property-category-card h3 { color:#263746 !important; }
+.page-surface--properties .property-category-card p { color:#5E6871 !important; }
+.page-surface--properties .property-publish-callout {
+  background:#F3F1E7 !important;
+  border-color:#D8D8D0 !important;
+}
+.page-surface--properties .site-page-breadcrumb {
+  background:rgba(243,245,247,.94) !important;
+  border-color:rgba(210,220,230,.45) !important;
+}
