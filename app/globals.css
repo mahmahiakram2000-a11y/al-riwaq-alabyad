@@ -863,12 +863,12 @@ button,a { -webkit-tap-highlight-color:transparent; }
   background: linear-gradient(145deg,#F0E4D0 0%,#E9DCC5 52%,#F4EBDD 100%);
 }
 
-/* Shared hero geometry. Properties and partners retain their shorter custom frame. */
+/* Shared hero geometry across the homepage and all primary section pages. */
 .site-page-hero {
   box-sizing: border-box;
   display: flex;
   min-height: 380px;
-  height: 380px;
+  height: auto;
   align-items: center;
   flex-direction: column;
   justify-content: center;
@@ -897,15 +897,11 @@ button,a { -webkit-tap-highlight-color:transparent; }
   --hero-border: #276A50;
   --hero-shadow: rgba(27,91,65,.2);
   background: linear-gradient(120deg,#174B37 0%,#21684B 55%,#2B7958 100%);
-  height: auto;
-  min-height: 330px;
 }
 .site-page-hero--partners {
   --hero-border: #345F91;
   --hero-shadow: rgba(40,77,126,.2);
   background: linear-gradient(120deg,#203F69 0%,#315E91 55%,#4778A8 100%);
-  height: auto;
-  min-height: 330px;
 }
 .site-page-hero--market {
   --hero-border: #A76C32;
@@ -926,6 +922,10 @@ button,a { -webkit-tap-highlight-color:transparent; }
   --hero-border: #9A7136;
   --hero-shadow: rgba(126,87,38,.2);
   background: linear-gradient(120deg,#604523 0%,#89612E 55%,#A77B40 100%);
+}
+.site-page-hero--home {
+  --hero-border: #52796B;
+  --hero-shadow: rgba(13,43,34,.24);
 }
 .site-page-hero h1 { line-height: 1.45; }
 .site-page-hero p { line-height: 1.85; }
@@ -959,8 +959,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
     padding: 1.75rem 1.25rem;
     border-radius: 22px;
   }
-  .site-page-hero--properties,
-  .site-page-hero--partners { min-height: 280px; }
+  .site-page-hero { min-height: 300px; }
   .property-group-description {
     min-height: 0;
     display: block;
@@ -969,4 +968,21 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion: reduce) {
   .site-page-hero,
   .site-page-hero * { scroll-behavior: auto !important; }
+}
+
+ 
+/* One breadcrumb frame and spacing system for all site pages. */
+.site-page-breadcrumb {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.5rem;
+  min-height:48px; margin-bottom:1.5rem; padding:.7rem 1rem;
+  border:1px solid #B9CBBF; border-radius:12px;
+  background:rgba(255,255,255,.94); color:#52675A;
+  font-size:.8rem; font-weight:800; line-height:1.7;
+  box-shadow:0 4px 12px rgba(24,59,43,.08);
+}
+.site-page-breadcrumb a { color:#245B43; text-decoration:none; }
+.site-page-breadcrumb a:hover { color:#A27B42; text-decoration:underline; }
+.site-page-breadcrumb [aria-current="page"] { color:#1D3029; }
+@media (max-width:639px) {
+  .site-page-breadcrumb { min-height:44px; margin-bottom:1rem; padding:.6rem .8rem; }
 }
