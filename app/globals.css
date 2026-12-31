@@ -999,262 +999,136 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .site-page-breadcrumb { min-height:44px; margin-bottom:1rem; padding:.6rem .8rem; }
 }
 
-/* Property directory visual system: one calm canvas, selective surfaces, no nested panels. */
-.page-surface--properties {
-  background: #102D24 !important;
-  color: #F4F8F5 !important;
+
+/* =========================================================
+   Unified site visual system — charcoal blue-gray canvas
+   ========================================================= */
+:root {
+  --site-canvas-start:#171F2A;
+  --site-canvas-mid:#202B38;
+  --site-canvas-end:#263342;
+  --site-header-green:#153B2E;
+  --site-card-ivory:#F3F1E7;
 }
-.page-surface--properties .property-group-panel {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 1.25rem 0 !important;
-  color: #F4F8F5 !important;
+body {
+  background:linear-gradient(145deg,var(--site-canvas-start) 0%,var(--site-canvas-mid) 54%,var(--site-canvas-end) 100%) fixed !important;
 }
-.page-surface--properties .property-group-panel:hover { border-color: transparent !important; }
-.page-surface--properties .property-group-heading {
-  border: 0 !important;
-  padding-bottom: 0 !important;
-  margin-bottom: 1.5rem !important;
-  color: #F4F8F5 !important;
-}
-.page-surface--properties .property-group-heading h2 {
-  color: #F3F1E7 !important;
-  font-weight: 900;
-}
-.page-surface--properties .property-group-description {
-  min-height: 0 !important;
-  display: block !important;
-  color: #C8D8CE !important;
-  font-weight: 500 !important;
-  line-height: 1.9 !important;
-}
-.page-surface--properties .property-category-card {
-  background: #F3F1E7 !important;
-  border: 1px solid rgba(225,232,222,.8) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 5px 14px rgba(0,0,0,.12) !important;
-  color: #203D31 !important;
-}
-.page-surface--properties .property-category-card:hover {
-  background: #FBFAF5 !important;
-  border-color: #B9CBBF !important;
-  box-shadow: 0 10px 22px rgba(0,0,0,.18) !important;
-}
-.page-surface--properties .property-category-card h3 { color: #173F31 !important; }
-.page-surface--properties .property-category-card p { color: #5B6B61 !important; }
-.page-surface--properties .property-publish-callout {
-  background: #F3F1E7 !important;
-  border: 1px solid rgba(225,232,222,.85) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 22px rgba(0,0,0,.13) !important;
-}
-.page-surface--properties .property-quick-link {
-  background: #F3F1E7 !important;
-  border-color: rgba(225,232,222,.85) !important;
-  box-shadow: 0 3px 9px rgba(0,0,0,.12) !important;
-}
-.page-surface--properties > section[aria-labelledby="filters-title"] {
-  background: #F3F1E7 !important;
-  border: 1px solid #D8DED5 !important;
-  border-radius: 18px !important;
-  box-shadow: 0 7px 18px rgba(0,0,0,.12) !important;
-  color: #203D31 !important;
-}
-.page-surface--properties a.group:not(.property-category-card) {
-  background: #F3F1E7 !important;
-  border-color: #D8DED5 !important;
-  color: #203D31 !important;
-  box-shadow: 0 6px 16px rgba(0,0,0,.13) !important;
-}
-.page-surface--properties a.group:not(.property-category-card):hover {
-  background: #FBFAF5 !important;
-  border-color: #A9BDAF !important;
-  box-shadow: 0 11px 22px rgba(0,0,0,.19) !important;
-}
-.page-surface--properties .site-page-breadcrumb {
-  margin-bottom: 1.5rem;
-}
-@media (min-width: 768px) {
-  .page-surface--properties .property-group-panel { padding: 1.75rem 0 !important; }
-}
-@media (max-width: 767px) {
-  .page-surface--properties .property-group-panel { padding: 1rem 0 !important; }
-  .page-surface--properties .property-group-heading { margin-bottom: 1.1rem !important; }
+.page-surface,
+.partners-page,
+.homepage-canvas,
+main.min-h-screen,
+div.min-h-screen {
+  background:linear-gradient(145deg,var(--site-canvas-start) 0%,var(--site-canvas-mid) 54%,var(--site-canvas-end) 100%) !important;
+  color:#F3F5F7 !important;
 }
 
-
-
-/* Property pages: neutral charcoal canvas, distinct from the emerald site header. */
-.page-surface--properties {
-  background: linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
-  color: #F3F5F7 !important;
+/* Header and utility bar are one continuous emerald tone. */
+.site-header {
+  background:var(--site-header-green) !important;
+  border-bottom:0 !important;
 }
-.page-surface--properties .site-page-hero--properties {
-  background: rgba(255,255,255,.035) !important;
-  border-color: rgba(220,229,238,.28) !important;
-  box-shadow: 0 16px 38px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.045) !important;
-}
-.page-surface--properties .site-page-hero--properties::before,
-.page-surface--properties .site-page-hero--properties::after {
-  border-color: rgba(225,234,242,.10) !important;
-}
-.page-surface--properties .property-group-panel {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-.page-surface--properties .property-group-heading h2 { color:#F2F4F6 !important; }
-.page-surface--properties .property-group-description { color:#C6D0DA !important; }
-.page-surface--properties .property-category-card {
-  background:#F3F1E7 !important;
-  color:#26313B !important;
-  border-color:#D8D8D0 !important;
-}
-.page-surface--properties .property-category-card h3 { color:#263746 !important; }
-.page-surface--properties .property-category-card p { color:#5E6871 !important; }
-.page-surface--properties .property-publish-callout {
-  background:#F3F1E7 !important;
-  border-color:#D8D8D0 !important;
-}
-.page-surface--properties .site-page-breadcrumb {
-  background:rgba(243,245,247,.94) !important;
-  border-color:rgba(210,220,230,.45) !important;
-}
-
-
-/* Shared Top Utility Bar: hero-toned strip with one consistent contrasting card surface. */
 .site-info-bar {
-  background: linear-gradient(120deg,#1D473B 0%,#214F41 55%,#1A4036 100%) !important;
-  border-bottom: 1px solid rgba(221,235,226,.22) !important;
+  background:var(--site-header-green) !important;
+  border:0 !important;
+}
+.site-info-bar__inner {
+  grid-template-columns:minmax(0,1.2fr) minmax(190px,1fr) minmax(150px,.8fr) minmax(0,.9fr) auto !important;
+  gap:12px !important;
 }
 .site-info-bar .calendar-date-card,
 .site-info-bar__announcement-link,
 .site-info-bar__announcement-placeholder,
 .site-info-bar__visitors,
-.site-info-bar__report {
-  background: linear-gradient(145deg,#E9EEF1 0%,#DCE5EA 100%) !important;
-  color: #233847 !important;
-  border: 1.5px solid #AABBC5 !important;
-  box-shadow: 0 5px 14px rgba(8,25,32,.16), inset 0 1px 0 rgba(255,255,255,.9) !important;
+.site-info-bar__report,
+.site-info-bar__sticker {
+  background:linear-gradient(145deg,#E9EEF1 0%,#DCE5EA 100%) !important;
+  color:#233847 !important;
+  border:1.5px solid #AABBC5 !important;
+  box-shadow:0 5px 14px rgba(8,25,32,.16),inset 0 1px 0 rgba(255,255,255,.9) !important;
 }
 .site-info-bar .calendar-date-label,
 .site-info-bar .calendar-date-value,
 .site-info-bar__visitors small,
 .site-info-bar__visitors strong { color:#233847 !important; }
-.site-info-bar__report:hover,
-.site-info-bar__announcement-link:hover { background:#F1F4F5 !important; border-color:#8FA5B2 !important; }
-
-/* All property category heroes share the charcoal page palette, never the header emerald. */
-.page-surface--properties > section:first-child {
-  background: linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
-  color:#F3F5F7 !important;
-  border-bottom:1px solid rgba(225,234,242,.12);
-}
-.page-surface--properties > section:first-child h1 { color:#F5F7F9 !important; }
-.page-surface--properties > section:first-child p { color:#CBD4DD !important; }
-.page-surface--properties > section:first-child p:first-child { color:#D9C99F !important; }
-
-/* Property filter: retain white surface, strengthen typography and field definition. */
-.page-surface--properties .property-listings-filters,
-.page-surface--properties section[aria-label="تصفية العروض"] {
-  background:#FFFFFF !important;
-  border:1.5px solid #B8C5CE !important;
-  box-shadow:0 10px 26px rgba(5,14,24,.16),inset 0 1px 0 #fff !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] h2 {
-  color:#243746 !important;
-  font-size:1.05rem !important;
-  font-weight:900 !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] p {
-  color:#53616D !important;
-  font-weight:600 !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] label > span:first-child {
-  color:#263B4A !important;
-  font-size:.9rem !important;
-  font-weight:800 !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] select {
-  min-height:52px !important;
-  border:1.5px solid #9EAFBC !important;
-  background:#EEF2F4 !important;
-  color:#263B4A !important;
-  font-size:.9rem !important;
-  font-weight:700 !important;
-  box-shadow:inset 0 1px 2px rgba(25,45,60,.06) !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] select:hover {
-  border-color:#657F91 !important;
-  background:#E7EDF1 !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] select:focus {
-  border-color:#476B83 !important;
-  outline:3px solid rgba(71,107,131,.20) !important;
-  outline-offset:1px !important;
-}
-.page-surface--properties section[aria-label="تصفية العروض"] select:disabled {
-  border-color:#C5CFD5 !important;
-  background:#F1F3F4 !important;
-  color:#7A858D !important;
-}
-
-
-/* Homepage: retain the hero and portal frames, but let the page canvas show through. */
-.site-page-hero--home {
-  background: transparent !important;
-  border-color: rgba(30,67,55,.34) !important;
-  box-shadow: 0 14px 34px rgba(24,44,67,.07) !important;
-}
-.site-page-hero--home::before,
-.site-page-hero--home::after { border-color:rgba(30,67,55,.10) !important; }
-.homepage-panel--portals {
-  background: transparent !important;
-  border-color: rgba(30,67,55,.34) !important;
-  box-shadow: 0 14px 34px rgba(24,44,67,.07) !important;
-}
-.home-breadcrumb {
+.site-info-bar__sticker {
   display:flex;
+  min-height:58px;
   align-items:center;
-  min-height:30px;
-  margin:0 0 .35rem;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-  color:#315447;
+  justify-content:center;
+  gap:8px;
+  padding:10px 12px;
+  border-radius:15px;
+  font-size:12px;
+  font-weight:900;
+  text-align:center;
+  white-space:nowrap;
+}
+.site-info-bar__sticker span:first-child { color:#A47D3C; font-size:17px; }
+.site-info-bar__report { text-decoration:none !important; }
+@media (max-width:767px) {
+  .site-info-bar__inner { grid-template-columns:1fr !important; }
+  .site-info-bar__sticker { min-height:44px; }
+}
+
+/* Shared long white breadcrumb frame, including the homepage. */
+.site-page-breadcrumb {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.5rem;
+  width:100%;
+  min-height:48px;
+  margin-bottom:1.5rem;
+  padding:.7rem 1rem;
+  border:1px solid #B9C7D0 !important;
+  border-radius:12px;
+  background:#F3F5F6 !important;
+  color:#52616D !important;
   font-size:.8rem;
   font-weight:800;
+  line-height:1.7;
+  box-shadow:0 4px 12px rgba(5,14,24,.14) !important;
 }
-.home-breadcrumb [aria-current="page"] { color:#315447; }
+.site-page-breadcrumb a { color:#24566A !important; text-decoration:none; }
+.site-page-breadcrumb a:hover { color:#A27B42 !important; text-decoration:underline; }
+.site-page-breadcrumb [aria-current="page"] { color:#243746 !important; }
+@media (max-width:639px) {
+  .site-page-breadcrumb { min-height:44px; margin-bottom:1rem; padding:.6rem .8rem; }
+}
 
-
-/* Homepage composition: charcoal-blue canvas with selective transparent panels. */
-.homepage-canvas {
-  background:linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
+/* Hero surfaces use the common canvas rather than the header green. */
+.site-page-hero {
+  background:linear-gradient(135deg,rgba(38,51,66,.78),rgba(23,31,42,.66)) !important;
+  border-color:rgba(220,229,238,.26) !important;
   color:#F3F5F7 !important;
 }
-.home-breadcrumb,
-.home-breadcrumb [aria-current="page"] { color:#DCE5EC !important; }
+.site-page-hero h1 { color:#F5F7F9 !important; }
+.site-page-hero p { color:#CBD4DD !important; }
 .site-page-hero--home {
-  background:transparent !important;
-  border-color:rgba(220,229,238,.32) !important;
-  box-shadow:0 14px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.04) !important;
+  background:linear-gradient(135deg,rgba(38,51,66,.52),rgba(23,31,42,.34)) !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
 }
 .site-page-hero--home::before,
 .site-page-hero--home::after { border-color:rgba(220,229,238,.10) !important; }
-.homepage-panel--portals {
-  background:transparent !important;
-  border-color:rgba(220,229,238,.30) !important;
-  box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-.homepage-panel--portals h2 { color:#F3F5F7 !important; }
-.homepage-panel--portals > div:first-child p { color:#C8D2DC !important; }
 
-/* VE listings get a distinct muted slate-blue surface; inner cards stay unchanged. */
+/* Homepage transparent panels retain content cards and clear hierarchy. */
+.homepage-panel--portals,
+.homepage-panel--faq,
+.homepage-panel--updates {
+  background:transparent !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+.homepage-panel--portals h2,
+.homepage-panel--faq h2,
+.homepage-panel--updates h2 { color:#F3F5F7 !important; }
+.homepage-panel--portals > div:first-child p,
+.homepage-panel--faq > div:first-child p,
+.homepage-panel--updates > div:first-child p { color:#C8D2DC !important; }
+.homepage-panel--updates > div:first-child > a { color:#D9C99F !important; }
 .homepage-panel--vip {
   background:linear-gradient(145deg,#263B4C 0%,#30495B 58%,#223544 100%) !important;
   border-color:#71899A !important;
@@ -1265,64 +1139,55 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .homepage-panel--vip > div:first-child a { background:#E4EAF0 !important; color:#263B4C !important; }
 .homepage-panel--vip > p { color:#CBD5DE !important; }
 
-/* FAQ and updates: keep their frames, remove the colored panel fills. */
-.homepage-panel--faq,
-.homepage-panel--updates {
+/* Property directory: transparent section groupings, ivory content cards. */
+.page-surface--properties { color:#F3F5F7 !important; }
+.page-surface--properties .property-group-panel {
   background:transparent !important;
-  border-color:rgba(220,229,238,.30) !important;
-  box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-.homepage-panel--faq h2,
-.homepage-panel--updates h2 { color:#F3F5F7 !important; }
-.homepage-panel--faq > div:first-child p,
-.homepage-panel--updates > div:first-child p { color:#C8D2DC !important; }
-.homepage-panel--updates > div:first-child > a { color:#D9C99F !important; }
-
-
-/* Hotfix: enforce the requested dark blue-gray homepage canvas and visible hero surface. */
-html:has(.homepage-canvas),
-body:has(.homepage-canvas) {
-  background-color:#171F2A !important;
-}
-main.homepage-canvas {
-  min-height:100vh;
-  background-color:#171F2A !important;
-  background-image:linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
-  color:#F3F5F7 !important;
-}
-main.homepage-canvas > .site-page-hero--home {
-  background-color:rgba(32,43,56,.58) !important;
-  background-image:linear-gradient(135deg,rgba(38,51,66,.66),rgba(23,31,42,.48)) !important;
-  border:1px solid rgba(220,229,238,.34) !important;
-  box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07) !important;
-  backdrop-filter:blur(8px);
-}
-main.homepage-canvas > .homepage-panel--portals {
-  background-color:rgba(32,43,56,.42) !important;
-  background-image:linear-gradient(145deg,rgba(38,51,66,.50),rgba(23,31,42,.30)) !important;
-  border:1px solid rgba(220,229,238,.30) !important;
-  backdrop-filter:blur(7px);
-}
-main.homepage-canvas > section .homepage-panel--faq,
-main.homepage-canvas > section .homepage-panel--updates {
-  background:transparent !important;
-}
-
-
-/* Final homepage frame cleanup requested by the user. */
-.site-header {
-  border-bottom:0 !important;
-}
-.site-info-bar {
-  border-top:0 !important;
-}
-main.homepage-canvas > .site-page-hero--home {
   border:0 !important;
-  outline:0 !important;
-}
-main.homepage-canvas .homepage-panel--faq,
-main.homepage-canvas .homepage-panel--updates {
-  border:0 !important;
-  outline:0 !important;
+  border-radius:0 !important;
   box-shadow:none !important;
+  padding:1.25rem 0 !important;
+  color:#F4F8F5 !important;
 }
+.page-surface--properties .property-group-heading {
+  border:0 !important;
+  padding-bottom:0 !important;
+  margin-bottom:1.5rem !important;
+}
+.page-surface--properties .property-group-heading h2 { color:#F2F4F6 !important; font-weight:900 !important; }
+.page-surface--properties .property-group-description { color:#C6D0DA !important; font-weight:500 !important; }
+.page-surface--properties .property-category-card,
+.page-surface--properties .property-publish-callout,
+.page-surface--properties a.group:not(.property-category-card) {
+  background:var(--site-card-ivory) !important;
+  color:#26313B !important;
+  border:1px solid #D8D8D0 !important;
+  box-shadow:0 7px 18px rgba(0,0,0,.16) !important;
+}
+.page-surface--properties .property-category-card h3,
+.page-surface--properties .property-publish-callout h2 { color:#263746 !important; }
+.page-surface--properties .property-category-card p { color:#5E6871 !important; }
+.page-surface--properties > section[aria-labelledby="filters-title"],
+.page-surface--properties section[aria-label="تصفية العروض"] {
+  background:#FFFFFF !important;
+  color:#263746 !important;
+  border:1.5px solid #B8C5CE !important;
+}
+.page-surface--properties section[aria-label="تصفية العروض"] h2,
+.page-surface--properties section[aria-label="تصفية العروض"] label > span:first-child {
+  color:#263B4A !important;
+  font-weight:900 !important;
+}
+.page-surface--properties section[aria-label="تصفية العروض"] p { color:#53616D !important; font-weight:600 !important; }
+.page-surface--properties section[aria-label="تصفية العروض"] select {
+  min-height:52px !important;
+  border:1.5px solid #9EAFBC !important;
+  background:#EEF2F4 !important;
+  color:#263B4A !important;
+  font-weight:700 !important;
+}
+.page-surface--properties .site-page-breadcrumb { background:#F3F5F6 !important; }
+
+/* Keep section cards and specialty cards distinct from the common page canvas. */
+.partners-page .partners-specialty-card,
+.partners-page .partners-section-card { box-shadow:0 8px 22px rgba(0,0,0,.16); }
