@@ -10,7 +10,7 @@ export default function PlanSalesPage() {
   const wilaya = locations.find((item) => item.code === wilayaCode);
   const communes = wilaya?.communes ?? [];
   const showSample = !wilayaCode || (wilayaCode === "05" && (!communeCode || communeCode === "all" || communeCode === "0501"));
-  return <main dir="rtl" className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
+  return <main dir="rtl" className="page-surface page-surface--properties min-h-screen text-[#F4F8F5] selection:bg-[#9BC8AE] selection:text-[#102D22]">
     <section className="bg-brand-dark text-white"><div className="mx-auto max-w-7xl px-5 py-12"><p className="text-sm font-semibold text-emerald-200">العقارات قيد الإنجاز والحجز</p><h1 className="mt-2 text-3xl font-bold md:text-5xl">عقد البيع على التصاميم</h1><p className="mt-4 max-w-3xl text-sm leading-8 text-white/75">عروض لاقتناء عقارات وفق صيغة البيع على التصاميم، مع إبراز طريقة الدفع ومراحلها المعلنة.</p></div></section>
 <div className="mx-auto max-w-7xl px-5 pt-7"><SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية", href: "/properties" }, { label: "عقد البيع على التصاميم" }]} /></div>
     <div className="mx-auto max-w-7xl px-5 py-8"><nav className="mb-7 text-sm text-stone-500"><Link href="/">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties">العروض العقارية</Link><span className="mx-2">/</span><span className="font-bold text-brand">عقد البيع على التصاميم</span></nav>
