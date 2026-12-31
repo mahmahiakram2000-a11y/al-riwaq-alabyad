@@ -941,19 +941,6 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
 
-/* Scope equal hero dimensions to market, encyclopedia and jobs only. */
-.site-page-hero--properties,
-.site-page-hero--partners {
-  height: auto !important;
-  min-height: 330px !important;
-}
-@media (max-width:767px) {
-  .site-page-hero--properties,
-  .site-page-hero--partners {
-    height: auto !important;
-    min-height: 280px !important;
-  }
-}
 /* A clearly turquoise canvas for the property catalogue. */
 .page-surface.page-surface--properties {
   background: linear-gradient(145deg,#D9F0ED 0%,#D2EAE7 48%,#E0F1ED 100%) !important;
@@ -987,4 +974,92 @@ button,a { -webkit-tap-highlight-color:transparent; }
     height: 5.05rem !important;
     min-height: 5.05rem !important;
   }
+}
+
+
+/* Authoritative page-canvas and hero system: one geometry, preserved page colors. */
+body { background: #E7EFEA !important; }
+.site-page-hero {
+  height: 380px !important;
+  min-height: 380px !important;
+  padding: 2.25rem 2.5rem;
+}
+@media (max-width: 767px) {
+  .site-page-hero {
+    height: auto !important;
+    min-height: 300px !important;
+    padding: 1.75rem 1.25rem;
+  }
+}
+/* Explicit page backgrounds; these colors belong to the canvas, not the cards. */
+.page-surface--properties {
+  background: linear-gradient(145deg,#D2EFEB 0%,#C8E7E2 52%,#D9EEE9 100%) !important;
+}
+.partners-page {
+  background: linear-gradient(145deg,#DCE9E1 0%,#D2E2D8 52%,#E1ECE5 100%) !important;
+}
+.page-surface--market {
+  background: linear-gradient(145deg,#F0E1CF 0%,#EAD8C2 52%,#F3E8DA 100%) !important;
+}
+.page-surface--encyclopedia {
+  background: linear-gradient(145deg,#D7ECEC 0%,#CDE4E5 52%,#E0F0EF 100%) !important;
+}
+.page-surface--jobs {
+  background: linear-gradient(145deg,#E8DDF0 0%,#DED1E9 52%,#EEE6F3 100%) !important;
+}
+.page-surface--report {
+  background: linear-gradient(145deg,#F0E4D0 0%,#E9DCC5 52%,#F4EBDD 100%) !important;
+}
+/* Property group panels: a complete four-sided gold frame, not a top-only accent. */
+.property-group-panel {
+  border: 2px solid #C2A264 !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg,#E6F0E9 0%,#DCE9E1 58%,#D4E3DA 100%) !important;
+  box-shadow: 0 18px 40px rgba(25,58,43,.16), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+.property-group-panel::before { content: none !important; display: none !important; }
+.property-group-panel:hover { border-color: #A9823E !important; }
+.property-group-heading h2 { color:#173F70 !important; text-align:center; }
+.property-group-description {
+  color:#205B43 !important;
+  font-weight:800 !important;
+  text-align:center;
+  text-wrap:pretty;
+}
+/* Property cards: strong blue headings and readable emerald descriptions. */
+.property-category-card h3 {
+  color:#173F70 !important;
+  font-weight:900 !important;
+  text-align:center !important;
+}
+.property-category-description {
+  color:#1F654B !important;
+  font-size:.92rem !important;
+  font-weight:700 !important;
+  line-height:1.72 !important;
+  text-align:center !important;
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+  margin-top:auto !important;
+  padding-top:.55rem !important;
+}
+/* First and second property groups intentionally use four balanced lines. */
+#group-01 .property-category-description,
+#group-02 .property-category-description {
+  -webkit-line-clamp:4 !important;
+  line-clamp:4 !important;
+  height:6.9rem !important;
+  min-height:6.9rem !important;
+}
+#group-03 .property-category-description,
+#group-04 .property-category-description,
+#group-05 .property-category-description {
+  -webkit-line-clamp:3 !important;
+  line-clamp:3 !important;
+  height:5.2rem !important;
+  min-height:5.2rem !important;
+}
+@media (min-width:768px) {
+  .property-category-description { font-size:.96rem !important; line-height:1.72 !important; }
 }
