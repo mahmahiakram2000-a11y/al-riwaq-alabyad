@@ -28,7 +28,7 @@ export default function TouristLandPage() {
       (!selectedCommuneCode || selectedCommuneCode === "all" || selectedCommuneCode === "1801"));
 
   return (
-    <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
+    <main className="page-surface page-surface--properties min-h-screen text-[#F4F8F5] selection:bg-[#9BC8AE] selection:text-[#102D22] ">
       <section className="bg-brand-dark text-white">
         <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
           <p className="mb-3 text-sm font-semibold text-emerald-200">الأراضي المعروضة للبيع</p>
