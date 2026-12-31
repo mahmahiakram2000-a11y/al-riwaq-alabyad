@@ -20,7 +20,7 @@ export default function JobsPage() {
   return (
     <main dir="rtl" className="page-surface page-surface--jobs min-h-screen px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
-        <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "عروض العمل" }]} />
+        <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "عروض العمل" }]} />
         <SitePageHero className="site-page-hero site-page-hero--jobs relative mb-9 overflow-hidden text-white">
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[48px] border border-white/10" />
           <div className="relative max-w-4xl">
