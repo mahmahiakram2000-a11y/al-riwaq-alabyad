@@ -47,6 +47,10 @@ export function SiteInfoBar() {
             </span>
           )}
         </div>
+        <div className="site-info-bar__sticker" aria-label="رسالة المنصة">
+          <span aria-hidden="true">✦</span>
+          <span>فرص ومعرفة في فضاء واحد</span>
+        </div>
         <div className="site-info-bar__visitors">
           <span><small>عدد الزوار</small><strong>سيُفعّل بعد ربط الإحصاءات</strong></span>
         </div>
