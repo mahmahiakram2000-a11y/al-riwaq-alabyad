@@ -24,7 +24,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   return (
-    <header className="site-header sticky top-0 z-50 border-b border-[#477568] bg-[#153B2E]/98 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
+    <header className="site-header sticky top-0 z-50 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
         <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة">
           <BrandLogo />
