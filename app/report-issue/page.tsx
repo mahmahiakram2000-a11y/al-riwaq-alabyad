@@ -37,7 +37,7 @@ export default function ReportIssuePage() {
         </section>
         <section className="mt-9 rounded-[26px] border-2 border-[#CEDBD2] bg-white p-6 shadow-[0_10px_28px_rgba(27,63,48,.07)] md:p-8">
           <h2 className="text-2xl font-black text-[#214632]">تفاصيل البلاغ</h2>
-          <p className="mt-2 text-sm leading-7 text-[#68766D]">هذه معاينة شكلية للاستمار ة؛ سيُفعّل الإرسال بعد ربطها بنظام استقبال البلاغات في الإدارة المركزية.</p>
+          <p className="mt-2 text-sm leading-7 text-[#68766D]">هذه معاينة شكلية للاستـمارة؛ سيُفعّل الإرسال بعد ربطها بنظام استقبال البلاغات في الإدارة المركزية.</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <label className="grid gap-2 text-sm font-bold text-[#345342]">تصنيف البلاغ<select disabled className="min-h-12 rounded-xl border border-[#C9D8CE] bg-[#F7F9F7] px-3 text-[#75847A]"><option>اختر نوع المشكلة</option>{issueGroups.map(g=><option key={g.number}>{g.title}</option>)}</select></label>
             <label className="grid gap-2 text-sm font-bold text-[#345342]">درجة التأثير (اختياري)<select disabled className="min-h-12 rounded-xl border border-[#C9D8CE] bg-[#F7F9F7] px-3 text-[#75847A]"><option>يمكنك ترك هذا الحقل فارغاً</option><option>حرج — يمنع استخدام صفحة أو وظيفة</option><option>متوسط — يعيق بعض الوظائف</option><option>بسيط — مشكلة شكلية أو ملاحظة</option></select></label>
