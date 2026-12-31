@@ -97,7 +97,7 @@ export default async function PropertiesPage() {
         <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="site-page-breadcrumb" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
       </div>
       <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative overflow-hidden text-white">
-        <div className="relative mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center px-5">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5">
           <p className="mb-4 text-center text-sm font-semibold text-emerald-200">تصفح العقارات</p>
           <h1 className="text-center text-3xl font-bold leading-tight md:text-5xl">العروض العقارية</h1>
           <p className="mx-auto mt-5 max-w-3xl text-center text-base leading-8 text-white/85 md:text-lg">
