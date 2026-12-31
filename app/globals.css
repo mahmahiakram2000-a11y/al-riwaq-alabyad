@@ -1273,3 +1273,10 @@ body {
     height:72px !important;
   }
 }
+
+
+/* Heavy-equipment category names in Arabic stay centrally aligned. */
+.partners-page .partners-heavy-directory .partners-specialties-heading,
+.partners-page .partners-heavy-directory .partners-heavy-group-heading {
+  text-align:center !important;
+}
