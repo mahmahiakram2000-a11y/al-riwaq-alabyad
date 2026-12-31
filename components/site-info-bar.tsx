@@ -50,7 +50,7 @@ export function SiteInfoBar() {
         <div className="site-info-bar__visitors">
           <span><small>عدد الزوار</small><strong>سيُفعّل بعد ربط الإحصاءات</strong></span>
         </div>
-        <Link className="site-info-bar__report" href="/report">إبلاغ عن خلل</Link>
+        <Link className="site-info-bar__report" href="/report-issue">إبلاغ عن خلل</Link>
       </div>
     </section>
   );
