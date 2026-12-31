@@ -1307,3 +1307,22 @@ main.homepage-canvas > section .homepage-panel--faq,
 main.homepage-canvas > section .homepage-panel--updates {
   background:transparent !important;
 }
+
+
+/* Final homepage frame cleanup requested by the user. */
+.site-header {
+  border-bottom:0 !important;
+}
+.site-info-bar {
+  border-top:0 !important;
+}
+main.homepage-canvas > .site-page-hero--home {
+  border:0 !important;
+  outline:0 !important;
+}
+main.homepage-canvas .homepage-panel--faq,
+main.homepage-canvas .homepage-panel--updates {
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
