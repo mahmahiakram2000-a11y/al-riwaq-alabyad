@@ -939,3 +939,52 @@ button,a { -webkit-tap-highlight-color:transparent; }
     display: block;
   }
 }
+
+
+/* Scope equal hero dimensions to market, encyclopedia and jobs only. */
+.site-page-hero--properties,
+.site-page-hero--partners {
+  height: auto !important;
+  min-height: 330px !important;
+}
+@media (max-width:767px) {
+  .site-page-hero--properties,
+  .site-page-hero--partners {
+    height: auto !important;
+    min-height: 280px !important;
+  }
+}
+/* A clearly turquoise canvas for the property catalogue. */
+.page-surface.page-surface--properties {
+  background: linear-gradient(145deg,#D9F0ED 0%,#D2EAE7 48%,#E0F1ED 100%) !important;
+}
+/* Property category cards: blue title, lighter green description, exactly three text lines. */
+.property-category-card h3 {
+  color: #173F70 !important;
+  font-weight: 900 !important;
+  text-align: center !important;
+}
+.property-category-description {
+  color: #28634C !important;
+  font-size: .91rem !important;
+  font-weight: 500 !important;
+  line-height: 1.85 !important;
+  text-align: center !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
+  height: 5.05rem !important;
+  min-height: 5.05rem !important;
+  overflow: hidden !important;
+  margin-top: auto !important;
+  padding-top: .65rem !important;
+}
+@media (min-width:768px) {
+  .property-category-description {
+    font-size: .94rem !important;
+    line-height: 1.8 !important;
+    height: 5.05rem !important;
+    min-height: 5.05rem !important;
+  }
+}
