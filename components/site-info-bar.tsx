@@ -3,14 +3,16 @@ import Link from "next/link";
 function getDates() {
   const now = new Date();
   const options = { timeZone: "Africa/Algiers" };
-  const gregorian = new Intl.DateTimeFormat("ar-DZ", {
-    ...options, day: "numeric", month: "long", year: "numeric",
-  }).format(now);
-  let hijri = "التاريخ الهجري";
+  const gregorianParts = new Intl.DateTimeFormat("ar-DZ", {
+    ...options, day: "2-digit", month: "long", year: "numeric",
+  }).formatToParts(now);
+  const gregorian = gregorianParts.filter((part) => ["day", "month", "year"].includes(part.type)).map((part) => part.value).join(" ") + " ميلادي";
+  let hijri = "التاريخ الهجري غير متاح";
   try {
-    hijri = new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura", {
-      ...options, day: "numeric", month: "long", year: "numeric",
-    }).format(now);
+    const hijriParts = new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura", {
+      ...options, day: "2-digit", month: "long", year: "numeric",
+    }).formatToParts(now);
+    hijri = hijriParts.filter((part) => ["day", "month", "year"].includes(part.type)).map((part) => part.value).join(" ") + " هـجري";
   } catch {}
   return { gregorian, hijri };
 }
@@ -26,14 +28,10 @@ export function SiteInfoBar() {
   return (
     <section className="site-info-bar" aria-label="معلومات المنصة">
       <div className="site-info-bar__inner">
-        <div className="site-info-bar__dates" aria-label="التقويم الميلادي والهجري">
+        <div className="site-info-bar__dates" aria-label="التاريخان الهجري والميلادي">
           <div className="calendar-date-card">
-            <span className="calendar-date-label block">التاريخ الميلادي</span>
-            <strong className="calendar-date-value block">{dates.gregorian}</strong>
-          </div>
-          <div className="calendar-date-card">
-            <span className="calendar-date-label block">التاريخ الهجري</span>
-            <strong className="calendar-date-value block">{dates.hijri}</strong>
+            <strong className="calendar-date-value">{dates.hijri}</strong>
+            <strong className="calendar-date-value">{dates.gregorian}</strong>
           </div>
         </div>
         <div className="site-info-bar__announcement" aria-label="الإعلانات المهمة">
@@ -47,6 +45,9 @@ export function SiteInfoBar() {
             </span>
           )}
         </div>
+        <div className="site-info-bar__legal-guide" aria-label="دليلك لفهم القانون العقاري">
+          <span>دليلك لفهم القانون العقاري</span>
+        </div>
         <div className="site-info-bar__sticker" aria-label="رسالة المنصة">
           <span aria-hidden="true">✦</span>
           <span>فرص ومعرفة في فضاء واحد</span>
@@ -54,7 +55,7 @@ export function SiteInfoBar() {
         <div className="site-info-bar__visitors">
           <span><small>عدد الزوار</small><strong>سيُفعّل بعد ربط الإحصاءات</strong></span>
         </div>
-        <Link className="site-info-bar__report" href="/report-issue">إبلاغ عن خلل</Link>
+        <Link className="site-info-bar__report" href="/report-issue">الإبلاغ عن خلل</Link>
       </div>
     </section>
   );
