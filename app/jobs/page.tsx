@@ -16,12 +16,12 @@ const categories = [
 
 export default function JobsPage() {
   return (
-    <main dir="rtl" className="min-h-screen bg-[#F0F4F1] px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
+    <main dir="rtl" className="page-surface page-surface--jobs min-h-screen px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
         <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm">
           <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span className="text-[#245B43]">عروض العمل</span>
         </nav>
-        <header className="relative mb-9 overflow-hidden rounded-[30px] border-2 border-[#5D477A] bg-gradient-to-l from-[#302347] via-[#493460] to-[#665080] px-6 py-10 text-white shadow-[0_18px_44px_rgba(48,35,71,.2)] md:px-10 md:py-14">
+        <header className="site-page-hero site-page-hero--jobs relative mb-9 overflow-hidden text-white">
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[48px] border border-white/10" />
           <div className="relative max-w-4xl">
             <p className="text-xs font-black tracking-[.16em] text-[#E6D7F3]">فرص مهنية في الجزائر</p>
