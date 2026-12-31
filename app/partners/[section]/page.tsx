@@ -62,17 +62,17 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
   <SiteBreadcrumb className="site-page-breadcrumb" separator="←" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون", href: "/partners" }, { label: section.title }]} />
   <header className="partners-hero mb-8 p-7 text-center text-white md:p-10"><h1 className="mt-3 text-[clamp(1.85rem,3vw,2.35rem)] font-extrabold leading-relaxed">{section.title}</h1><p dir="ltr" className="partners-section-hero-fr mt-2">{section.french}</p><p className="mx-auto mt-5 max-w-4xl text-[15px] leading-[1.75] text-white/90">{section.description}</p></header>
   {!isHeavy ? <><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{section.specialties.map((sp)=><Link key={sp.slug} href={`/partners/${section.slug}/${sp.slug}`} className="partners-specialty-card flex min-h-[135px] w-full flex-col justify-center p-5"><h3 className="partners-specialty-title">{sp.ar}</h3><p dir="ltr" className="partners-specialty-fr mt-1">{sp.fr}</p></Link>)}</div></> :
-  <div className="space-y-10">
+  <div className="partners-heavy-directory space-y-10">
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">خدمات النقل وتشغيل الآليات وصيانتها</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">خدمات نقل الآليات الثقيلة وتشغيلها وصيانتها، إضافة إلى توفير ملحقاتها وقطع غيارها.</p></div>
     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{services.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={i} illustrated={Boolean(HEAVY_ART[sp.fr])}/>)}</div>
    </section>
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">الآليات الثقيلة</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">الآليات والمعدات المستخدمة في مواقع العمل، مرتبة حسب طبيعة الاستخدام.</p></div>
-    <div className="mb-8"><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">آليات الحفر والتسوية والطرقات</h3>{renderCards(earthmoving,services.length,true)}</div>
-    <div className="mb-8"><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">آليات الرفع والوصول والعمل على الارتفاعات</h3>{renderCards(lifting,services.length+earthmoving.length,true)}</div>
-    <div className="mb-8"><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">شاحنات النقل والخرسانة</h3>{renderCards(transport,services.length+earthmoving.length+lifting.length,true)}</div>
-    <div><h3 className="mb-4 text-center text-lg font-extrabold text-[#245B47]">محطات وتجهيزات إنتاج الخرسانة</h3>{renderCards(concrete,services.length+earthmoving.length+lifting.length+transport.length,true)}</div>
+    <div className="mb-8"><h3 className="partners-heavy-group-heading mb-4 text-center text-lg font-extrabold text-[#245B47]">آليات الحفر والتسوية والطرقات</h3>{renderCards(earthmoving,services.length,true)}</div>
+    <div className="mb-8"><h3 className="partners-heavy-group-heading mb-4 text-center text-lg font-extrabold text-[#245B47]">آليات الرفع والوصول والعمل على الارتفاعات</h3>{renderCards(lifting,services.length+earthmoving.length,true)}</div>
+    <div className="mb-8"><h3 className="partners-heavy-group-heading mb-4 text-center text-lg font-extrabold text-[#245B47]">شاحنات النقل والخرسانة</h3>{renderCards(transport,services.length+earthmoving.length+lifting.length,true)}</div>
+    <div><h3 className="partners-heavy-group-heading mb-4 text-center text-lg font-extrabold text-[#245B47]">محطات وتجهيزات إنتاج الخرسانة</h3>{renderCards(concrete,services.length+earthmoving.length+lifting.length+transport.length,true)}</div>
    </section>
   </div>}
  </div></main>;
