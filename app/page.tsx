@@ -1,3 +1,5 @@
+import { SiteBreadcrumb } from "../components/site-breadcrumb";
+
 const mainSections = [
   {
     number: "01",
@@ -62,6 +64,9 @@ export const dynamic = "force-dynamic";
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
+      <div className="mx-auto max-w-7xl px-5 pt-5">
+        <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }]} className="home-breadcrumb" />
+      </div>
       <section className="site-page-hero site-page-hero--home hero-mesh relative isolate overflow-hidden text-white">
         <div className="hero-geometry pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-7xl px-5">
