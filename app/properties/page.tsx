@@ -90,9 +90,9 @@ export default async function PropertiesPage() {
   const visibleGroups = filterVisibleGroups(groups, publicCatalogue);
 
   return (
-    <main className="min-h-screen bg-[#E3E9E3] selection:bg-[#285C49] selection:text-white">
-      <section className="bg-brand-dark text-white">
-        <div className="mx-auto max-w-7xl px-5 py-14 md:py-20">
+    <main className="page-surface page-surface--properties min-h-screen selection:bg-[#285C49] selection:text-white">
+      <section className="site-page-hero site-page-hero--properties relative overflow-hidden text-white">
+        <div className="relative mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center px-5">
           <p className="mb-4 text-center text-sm font-semibold text-emerald-200">تصفح العقارات</p>
           <h1 className="text-center text-3xl font-bold leading-tight md:text-5xl">العروض العقارية</h1>
           <p className="mx-auto mt-5 max-w-3xl text-center text-base leading-8 text-white/85 md:text-lg">
