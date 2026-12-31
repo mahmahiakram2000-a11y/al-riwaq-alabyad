@@ -1277,3 +1277,33 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .homepage-panel--faq > div:first-child p,
 .homepage-panel--updates > div:first-child p { color:#C8D2DC !important; }
 .homepage-panel--updates > div:first-child > a { color:#D9C99F !important; }
+
+
+/* Hotfix: enforce the requested dark blue-gray homepage canvas and visible hero surface. */
+html:has(.homepage-canvas),
+body:has(.homepage-canvas) {
+  background-color:#171F2A !important;
+}
+main.homepage-canvas {
+  min-height:100vh;
+  background-color:#171F2A !important;
+  background-image:linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
+  color:#F3F5F7 !important;
+}
+main.homepage-canvas > .site-page-hero--home {
+  background-color:rgba(32,43,56,.58) !important;
+  background-image:linear-gradient(135deg,rgba(38,51,66,.66),rgba(23,31,42,.48)) !important;
+  border:1px solid rgba(220,229,238,.34) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07) !important;
+  backdrop-filter:blur(8px);
+}
+main.homepage-canvas > .homepage-panel--portals {
+  background-color:rgba(32,43,56,.42) !important;
+  background-image:linear-gradient(145deg,rgba(38,51,66,.50),rgba(23,31,42,.30)) !important;
+  border:1px solid rgba(220,229,238,.30) !important;
+  backdrop-filter:blur(7px);
+}
+main.homepage-canvas > section .homepage-panel--faq,
+main.homepage-canvas > section .homepage-panel--updates {
+  background:transparent !important;
+}
