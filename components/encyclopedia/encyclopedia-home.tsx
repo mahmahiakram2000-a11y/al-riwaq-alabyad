@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SitePageHero } from "@/components/site-page-hero";
 import { encyclopediaArticles, encyclopediaFaqs, encyclopediaGlossary, encyclopediaSections } from "@/data/mock/encyclopedia-articles";
 import { matchesEncyclopediaSearch, normalizeEncyclopediaSearch } from "@/lib/encyclopedia/search";
 
@@ -13,8 +15,8 @@ export default function EncyclopediaHome() {
   const term=encyclopediaGlossary.find(([fr])=>fr===activeTerm);
   return <main dir="rtl" className="page-surface page-surface--encyclopedia min-h-screen px-4 py-8 text-[#1D3029] sm:px-6 md:py-12">
     <div className="mx-auto max-w-7xl">
-      <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#DFE8E1] bg-white px-4 py-3 text-xs font-bold text-[#58675D] shadow-sm"><Link href="/" className="hover:text-[#153B2E]">الرواق الأبيض</Link><span>←</span><span className="text-[#153B2E]">الموسوعة العقارية</span></nav>
-      <header className="site-page-hero site-page-hero--encyclopedia relative mb-9 overflow-hidden text-white">
+      <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#DFE8E1] bg-white px-4 py-3 text-xs font-bold text-[#58675D] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الموسوعة العقارية" }]} />
+      <SitePageHero className="site-page-hero site-page-hero--encyclopedia relative mb-9 overflow-hidden text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-24 h-72 w-72 rotate-12 rounded-[52px] border border-white/10"/><div aria-hidden="true" className="pointer-events-none absolute -left-1 -top-14 h-56 w-56 rotate-12 rounded-[42px] border border-[#C7A45E]/20"/>
         <p className="text-xs font-black tracking-[.16em] text-[#DCC48E]">المعرفة العقارية والبنائية في الجزائر</p>
         <h1 className="mt-4 max-w-4xl text-3xl font-black leading-relaxed md:text-5xl">الموسوعة العقارية</h1>
@@ -25,7 +27,7 @@ export default function EncyclopediaHome() {
         </div>
         {normalized?<div className="mt-4 max-w-3xl rounded-2xl border border-white/20 bg-[#102E24]/90 p-4 text-[#F4F7F4] shadow-xl"><div className="mb-3 flex items-center justify-between gap-3"><strong className="text-sm">نتائج البحث</strong><button type="button" onClick={()=>setQuery("")} className="text-xs font-bold text-[#E6D4A9]">مسح البحث</button></div>{results.length||matchingTerms.length?<div className="space-y-4">{results.length?<div><p className="mb-2 text-xs font-black text-[#DCC48E]">موضوعات</p><div className="grid gap-2 sm:grid-cols-2">{results.map(a=><Link key={a.slug} href={"/encyclopedia/"+a.section+"/"+a.slug} className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm font-bold leading-7 hover:bg-white/10">{a.title}<span className="mt-1 block text-xs font-medium text-[#D5E2D8]">{a.excerpt}</span></Link>)}</div></div>:null}{matchingTerms.length?<div><p className="mb-2 text-xs font-black text-[#DCC48E]">مصطلحات من المعجم</p><div className="flex flex-wrap gap-2">{matchingTerms.map(([fr,ar])=><button key={fr} type="button" onClick={()=>setActiveTerm(fr)} className="rounded-full border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"><span dir="ltr">{fr}</span><span className="mx-2 text-[#DCC48E]">·</span>{ar}</button>)}</div></div>:null}</div>:<p className="text-sm text-[#D5E2D8]">لا توجد نتائج مطابقة في الموضوعات أو المصطلحات التجريبية الحالية.</p>}</div>:null}
         <p className="mt-5 text-xs font-semibold leading-6 text-[#D5E2D8]">محتوى تجريبي قيد التحرير والمراجعة — لا تُعرض هذه الموضوعات بوصفها منشورات موثقة أو استشارات متخصصة.</p>
-      </header>
+      </SitePageHero>
 
       <section className="mb-10">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black text-[#A98B53]">تصفح حسب المجال</p><h2 className="mt-1 text-2xl font-black text-[#153B2E]">أقسام الموسوعة الستة</h2></div><p className="text-xs font-bold text-[#68796D]">من المفاهيم الأساسية إلى الإرشادات العملية</p></div>
