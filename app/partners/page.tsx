@@ -15,7 +15,6 @@ export default function PartnersPage() {
    </SitePageHero>
    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
     {partnerSections.map(s=><Link key={s.slug} href={`/partners/${s.slug}`} className="partners-section-card group flex h-full min-h-[235px] flex-col p-6">
-     <div className="flex items-center justify-between"><span className="partners-number">{s.number}</span><span className="partners-count rounded-full px-3 py-1 text-xs">{s.specialties.length} تخصصات</span></div>
      <h2 className="partners-section-title mt-5">{s.title}</h2><p dir="ltr" className="partners-section-fr mt-1">{s.french}</p><p className="partners-description mt-4 line-clamp-3">{s.description}</p><span className="partners-explore mt-auto pt-5">استكشف القسم ←</span>
     </Link>)}
    </div>
