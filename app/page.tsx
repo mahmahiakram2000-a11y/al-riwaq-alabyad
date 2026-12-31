@@ -63,7 +63,7 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
+    <main className="min-h-screen overflow-hidden homepage-canvas text-[#F3F5F7]">
       <div className="mx-auto max-w-7xl px-5 pt-5">
         <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }]} className="home-breadcrumb" />
       </div>
@@ -99,7 +99,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-[#E2EBE5] py-20">
+      <section className="bg-transparent py-20">
         <div className="homepage-panel homepage-panel--vip mx-auto max-w-7xl rounded-[30px] px-5 py-9 md:px-8 md:py-12">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -140,7 +140,7 @@ export default function HomePage() {
         </a>
       </section>
 
-      <section className="bg-[#E8EEE9] py-20">
+      <section className="bg-transparent py-20">
         <div className="homepage-panel homepage-panel--jobs mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="mb-9">
             <h2 className="text-3xl font-black text-[#302347] md:text-4xl">عروض العمل المميزة</h2>
@@ -175,7 +175,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-[#E2EBE5] py-16">
+      <section className="bg-transparent py-16">
         <div className="homepage-panel homepage-panel--updates mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div><h2 className="text-3xl font-black text-[#173A4A]">آخر المستجدات</h2><p className="mt-3 text-sm leading-7 text-[#526678]">تابع أحدث الموضوعات والمقالات المنشورة في الموسوعة العقارية.</p></div>
