@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
 
 import { useState } from "react";
 import locations from "../../../data/algeria-locations.json";
@@ -39,11 +40,7 @@ export default function TouristLandPage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-5 py-8">
-        <nav aria-label="مسار التصفح" className="mb-7 text-sm text-stone-500">
-          <Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span>
-          <Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span>
-          <span className="font-semibold text-brand">أراضٍ في منطقة سياحية</span>
-        </nav>
+        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb mb-7" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية", href: "/properties" }, { label: "أراضٍ في منطقة سياحية" }]} />
 
         <section className="mb-8 rounded-2xl border border-[#C7D2C9] bg-white p-5 shadow-sm md:p-6" aria-labelledby="filters-title">
           <div className="mb-4 flex items-center gap-2">
