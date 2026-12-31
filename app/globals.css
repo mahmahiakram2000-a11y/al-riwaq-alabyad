@@ -1200,3 +1200,33 @@ button,a { -webkit-tap-highlight-color:transparent; }
   background:#F1F3F4 !important;
   color:#7A858D !important;
 }
+
+
+/* Homepage: retain the hero and portal frames, but let the page canvas show through. */
+.site-page-hero--home {
+  background: transparent !important;
+  border-color: rgba(30,67,55,.34) !important;
+  box-shadow: 0 14px 34px rgba(24,44,67,.07) !important;
+}
+.site-page-hero--home::before,
+.site-page-hero--home::after { border-color:rgba(30,67,55,.10) !important; }
+.homepage-panel--portals {
+  background: transparent !important;
+  border-color: rgba(30,67,55,.34) !important;
+  box-shadow: 0 14px 34px rgba(24,44,67,.07) !important;
+}
+.home-breadcrumb {
+  display:flex;
+  align-items:center;
+  min-height:30px;
+  margin:0 0 .35rem;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#315447;
+  font-size:.8rem;
+  font-weight:800;
+}
+.home-breadcrumb [aria-current="page"] { color:#315447; }
