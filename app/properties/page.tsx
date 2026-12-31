@@ -92,11 +92,10 @@ export default async function PropertiesPage() {
   const visibleGroups = filterVisibleGroups(groups, publicCatalogue);
 
   return (
-    <main className="page-surface page-surface--properties min-h-screen selection:bg-[#285C49] selection:text-white">
-      <div className="mx-auto max-w-7xl px-5 pt-6">
+    <main className="page-surface page-surface--properties min-h-screen px-4 py-8 selection:bg-[#285C49] selection:text-white sm:px-6 md:py-12">
+      <div className="mx-auto max-w-7xl">
         <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="site-page-breadcrumb" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
-      </div>
-      <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative overflow-hidden text-white">
+        <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative mb-9 overflow-hidden text-white">
         <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5">
           <p className="mb-4 text-center text-sm font-semibold text-emerald-200">تصفح العقارات</p>
           <h1 className="text-center text-3xl font-bold leading-tight md:text-5xl">العروض العقارية</h1>
@@ -115,7 +114,8 @@ export default async function PropertiesPage() {
             ))}
           </div>
         </div>
-      </SitePageHero>
+        </SitePageHero>
+      </div>
 
       <div className="mx-auto max-w-7xl px-5 py-8">
         <div className="property-publish-callout relative isolate z-0 mb-10 overflow-hidden rounded-3xl border border-[#AFC2B4] bg-gradient-to-l from-[#D5E3D9] via-[#EAF0E9] to-[#F4EBDD] p-6 shadow-[0_12px_28px_rgba(22,61,45,.12)] md:flex md:items-center md:justify-between md:gap-8 md:p-8">
