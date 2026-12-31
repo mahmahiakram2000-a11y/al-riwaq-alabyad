@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SitePageHero } from "@/components/site-page-hero";
 
 export const metadata = {
   title: "الإبلاغ عن خلل | الرواق الأبيض",
@@ -16,14 +18,12 @@ export default function ReportIssuePage() {
   return (
     <main dir="rtl" className="page-surface page-surface--report min-h-screen px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
       <div className="mx-auto max-w-5xl">
-        <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm">
-          <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span className="text-[#245B43]">الإبلاغ عن خلل</span>
-        </nav>
-        <header className="site-page-hero site-page-hero--report relative overflow-hidden text-white">
+        <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الإبلاغ عن خلل" }]} />
+        <SitePageHero className="site-page-hero site-page-hero--report relative overflow-hidden text-white">
           <p className="text-xs font-black tracking-[.16em] text-[#E3C995]">نحو تجربة استخدام أفضل</p>
           <h1 className="mt-3 text-3xl font-black md:text-4xl">الإبلاغ عن خلل أو تقديم ملاحظة</h1>
           <p className="mt-4 max-w-3xl text-sm leading-8 text-[#E6F0E9] md:text-base">نسعى إلى تحسين تجربة استخدام الرواق الأبيض باستمرار. إذا واجهت مشكلة أثناء التصفح أو تقديم طلب نشر، أو لاحظت خللاً في المعلومات أو الخدمات، يمكنك إبلاغنا لمساعدتنا على تحديده ومعالجته.</p>
-        </header>
+        </SitePageHero>
         <section className="mt-8">
           <div className="mb-5"><h2 className="text-2xl font-black text-[#214632]">ما نوع الملاحظة التي تريد الإبلاغ عنها؟</h2><p className="mt-2 text-sm leading-7 text-[#68766D]">اختر التصنيف الأقرب إلى المشكلة؛ ستساعد هذه المعلومات على توجيه البلاغ إلى مساره الصحيح.</p></div>
           <div className="grid gap-4 md:grid-cols-2">
