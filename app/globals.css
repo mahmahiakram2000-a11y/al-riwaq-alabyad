@@ -1243,3 +1243,33 @@ body {
   }
   .partners-page .partners-heavy-card .partners-specialty-fr { font-size:20px !important; }
 }
+
+
+/* Partner directory: full-width section rows and balanced bilingual section hero. */
+.partners-page .partners-section-card {
+  width:100% !important;
+  min-height:190px;
+}
+.partners-page .partners-section-hero-fr {
+  direction:ltr;
+  color:#F5F7F9 !important;
+  font-size:clamp(1.85rem,3vw,2.35rem) !important;
+  font-weight:800 !important;
+  line-height:1.45 !important;
+  text-align:center !important;
+  font-family:var(--font-latin),Arial,sans-serif !important;
+}
+/* A further 25% reduction from the current 27% artwork column. */
+.partners-page .partners-heavy-card .partners-heavy-art {
+  flex-basis:20.25% !important;
+  width:20.25% !important;
+  min-width:63px !important;
+}
+@media (max-width:639px) {
+  .partners-page .partners-heavy-card .partners-heavy-art {
+    flex-basis:20.25% !important;
+    width:20.25% !important;
+    min-width:59px !important;
+    height:72px !important;
+  }
+}
