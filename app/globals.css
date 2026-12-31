@@ -1192,3 +1192,23 @@ body {
 .page-surface--properties .property-category-card h3 { color:#263746 !important; }
 .page-surface--properties .property-category-card p { color:#5E6871 !important; }
 .page-surface--properties select { border:1.5px solid #9EAFBC !important; background:#EEF2F4 !important; color:#263B4A !important; font-weight:700 !important; }
+
+
+/* Partner directory section cards: remove metadata row and unify bilingual heading. */
+.partners-page .partners-section-fr {
+  color: #1F2924 !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.7 !important;
+  text-align: center !important;
+  font-family: var(--font-latin), Arial, sans-serif !important;
+}
+.partners-page .partners-description {
+  color: #354B40 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.9 !important;
+  text-align: justify !important;
+  text-align-last: center !important;
+  text-justify: inter-word;
+}
