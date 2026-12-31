@@ -1287,3 +1287,11 @@ body {
   width: 100%;
   text-align: center !important;
 }
+
+
+/* Center the explore action in all eight partner section cards. */
+.partners-page .partners-section-card .partners-explore {
+  display: block;
+  width: 100%;
+  text-align: center !important;
+}
