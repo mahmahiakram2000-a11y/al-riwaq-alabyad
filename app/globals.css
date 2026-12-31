@@ -689,10 +689,12 @@ button,a { -webkit-tap-highlight-color:transparent; }
 /* Partners directory polish — warm canvas, restrained emerald/gold hierarchy. */
 .partners-page { background:#F5F7F5 !important; color:#1F2924 !important; }
 .partners-page .partners-hero {
-  border:1px solid rgba(201,169,106,.35) !important;
-  border-radius:16px !important;
-  background:linear-gradient(135deg,#163E2E 0%,#1E523D 100%) !important;
-  box-shadow:0 8px 24px rgba(15,42,30,.10) !important;
+  border-radius:28px !important;
+}
+.partners-page .partners-hero.site-page-hero--partners {
+  border-color:#345F91 !important;
+  background:linear-gradient(120deg,#203F69 0%,#315E91 55%,#4778A8 100%) !important;
+  box-shadow:0 18px 42px rgba(40,77,126,.2) !important;
 }
 .partners-page .partners-hero h1 { font-size:clamp(1.85rem,3vw,2.35rem) !important; line-height:1.55 !important; font-weight:800 !important; }
 .partners-page .partners-hero .partners-hero-fr { color:#D9C396 !important; font-size:15px !important; }
@@ -837,4 +839,53 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .partners-page .partners-heavy-card .partners-heavy-art { flex-basis:36%; height:112px; min-width:100px; }
   .partners-page .partners-heavy-card .partners-specialty-title { font-size:1rem; }
   .partners-page .partners-heavy-card .partners-specialty-fr { font-size:.78rem; }
+}
+
+
+/* Shared section-page hero system: one geometry, page-specific color identities. */
+.page-surface--properties { background:#EAF2EC; }
+.page-surface--partners { background:#EAF0F7; }
+.page-surface--market { background:#F8F0E5; }
+.page-surface--encyclopedia { background:#EAF3F4; }
+.page-surface--jobs { background:#F1ECF6; }
+.page-surface--report { background:#F5F0E7; }
+.site-page-hero {
+  box-sizing:border-box;
+  display:flex;
+  min-height:330px;
+  flex-direction:column;
+  justify-content:center;
+  padding:2.25rem 2.5rem;
+  border:2px solid var(--hero-border);
+  border-radius:28px;
+  box-shadow:0 18px 42px var(--hero-shadow);
+  isolation:isolate;
+}
+.site-page-hero::before,
+.site-page-hero::after {
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  content:"";
+  width:230px;
+  height:230px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:42px;
+  transform:rotate(12deg);
+}
+.site-page-hero::before { left:-65px; top:-105px; }
+.site-page-hero::after { left:-18px; top:-65px; width:175px; height:175px; }
+.site-page-hero--properties { --hero-border:#276A50; --hero-shadow:rgba(27,91,65,.2); background:linear-gradient(120deg,#174B37 0%,#21684B 55%,#2B7958 100%); }
+.site-page-hero--partners { --hero-border:#345F91; --hero-shadow:rgba(40,77,126,.2); background:linear-gradient(120deg,#203F69 0%,#315E91 55%,#4778A8 100%); }
+.site-page-hero--market { --hero-border:#A76C32; --hero-shadow:rgba(132,82,34,.2); background:linear-gradient(120deg,#75451F 0%,#A7652B 55%,#C27B3B 100%); }
+.site-page-hero--encyclopedia { --hero-border:#267C83; --hero-shadow:rgba(32,107,117,.2); background:linear-gradient(120deg,#14545C 0%,#1D737A 55%,#328D91 100%); }
+.site-page-hero--jobs { --hero-border:#60477D; --hero-shadow:rgba(72,49,100,.2); background:linear-gradient(120deg,#302347 0%,#493460 55%,#665080 100%); }
+.site-page-hero--report { --hero-border:#9A7136; --hero-shadow:rgba(126,87,38,.2); background:linear-gradient(120deg,#604523 0%,#89612E 55%,#A77B40 100%); }
+.site-page-hero h1 { line-height:1.45; }
+.site-page-hero p { line-height:1.85; }
+@media (max-width:767px) {
+  .site-page-hero { min-height:280px; padding:1.75rem 1.25rem; border-radius:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-page-hero, .site-page-hero * { scroll-behavior:auto !important; }
 }
