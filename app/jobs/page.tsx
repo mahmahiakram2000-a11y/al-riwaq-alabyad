@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SitePageHero } from "@/components/site-page-hero";
 
 export const metadata = {
   title: "عروض العمل | الرواق الأبيض",
@@ -18,10 +20,8 @@ export default function JobsPage() {
   return (
     <main dir="rtl" className="page-surface page-surface--jobs min-h-screen px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
-        <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm">
-          <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span className="text-[#245B43]">عروض العمل</span>
-        </nav>
-        <header className="site-page-hero site-page-hero--jobs relative mb-9 overflow-hidden text-white">
+        <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "عروض العمل" }]} />
+        <SitePageHero className="site-page-hero site-page-hero--jobs relative mb-9 overflow-hidden text-white">
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[48px] border border-white/10" />
           <div className="relative max-w-4xl">
             <p className="text-xs font-black tracking-[.16em] text-[#E6D7F3]">فرص مهنية في الجزائر</p>
@@ -32,7 +32,7 @@ export default function JobsPage() {
               <Link href="/publish" className="inline-flex min-h-12 items-center rounded-xl border border-[#E2D2A9] bg-[#E2D2A9] px-6 text-sm font-black text-[#3A3040] transition hover:bg-[#F0E6CD]">أعلن عن فرصة عمل</Link>
             </div>
           </div>
-        </header>
+        </SitePageHero>
         <section className="mb-10">
           <div className="mb-5"><h2 className="text-2xl font-black text-[#38294D] md:text-3xl">مجالات العمل</h2><p className="mt-2 text-sm leading-7 text-[#68766D]">تعرّف على المجالات المهنية التي تغطيها المنصة.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
