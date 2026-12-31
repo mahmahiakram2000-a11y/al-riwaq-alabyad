@@ -4,7 +4,7 @@ import { partnerSections, totalPartnerSpecialties } from "@/data/partners/sectio
 export default function PartnersPage() {
  return <main className="partners-page min-h-screen px-4 py-8 md:px-6 md:py-12">
   <div className="mx-auto max-w-7xl">
-   <section className="partners-hero mb-9 p-7 text-center text-white md:p-11">
+   <section className="partners-hero site-page-hero site-page-hero--partners mb-9 text-center text-white">
     <p className="partners-hero-fr text-sm font-extrabold tracking-wide">دليل الرواق الأبيض</p>
     <h1 className="mt-3 font-black">الشركاء والمهنيون والمتدخلون العقاريون</h1>
     <p className="mx-auto mt-5 max-w-4xl text-[15px] text-white/90">تجمع هذه الصفحة مختلف الكفاءات والجهات الفاعلة في منظومة الترقية العقارية بالجزائر، من التسيير الإداري والمالي والمتابعة الميدانية والسلامة المهنية، إلى المقاولات والهندسة والبناء والتركيبات والأنظمة التقنية والآليات الثقيلة، لتسهيل الوصول إلى الشريك المناسب في كل مرحلة من مراحل المشروع.</p>
