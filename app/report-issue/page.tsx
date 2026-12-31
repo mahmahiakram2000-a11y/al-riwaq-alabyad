@@ -17,7 +17,7 @@ export default function ReportIssuePage() {
   return (
     <main dir="rtl" className="page-surface page-surface--report min-h-screen px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
       <div className="mx-auto max-w-5xl">
-        <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الإبلاغ عن خلل" }]} />
+        <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الإبلاغ عن خلل" }]} />
         <SitePageHero className="site-page-hero site-page-hero--report relative overflow-hidden text-white">
           <p className="text-xs font-black tracking-[.16em] text-[#E3C995]">نحو تجربة استخدام أفضل</p>
           <h1 className="mt-3 text-3xl font-black md:text-4xl">الإبلاغ عن خلل أو تقديم ملاحظة</h1>
