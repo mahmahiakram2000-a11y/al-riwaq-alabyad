@@ -1039,7 +1039,7 @@ body {
   align-items:stretch !important;
   gap:10px !important;
 }
-.site-info-bar__dates .calendar-date-card,
+.site-info-bar .calendar-date-card,
 .site-info-bar__announcement-link,
 .site-info-bar__announcement-placeholder,
 .site-info-bar__visitors,
@@ -1086,7 +1086,8 @@ body {
 }
 
 /* One breadcrumb component style is the default throughout the site. */
-.site-page-breadcrumb {
+.site-page-breadcrumb,
+.site-page-breadcrumb.home-breadcrumb {
   display:flex;
   flex-wrap:wrap;
   align-items:center;
@@ -1104,8 +1105,10 @@ body {
   line-height:1.7;
   box-shadow:0 4px 12px rgba(5,14,24,.14) !important;
 }
+.site-page-breadcrumb.home-breadcrumb a,
 .site-page-breadcrumb a { color:#24566A !important; text-decoration:none; }
 .site-page-breadcrumb a:hover { color:#A27B42 !important; text-decoration:underline; }
+.site-page-breadcrumb.home-breadcrumb [aria-current="page"],
 .site-page-breadcrumb [aria-current="page"] { color:#243746 !important; }
 @media (max-width:639px) {
   .site-page-breadcrumb { min-height:44px; margin-bottom:1rem; padding:.6rem .8rem; }
