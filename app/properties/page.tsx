@@ -94,7 +94,7 @@ export default async function PropertiesPage() {
   return (
     <main className="page-surface page-surface--properties min-h-screen selection:bg-[#285C49] selection:text-white">
       <div className="mx-auto max-w-7xl px-5 pt-6">
-        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="text-sm text-stone-500" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
+        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="site-page-breadcrumb" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
       </div>
       <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative overflow-hidden text-white">
         <div className="relative mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center px-5">
