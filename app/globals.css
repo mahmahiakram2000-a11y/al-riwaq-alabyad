@@ -1071,9 +1071,9 @@ body {
 }
 .site-info-bar__dates .calendar-date-value {
   display:block;
-  font-size:12px;
-  line-height:1.35;
-  font-weight:900;
+  font-size:14px !important;
+  line-height:1.35 !important;
+  font-weight:900 !important;
 }
 .site-info-bar__legal-guide {
   text-align:center;
@@ -1087,9 +1087,16 @@ body {
   font-weight:900;
   line-height:1.5;
 }
-.site-info-bar__visitors { justify-self:stretch; text-align:center; }
+.site-info-bar__visitors { justify-self:stretch; text-align:center; font-size:14px !important; line-height:1.35 !important; }
 .site-info-bar__visitors small,.site-info-bar__visitors strong,
-.site-info-bar .calendar-date-label,.site-info-bar .calendar-date-value { color:#233847 !important; }
+.site-info-bar .calendar-date-label,.site-info-bar .calendar-date-value,
+.site-info-bar__announcement-link,.site-info-bar__announcement-placeholder,
+.site-info-bar__legal-guide,.site-info-bar__report,.site-info-bar__sticker,
+.site-info-bar__visitors span {
+  color:#233847 !important;
+  font-size:14px !important;
+  line-height:1.35 !important;
+}
 .site-info-bar__report {
   margin:0 !important;
   white-space:nowrap;
@@ -1106,14 +1113,14 @@ body {
   transform:translateY(-1px);
 }
 .site-info-bar__report:focus-visible { outline:3px solid #F2D99F; outline-offset:2px; }
-.site-info-bar__sticker { white-space:nowrap; font-size:12px; font-weight:900; gap:8px; }
+.site-info-bar__sticker { white-space:nowrap; font-size:14px !important; font-weight:900; line-height:1.35 !important; gap:8px; }
 .site-info-bar__legal-guide { cursor:default; }
 .site-info-bar__sticker span:first-child { color:#A47D3C; font-size:17px; }
 @media (max-width:767px) {
   .site-info-bar__inner { grid-template-columns:1fr !important; }
   .site-info-bar__dates { display:flex !important; width:100%; }
   .site-info-bar__dates .calendar-date-card { min-width:0; }
-  .site-info-bar__dates .calendar-date-value { font-size:13px; }
+  .site-info-bar__dates .calendar-date-value { font-size:14px !important; }
   .site-info-bar__sticker { height:52px !important; min-height:52px !important; max-height:52px !important; }
   .site-info-bar__report { justify-self:end; }
 }
