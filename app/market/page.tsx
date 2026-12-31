@@ -10,12 +10,12 @@ export const metadata = {
 export default async function MarketPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category: selectedCategory = "" } = await searchParams;
   return (
-    <main dir="rtl" className="min-h-screen bg-[#F0F5F1] px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
+    <main dir="rtl" className="page-surface page-surface--market min-h-screen px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
         <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#C8D7CC] bg-white px-4 py-3 text-xs font-bold text-[#52675A] shadow-sm">
           <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span className="text-[#1D563E]">سوق البناء</span>
         </nav>
-        <header className="relative mb-8 overflow-hidden rounded-[28px] border-2 border-[#315F4B] bg-gradient-to-l from-[#153D30] via-[#1E5843] to-[#285F50] px-6 py-9 text-white shadow-[0_18px_42px_rgba(20,62,46,.2)] md:px-10 md:py-12">
+        <header className="site-page-hero site-page-hero--market relative mb-8 overflow-hidden text-white">
           <div className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[44px] border border-white/10" />
           <div className="pointer-events-none absolute -left-4 -top-12 h-52 w-52 rotate-12 rounded-[38px] border border-white/10" />
           <p className="text-xs font-black tracking-[.16em] text-[#E3C995]">مواد وتجهيزات البناء في الجزائر</p>
