@@ -6,7 +6,7 @@ import { SitePageHero } from "@/components/site-page-hero";
 export default function PartnersPage() {
  return <main className="partners-page min-h-screen px-4 py-8 md:px-6 md:py-12">
   <div className="mx-auto max-w-7xl">
-   <SiteBreadcrumb className="mb-6 text-sm font-bold text-[#66766C]" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون" }]} />
+   <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون" }]} />
    <SitePageHero as="section" className="partners-hero site-page-hero site-page-hero--partners relative mb-9 overflow-hidden text-center text-white">
     <p className="partners-hero-fr text-sm font-extrabold tracking-wide">دليل الرواق الأبيض</p>
     <h1 className="mt-3 font-black">الشركاء والمهنيون والمتدخلون العقاريون</h1>
