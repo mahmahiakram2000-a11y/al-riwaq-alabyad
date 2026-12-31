@@ -889,3 +889,53 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion:reduce) {
   .site-page-hero, .site-page-hero * { scroll-behavior:auto !important; }
 }
+
+
+/* Final refinement: identical desktop hero geometry and richer page canvases. */
+.site-page-hero {
+  height: 380px;
+  min-height: 380px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+.site-page-hero > div {
+  width: 100%;
+}
+.page-surface--properties { background: #E4EEE7 !important; }
+.page-surface--partners { background: #E4EBF4 !important; }
+.page-surface--market { background: #F1E7D9 !important; }
+.page-surface--encyclopedia { background: #E1EFF0 !important; }
+.page-surface--jobs { background: #EAE3F1 !important; }
+.page-surface--report { background: #EEE7DA !important; }
+.partners-page { background: #E4EBF4 !important; }
+.property-group-panel {
+  border-color: #A8BDB0 !important;
+  background: linear-gradient(145deg,#E6F0E9 0%,#DCE9E1 58%,#D4E3DA 100%) !important;
+  box-shadow: 0 18px 40px rgba(25,58,43,.16), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+.property-group-heading { border-color: #A9BFB0 !important; }
+.property-group-heading h2 {
+  color: #173F6B !important;
+  text-align: center;
+}
+.property-group-description {
+  color: #205B43 !important;
+  text-align: center;
+  text-wrap: pretty;
+  max-width: 58rem;
+  min-height: 6.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 767px) {
+  .site-page-hero {
+    height: auto;
+    min-height: 300px;
+  }
+  .property-group-description {
+    min-height: 0;
+    display: block;
+  }
+}
