@@ -62,9 +62,9 @@ export const dynamic = "force-dynamic";
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#EAF0EC] text-[#172B3A]">
-      <section className="hero-mesh relative isolate overflow-hidden text-white">
+      <section className="site-page-hero site-page-hero--home hero-mesh relative isolate overflow-hidden text-white">
         <div className="hero-geometry pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-5 py-20 md:py-28">
+        <div className="relative mx-auto w-full max-w-7xl px-5">
           <div className="mx-auto max-w-5xl text-center">
             <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-[#E8F3F4]">منصة عقارية جزائرية تجمع الفرص والمعرفة</span>
             <h1 className="mt-7 text-center text-4xl font-black leading-[1.45] sm:text-5xl md:text-6xl">الرواق الأبيض للترقية العقارية</h1>
