@@ -15,7 +15,7 @@ export default function EncyclopediaHome() {
   const term=encyclopediaGlossary.find(([fr])=>fr===activeTerm);
   return <main dir="rtl" className="page-surface page-surface--encyclopedia min-h-screen px-4 py-8 text-[#1D3029] sm:px-6 md:py-12">
     <div className="mx-auto max-w-7xl">
-      <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#DFE8E1] bg-white px-4 py-3 text-xs font-bold text-[#58675D] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الموسوعة العقارية" }]} />
+      <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الموسوعة العقارية" }]} />
       <SitePageHero className="site-page-hero site-page-hero--encyclopedia relative mb-9 overflow-hidden text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-24 h-72 w-72 rotate-12 rounded-[52px] border border-white/10"/><div aria-hidden="true" className="pointer-events-none absolute -left-1 -top-14 h-56 w-56 rotate-12 rounded-[42px] border border-[#C7A45E]/20"/>
         <p className="text-xs font-black tracking-[.16em] text-[#DCC48E]">المعرفة العقارية والبنائية في الجزائر</p>
