@@ -1280,3 +1280,10 @@ body {
 .partners-page .partners-heavy-directory .partners-heavy-group-heading {
   text-align:center !important;
 }
+
+
+/* Center the Arabic titles of all eight partner directory sections. */
+.partners-page .partners-section-card .partners-section-title {
+  width: 100%;
+  text-align: center !important;
+}
