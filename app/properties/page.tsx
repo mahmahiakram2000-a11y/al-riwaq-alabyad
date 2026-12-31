@@ -94,7 +94,7 @@ export default async function PropertiesPage() {
   return (
     <main className="page-surface page-surface--properties min-h-screen px-4 py-8 selection:bg-[#285C49] selection:text-white sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
-        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="site-page-breadcrumb" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
+        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية" }]} />
         <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative mb-9 overflow-hidden text-white">
         <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5">
           <p className="mb-4 text-center text-sm font-semibold text-emerald-200">تصفح العقارات</p>
