@@ -102,17 +102,6 @@ export default async function PropertiesPage() {
           <p className="mx-auto mt-5 max-w-3xl text-center text-base leading-8 text-white/85 md:text-lg">
             دليلك المنظم للوصول إلى الفرص العقارية في الجزائر، من الأراضي والمباني والمشاريع إلى خيارات الكراء والعقارات قيد الإنجاز والحجز.
           </p>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {visibleGroups.map((group) => (
-              <a
-                key={group.number}
-                href={`#group-${group.number}`}
-                className="property-quick-link rounded-xl border border-[#D9C99F] bg-[#F8F4E9] px-3 py-3 text-center text-sm font-extrabold text-[#163D2D] shadow-[0_5px_14px_rgba(0,0,0,.14)] transition hover:-translate-y-0.5 hover:bg-[#E9DDBF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
-              >
-                {group.title}
-              </a>
-            ))}
-          </div>
         </div>
         </SitePageHero>
       </div>
