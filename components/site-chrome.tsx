@@ -41,7 +41,7 @@ export function SiteHeader() {
           </summary>
           <nav aria-label="القائمة الرئيسية" className="absolute left-0 top-[calc(100%+12px)] z-50 grid min-w-[250px] gap-1 rounded-2xl border border-[#C7D6CD] bg-[#FBFCFA] p-3 text-sm font-bold text-[#25483B] shadow-[0_18px_40px_rgba(24,44,67,.2)]">
             {navigation.map(([label, href]) => (
-              <Link key={href} href={href} className={`site-mobile-nav-link rounded-xl border px-4 py-3 transition${isActive(href) ? " is-active" : " border-transparent"}`} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
+              <Link key={href} href={href} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className={`site-mobile-nav-link rounded-xl border px-4 py-3 transition${isActive(href) ? " is-active" : " border-transparent"}`} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
             ))}
           </nav>
         </details>
