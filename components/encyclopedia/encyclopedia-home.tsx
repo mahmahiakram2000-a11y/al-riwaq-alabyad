@@ -11,10 +11,10 @@ export default function EncyclopediaHome() {
   const results=useMemo(()=>normalized?encyclopediaArticles.filter(a=>matchesEncyclopediaSearch(normalized,a.title,a.excerpt)):[],[normalized]);
   const matchingTerms=useMemo(()=>normalized?encyclopediaGlossary.filter(([fr,ar,definition])=>matchesEncyclopediaSearch(normalized,fr,ar,definition)):[],[normalized]);
   const term=encyclopediaGlossary.find(([fr])=>fr===activeTerm);
-  return <main dir="rtl" className="min-h-screen bg-[#F2F6F3] px-4 py-8 text-[#1D3029] sm:px-6 md:py-12">
+  return <main dir="rtl" className="page-surface page-surface--encyclopedia min-h-screen px-4 py-8 text-[#1D3029] sm:px-6 md:py-12">
     <div className="mx-auto max-w-7xl">
       <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#DFE8E1] bg-white px-4 py-3 text-xs font-bold text-[#58675D] shadow-sm"><Link href="/" className="hover:text-[#153B2E]">الرواق الأبيض</Link><span>←</span><span className="text-[#153B2E]">الموسوعة العقارية</span></nav>
-      <header className="relative mb-9 overflow-hidden rounded-[30px] border-2 border-[#315F4B] bg-gradient-to-l from-[#153B2E] via-[#1C4D3B] to-[#28614B] px-6 py-10 text-white shadow-[0_18px_44px_rgba(21,59,46,.20)] md:px-10 md:py-14">
+      <header className="site-page-hero site-page-hero--encyclopedia relative mb-9 overflow-hidden text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-24 h-72 w-72 rotate-12 rounded-[52px] border border-white/10"/><div aria-hidden="true" className="pointer-events-none absolute -left-1 -top-14 h-56 w-56 rotate-12 rounded-[42px] border border-[#C7A45E]/20"/>
         <p className="text-xs font-black tracking-[.16em] text-[#DCC48E]">المعرفة العقارية والبنائية في الجزائر</p>
         <h1 className="mt-4 max-w-4xl text-3xl font-black leading-relaxed md:text-5xl">الموسوعة العقارية</h1>
