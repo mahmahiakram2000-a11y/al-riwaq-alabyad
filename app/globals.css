@@ -1230,3 +1230,50 @@ button,a { -webkit-tap-highlight-color:transparent; }
   font-weight:800;
 }
 .home-breadcrumb [aria-current="page"] { color:#315447; }
+
+
+/* Homepage composition: charcoal-blue canvas with selective transparent panels. */
+.homepage-canvas {
+  background:linear-gradient(145deg,#171F2A 0%,#202B38 54%,#263342 100%) !important;
+  color:#F3F5F7 !important;
+}
+.home-breadcrumb,
+.home-breadcrumb [aria-current="page"] { color:#DCE5EC !important; }
+.site-page-hero--home {
+  background:transparent !important;
+  border-color:rgba(220,229,238,.32) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+.site-page-hero--home::before,
+.site-page-hero--home::after { border-color:rgba(220,229,238,.10) !important; }
+.homepage-panel--portals {
+  background:transparent !important;
+  border-color:rgba(220,229,238,.30) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+.homepage-panel--portals h2 { color:#F3F5F7 !important; }
+.homepage-panel--portals > div:first-child p { color:#C8D2DC !important; }
+
+/* VE listings get a distinct muted slate-blue surface; inner cards stay unchanged. */
+.homepage-panel--vip {
+  background:linear-gradient(145deg,#263B4C 0%,#30495B 58%,#223544 100%) !important;
+  border-color:#71899A !important;
+  box-shadow:0 20px 46px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.homepage-panel--vip h2 { color:#F3F5F7 !important; }
+.homepage-panel--vip > div:first-child p { color:#D0DAE2 !important; }
+.homepage-panel--vip > div:first-child a { background:#E4EAF0 !important; color:#263B4C !important; }
+.homepage-panel--vip > p { color:#CBD5DE !important; }
+
+/* FAQ and updates: keep their frames, remove the colored panel fills. */
+.homepage-panel--faq,
+.homepage-panel--updates {
+  background:transparent !important;
+  border-color:rgba(220,229,238,.30) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+.homepage-panel--faq h2,
+.homepage-panel--updates h2 { color:#F3F5F7 !important; }
+.homepage-panel--faq > div:first-child p,
+.homepage-panel--updates > div:first-child p { color:#C8D2DC !important; }
+.homepage-panel--updates > div:first-child > a { color:#D9C99F !important; }
