@@ -75,7 +75,6 @@ export default function HomePage() {
 
       <section id="sections" className="homepage-panel homepage-panel--portals mx-auto my-12 max-w-7xl px-5 py-12 md:my-16 md:px-8 md:py-16">
         <div className="mb-10">
-          <p className="mb-3 text-xs font-black tracking-[.18em] text-[#A06B2D]">بوابات الرواق الأبيض</p>
           <h2 className="text-3xl font-black text-[#173A4A] md:text-4xl">اكتشف ما يناسبك</h2>
           <p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">اختر وجهتك من الأقسام الأربعة، وانتقل مباشرة إلى المجال الذي تبحث عنه.</p>
         </div>
@@ -99,9 +98,8 @@ export default function HomePage() {
         <div className="homepage-panel homepage-panel--vip mx-auto max-w-7xl rounded-[30px] px-5 py-9 md:px-8 md:py-12">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">اختيارات عقارية مميزة</p>
-              <h2 className="mt-3 text-3xl font-black text-[#173A4A] md:text-4xl">احجز عقاراً للبيع على التصاميم</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">مساحات مخصصة للعروض المميزة بنظام VIP، تتيح لأصحاب المشاريع إبراز عقاراتهم قيد الإنجاز والحجز بعد مراجعة الإعلان واعتماده.</p>
+              <h2 className="text-3xl font-black text-[#173A4A] md:text-4xl">عقارات للبيع على التصاميم</h2>
+              <p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">مساحات مخصصة للعروض العقارية المميزة قيد الإنجاز والحجز، بعد مراجعة الإعلان واعتماده.</p>
             </div>
             <a href="/properties/plan-sales" className="rounded-full bg-[#173A4A] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#24566A]">تصفّح عروض البيع على التصاميم ←</a>
           </div>
@@ -140,9 +138,8 @@ export default function HomePage() {
       <section className="bg-[#E8EEE9] py-20">
         <div className="homepage-panel homepage-panel--jobs mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="mb-9">
-            <p className="text-xs font-black tracking-[.16em] text-[#76519A]">فرص مهنية مختارة</p>
-            <h2 className="mt-3 text-3xl font-black text-[#302347] md:text-4xl">عروض العمل المميزة</h2>
-            <p className="mt-3 max-w-3xl text-sm leading-8 text-[#655A75]">أربع مساحات VIP مخصصة لفرص العمل في مجالات البناء والتهيئة والعقار، وتُملأ بعد مراجعة الإعلانات واعتمادها.</p>
+            <h2 className="text-3xl font-black text-[#302347] md:text-4xl">عروض العمل المميزة</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-8 text-[#655A75]">مساحة مخصصة لفرص العمل في مجالات البناء والتهيئة والعقار، تُعرض فيها الإعلانات بعد مراجعتها واعتمادها.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {jobSlots.map((slot) => (
@@ -160,8 +157,7 @@ export default function HomePage() {
 
       <section className="homepage-panel homepage-panel--faq mx-auto my-12 max-w-7xl rounded-[30px] px-5 py-10 md:my-16 md:px-8 md:py-12">
         <div className="mb-8">
-          <p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">إجابات واضحة</p>
-          <h2 className="mt-3 text-3xl font-black text-[#173A4A]">أسئلة شائعة</h2>
+          <h2 className="text-3xl font-black text-[#173A4A]">أسئلة شائعة</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <article className="faq-card rounded-[24px] border border-[#C7D4DE] bg-white p-6 shadow-md"><h3 className="text-base font-black text-[#173A4A]">كيف أتواصل مع المعلن أو المهني؟</h3><p className="mt-3 text-sm leading-8 text-[#526678]">عبر بيانات التواصل المعروضة في كل إعلان أو بطاقة مهنية.</p></article>
@@ -177,7 +173,7 @@ export default function HomePage() {
       <section className="bg-[#E2EBE5] py-16">
         <div className="homepage-panel homepage-panel--updates mx-auto max-w-7xl rounded-[30px] px-5 py-10 md:px-8 md:py-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من المعرفة العقارية</p><h2 className="mt-3 text-3xl font-black text-[#173A4A]">آخر المستجدات</h2><p className="mt-3 text-sm leading-7 text-[#526678]">مساحة ستعرض أحدث ما يُنشر في الموسوعة العقارية.</p></div>
+            <div><h2 className="text-3xl font-black text-[#173A4A]">آخر المستجدات</h2><p className="mt-3 text-sm leading-7 text-[#526678]">تابع أحدث الموضوعات والمقالات المنشورة في الموسوعة العقارية.</p></div>
             <a href="/encyclopedia" className="text-sm font-black text-[#176B65] hover:underline">زيارة الموسوعة ←</a>
           </div>
           <div className="mt-7 grid gap-4 md:grid-cols-2">
@@ -189,7 +185,7 @@ export default function HomePage() {
 
       <section id="about" className="about-panel border-y border-[#D8E0E7]">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 md:grid-cols-[1fr_auto] md:items-center">
-          <div><p className="text-xs font-black tracking-[.16em] text-[#A06B2D]">من نحن</p><h2 className="mt-3 text-2xl font-black text-[#173A4A]">الرواق الأبيض للترقية العقارية</h2><p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">منصة عقارية جزائرية تجمع الفرص والمعرفة، وتقرّب بين المواطن والمستثمر والمهني عبر فضاء رقمي منظم للعقار والبناء.</p></div>
+          <div><h2 className="text-2xl font-black text-[#173A4A]">الرواق الأبيض للترقية العقارية</h2><p className="mt-3 max-w-3xl text-sm leading-8 text-[#526678]">منصة عقارية جزائرية تجمع الفرص والمعرفة، وتقرّب بين المواطن والمستثمر والمهني عبر فضاء رقمي منظم للعقار والبناء.</p></div>
           <a href="/publish" className="rounded-full border border-[#176B65]/30 bg-[#E9F3F1] px-6 py-3.5 text-sm font-black text-[#145A55]">انتقل إلى بوابة نشر الإعلانات</a>
         </div>
       </section>
