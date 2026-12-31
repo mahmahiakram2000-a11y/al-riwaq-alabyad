@@ -45,9 +45,8 @@ function SpecialtyCard({sectionSlug,sp,index,illustrated=false}:{sectionSlug:str
  return <Link href={`/partners/${sectionSlug}/${sp.slug}`} className="partners-specialty-card partners-heavy-card flex min-h-[174px] items-center gap-5 p-4 text-right sm:gap-7 sm:p-5">
   {illustrated ? <HeavyEquipmentArt sp={sp}/> : <div className="partners-heavy-art flex h-[132px] w-[36%] min-w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D4DCD6] bg-[#F5F6F4] p-2 sm:h-[142px] sm:w-[30%]"><span className="text-center text-xs font-bold leading-6 text-[#8A948E]">خدمة مهنية</span></div>}
   <div className="min-w-0 flex-1">
-   <span className="partners-number">{String(index+1).padStart(2,"0")}</span>
-   <h3 className="partners-specialty-title mt-2">{sp.ar}</h3>
-   <p dir="ltr" className="partners-specialty-fr mt-1 text-right">{sp.fr}</p>
+   <h3 className="partners-specialty-title">{sp.ar}</h3>
+   <p dir="ltr" className="partners-specialty-fr mt-1">{sp.fr}</p>
   </div>
  </Link>;
 }
@@ -62,7 +61,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
  return <main className="partners-page min-h-screen px-4 py-9 md:px-6 md:py-12"><div className="mx-auto max-w-7xl">
   <SiteBreadcrumb className="mb-6 text-sm font-bold text-[#66766C]" separator="/" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون", href: "/partners" }, { label: section.title }]} />
   <header className="partners-hero mb-8 p-7 text-center text-white md:p-10"><span className="partners-hero-fr text-sm font-black">القسم {section.number}</span><h1 className="mt-3 text-[clamp(1.85rem,3vw,2.35rem)] font-extrabold leading-relaxed">{section.title}</h1><p dir="ltr" className="partners-hero-fr mt-2 font-bold">{section.french}</p><p className="mx-auto mt-5 max-w-4xl text-[15px] leading-[1.75] text-white/90">{section.description}</p></header>
-  {!isHeavy ? <><h2 className="partners-specialties-heading mb-6 text-center">{section.specialtyHeading}</h2><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{section.specialties.map((sp,i)=><Link key={sp.slug} href={`/partners/${section.slug}/${sp.slug}`} className="partners-specialty-card flex min-h-[135px] flex-col items-center justify-center p-5 text-center"><span className="partners-number">{String(i+1).padStart(2,"0")}</span><h3 className="partners-specialty-title mt-2">{sp.ar}</h3><p dir="ltr" className="partners-specialty-fr mt-1">{sp.fr}</p></Link>)}</div></> :
+  {!isHeavy ? <><h2 className="partners-specialties-heading mb-6 text-center">{section.specialtyHeading}</h2><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{section.specialties.map((sp)=><Link key={sp.slug} href={`/partners/${section.slug}/${sp.slug}`} className="partners-specialty-card flex min-h-[135px] w-full flex-col justify-center p-5"><h3 className="partners-specialty-title">{sp.ar}</h3><p dir="ltr" className="partners-specialty-fr mt-1">{sp.fr}</p></Link>)}</div></> :
   <div className="space-y-10">
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">خدمات النقل وتشغيل الآليات وصيانتها</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">خدمات نقل الآليات الثقيلة وتشغيلها وصيانتها، إضافة إلى توفير ملحقاتها وقطع غيارها.</p></div>
