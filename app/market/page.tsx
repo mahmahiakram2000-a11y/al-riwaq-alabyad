@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { MARKET_CATEGORIES } from "@/types/market";
 import { MarketBrowser } from "@/components/market/market-browser";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SitePageHero } from "@/components/site-page-hero";
 
 export const metadata = {
   title: "سوق البناء | الرواق الأبيض",
@@ -12,10 +14,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
   return (
     <main dir="rtl" className="page-surface page-surface--market min-h-screen px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
-        <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#C8D7CC] bg-white px-4 py-3 text-xs font-bold text-[#52675A] shadow-sm">
-          <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span className="text-[#1D563E]">سوق البناء</span>
-        </nav>
-        <header className="site-page-hero site-page-hero--market relative mb-8 overflow-hidden text-white">
+        <SiteBreadcrumb className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#C8D7CC] bg-white px-4 py-3 text-xs font-bold text-[#52675A] shadow-sm" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "سوق البناء" }]} />
+        <SitePageHero className="site-page-hero site-page-hero--market relative mb-8 overflow-hidden text-white">
           <div className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[44px] border border-white/10" />
           <div className="pointer-events-none absolute -left-4 -top-12 h-52 w-52 rotate-12 rounded-[38px] border border-white/10" />
           <p className="text-xs font-black tracking-[.16em] text-[#E3C995]">مواد وتجهيزات البناء في الجزائر</p>
@@ -25,7 +25,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
             <Link href="/market/publish" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#E7D4A8] bg-[#E7D4A8] px-6 text-sm font-black text-[#243E31] shadow-md transition hover:-translate-y-0.5 hover:bg-[#F0E2C3]">أضف إعلاناً</Link>
             <a href="#market-categories" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 text-sm font-extrabold text-white transition hover:bg-white/15">استكشف الأقسام</a>
           </div>
-        </header>
+        </SitePageHero>
         <section id="market-categories" className="mb-9">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-xs font-black text-[#9A743C]">تصفح حسب المجال</p><h2 className="mt-1 text-xl font-black text-[#214632] md:text-2xl">أقسام سوق البناء</h2></div>
