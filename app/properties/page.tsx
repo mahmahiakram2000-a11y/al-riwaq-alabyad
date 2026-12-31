@@ -15,10 +15,10 @@ const groups = [
     description:
       "تضم هذه المساحة الأراضي المعروضة للبيع داخل المناطق الحضرية والفلاحية والصناعية والسياحية، مع تنظيم العروض بحسب طبيعة الأرض وموقعها وخصائصها الأساسية، بما يساعد الزائر على استكشاف الخيارات ومقارنة الفرص المتاحة بوضوح.",
     categories: [
-      { title: "أراض في منطقة حضرية", slug: "urban-land" },
-      { title: "أراض في منطقة فلاحية", slug: "agricultural-land" },
-      { title: "أراض في منطقة صناعية", slug: "industrial-land" },
-      { title: "أراض في منطقة سياحية", slug: "tourist-land" },
+      { title: "أراض في منطقة حضرية", slug: "urban-land", description: "أراضٍ داخل النسيج العمراني، مع إبراز المساحة والواجهة والموقع والبيانات الأساسية." },
+      { title: "أراض في منطقة فلاحية", slug: "agricultural-land", description: "أراضٍ مخصصة أو قابلة للاستغلال الفلاحي، مع توضيح المساحة وطبيعة النشاط ومصدر المياه." },
+      { title: "أراض في منطقة صناعية", slug: "industrial-land", description: "قطع وعقارات موجهة للنشاط الصناعي ومناطق النشاط، بحسب الموقع والمساحة والاستعمال." },
+      { title: "أراض في منطقة سياحية", slug: "tourist-land", description: "أراضٍ موجهة للاستثمار السياحي والأنشطة المرتبطة به، وفق طبيعة الموقع والاستعمال." },
     ],
   },
   {
@@ -28,10 +28,10 @@ const groups = [
     description:
       "يعرض هذا المسار العقارات القائمة والجاهزة للتملك، من الشقق والمنازل المستقلة إلى المحلات التجارية والمكاتب المهنية، مع إبراز بيانات كل عقار وموقعه وطبيعته لتسهيل استكشاف الخيارات المتاحة أمام الأفراد والمهنيين.",
     categories: [
-      { title: "شقق داخل العمارات", slug: "apartments-for-sale" },
-      { title: "منازل مستقلة", slug: "independent-houses-for-sale" },
-      { title: "محلات تجارية", slug: "commercial-shops-for-sale" },
-      { title: "مكاتب خدماتية", slug: "service-offices-for-sale" },
+      { title: "شقق داخل العمارات", slug: "apartments", description: "شقق سكنية معروضة للبيع، بمعلومات المساحة والطابق وعدد الغرف والموقع." },
+      { title: "منازل مستقلة", slug: "independent-houses", description: "منازل مستقلة معروضة للبيع، مع تفاصيل المساحة والبنية والموقع." },
+      { title: "محلات تجارية", slug: "commercial-shops", description: "محلات تجارية معروضة للبيع لمختلف الأنشطة والاستعمالات المهنية." },
+      { title: "مكاتب خدماتية", slug: "service-offices", description: "مكاتب وفضاءات خدماتية معروضة للبيع للأنشطة المهنية والإدارية." },
     ],
   },
   {
@@ -41,10 +41,10 @@ const groups = [
     description:
       "يجمع هذا المسار الفرص الاستثمارية المعروضة للبيع أو التنازل، بما يشمل المشاريع الفلاحية وغير الفلاحية والتجهيزات الطبية والأصول التجارية، مع تقديم تصور واضح عن مكونات كل فرصة وبياناتها الأساسية وشروطها المعلنة.",
     categories: [
-      { title: "المشاريع الاستثمارية", slug: "investment-projects" },
-      { title: "المشاريع الفلاحية", slug: "agricultural-projects" },
-      { title: "التجهيزات الطبية", slug: "medical-equipment" },
-      { title: "الأصول التجارية", slug: "commercial-assets" },
+      { title: "المشاريع الاستثمارية", slug: "investment-projects", description: "مشاريع استثمارية قائمة أو قيد التطوير معروضة للبيع أو التنازل." },
+      { title: "المشاريع الفلاحية", slug: "agricultural-projects", description: "مشاريع فلاحية وأنشطة إنتاجية مرتبطة بالاستغلال الزراعي والحيواني." },
+      { title: "التجهيزات الطبية", slug: "medical-equipment", description: "تجهيزات وأصول طبية معروضة للبيع ضمن الأنشطة الصحية وشبه الصحية." },
+      { title: "الأصول التجارية", slug: "commercial-assets", description: "أصول وتجهيزات تجارية ومهنية معروضة للبيع أو التنازل." },
     ],
   },
   {
@@ -54,10 +54,10 @@ const groups = [
     description:
       "يتيح هذا المسار استكشاف العقارات المتاحة للكراء، من المحلات والمكاتب إلى الشقق والمنازل وقاعات الأفراح، مع تنظيم المعلومات المتعلقة بالموقع والمساحة وطبيعة العقار وشروط الإيجار لتسهيل المقارنة بين الخيارات.",
     categories: [
-      { title: "محلات تجارية", slug: "commercial-shops-for-rent" },
-      { title: "شقق داخل العمارات", slug: "apartments-for-rent" },
-      { title: "منازل مستقلة", slug: "independent-houses-for-rent" },
-      { title: "قاعات الأفراح", slug: "wedding-halls-for-rent" },
+      { title: "محلات تجارية", slug: "rental-commercial-shops", description: "محلات تجارية متاحة للكراء مع عرض الموقع والمساحة وشروط الإيجار." },
+      { title: "شقق داخل العمارات", slug: "rental-apartments", description: "شقق سكنية متاحة للكراء مع معلومات المساحة وعدد الغرف وشروط الإيجار." },
+      { title: "منازل مستقلة", slug: "rental-independent-houses", description: "منازل مستقلة متاحة للكراء مع تفاصيل العقار وموقعه وشروطه." },
+      { title: "قاعات الأفراح", slug: "rental-wedding-halls", description: "قاعات أفراح متاحة للكراء مع معلومات السعة والتجهيزات والموقع." },
     ],
   },
   {
@@ -67,8 +67,8 @@ const groups = [
     description:
       "يعرض هذا المسار مشاريع الترقية العقارية التي تتيح الحجز أو الاقتناء أثناء الإنجاز، مع توضيح الصيغ المعتمدة مثل عقد حفظ الحق والبيع على التصاميم، وتقديم المعلومات الأساسية للزائر ضمن الأطر القانونية السارية.",
     categories: [
-      { title: "عقد حفظ الحق", slug: "reservation-contracts" },
-      { title: "عقد البيع على التصاميم", slug: "plan-sales" },
+      { title: "عقد حفظ الحق", slug: "reservation-contracts", description: "مشاريع ترقية عقارية تتيح الحجز وفق صيغة عقد حفظ الحق." },
+      { title: "عقد البيع على التصاميم", slug: "plan-sales", description: "سكنات ومشاريع تُعرض للبيع على التصاميم وفق الصيغة القانونية المعتمدة." },
     ],
   },
 ];
@@ -145,7 +145,24 @@ export default async function PropertiesPage() {
                 <h2 className="text-xl font-black text-white md:text-2xl">{group.title}</h2>
                 <p className="property-group-description mx-auto mt-4 max-w-4xl text-sm leading-8 md:text-base md:leading-9">{group.description}</p>
               </div>
-
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {group.categories.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/properties/${category.slug}`}
+                    className="property-category-card group flex min-h-[156px] flex-col justify-between rounded-2xl border border-[#B7CBBE] bg-[#F8FBF8] p-5 text-[#203D31] shadow-[0_5px_16px_rgba(14,48,33,.10)] transition duration-200 hover:-translate-y-1 hover:border-[#668C74] hover:bg-white hover:shadow-[0_12px_24px_rgba(14,48,33,.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#285C49] focus-visible:ring-offset-2"
+                  >
+                    <div>
+                      <h3 className="text-base font-extrabold leading-7 text-[#173F70]">{category.title}</h3>
+                      <p className="mt-2 text-sm font-medium leading-7 text-[#426451]">{category.description}</p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-[#285C49]">
+                      استكشف العروض
+                      <span aria-hidden="true">←</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </section>
           ))}
         </div>
