@@ -844,8 +844,20 @@ button,a { -webkit-tap-highlight-color:transparent; }
 
 /* Consolidated page canvas, shared hero and property-group surfaces. */
 .page-surface--properties {
-  background: linear-gradient(145deg,#D2EFEB 0%,#C8E7E2 52%,#D9EEE9 100%);
+  background: linear-gradient(145deg,#102D24 0%,#173D30 48%,#204A39 100%);
+  color: #F4F8F5;
 }
+.page-surface--properties .property-group-panel {
+  background: linear-gradient(145deg,#1C4938 0%,#234F3D 100%);
+  border-color: #527D66;
+  color: #F4F8F5;
+  box-shadow: 0 14px 30px rgba(0,0,0,.24);
+}
+.page-surface--properties .property-group-heading { color: #F4F8F5; }
+.page-surface--properties .property-group-description { color: #D1E1D7; }
+.page-surface--properties .property-category-card { background: linear-gradient(150deg,#FFFDF8 0%,#F3EEDF 100%); color: #203D31; }
+.page-surface--properties .property-category-card h3 { color: #203D31; }
+.page-surface--properties .property-category-card p { color: #58675D; }
 .partners-page {
   background: linear-gradient(145deg,#DCE9E1 0%,#D2E2D8 52%,#E1ECE5 100%) !important;
   color: #1F2924;
