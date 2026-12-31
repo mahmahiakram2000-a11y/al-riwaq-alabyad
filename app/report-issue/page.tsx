@@ -14,12 +14,12 @@ const issueGroups = [
 
 export default function ReportIssuePage() {
   return (
-    <main dir="rtl" className="min-h-screen bg-[#F0F4F1] px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
+    <main dir="rtl" className="page-surface page-surface--report min-h-screen px-4 py-8 text-[#24392F] sm:px-6 md:py-12">
       <div className="mx-auto max-w-5xl">
         <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#CEDBD2] bg-white px-4 py-3 text-xs font-bold text-[#63766A] shadow-sm">
           <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span className="text-[#245B43]">الإبلاغ عن خلل</span>
         </nav>
-        <header className="rounded-[28px] border-2 border-[#315F4B] bg-gradient-to-l from-[#153D30] via-[#1E5843] to-[#285F50] px-6 py-9 text-white shadow-[0_18px_42px_rgba(20,62,46,.18)] md:px-10 md:py-12">
+        <header className="site-page-hero site-page-hero--report relative overflow-hidden text-white">
           <p className="text-xs font-black tracking-[.16em] text-[#E3C995]">نحو تجربة استخدام أفضل</p>
           <h1 className="mt-3 text-3xl font-black md:text-4xl">الإبلاغ عن خلل أو تقديم ملاحظة</h1>
           <p className="mt-4 max-w-3xl text-sm leading-8 text-[#E6F0E9] md:text-base">نسعى إلى تحسين تجربة استخدام الرواق الأبيض باستمرار. إذا واجهت مشكلة أثناء التصفح أو تقديم طلب نشر، أو لاحظت خللاً في المعلومات أو الخدمات، يمكنك إبلاغنا لمساعدتنا على تحديده ومعالجته.</p>
