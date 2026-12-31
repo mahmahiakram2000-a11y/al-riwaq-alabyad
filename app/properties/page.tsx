@@ -93,6 +93,9 @@ export default async function PropertiesPage() {
 
   return (
     <main className="page-surface page-surface--properties min-h-screen selection:bg-[#285C49] selection:text-white">
+      <div className="mx-auto max-w-7xl px-5 pt-6">
+        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="text-sm text-stone-500" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
+      </div>
       <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative overflow-hidden text-white">
         <div className="relative mx-auto flex min-h-[inherit] w-full max-w-7xl flex-col justify-center px-5">
           <p className="mb-4 text-center text-sm font-semibold text-emerald-200">تصفح العقارات</p>
@@ -115,8 +118,6 @@ export default async function PropertiesPage() {
       </SitePageHero>
 
       <div className="mx-auto max-w-7xl px-5 py-8">
-        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="/" className="mb-8 text-sm text-stone-500" items={[{ label: "الرئيسية", href: "/" }, { label: "العروض العقارية" }]} />
-
         <div className="property-publish-callout relative isolate z-0 mb-10 overflow-hidden rounded-3xl border border-[#AFC2B4] bg-gradient-to-l from-[#D5E3D9] via-[#EAF0E9] to-[#F4EBDD] p-6 shadow-[0_12px_28px_rgba(22,61,45,.12)] md:flex md:items-center md:justify-between md:gap-8 md:p-8">
           <div className="flex items-start gap-4">
             <div>
