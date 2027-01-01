@@ -71,6 +71,7 @@ export const partnerSections: PartnerSection[] = [
 ["الحفارة الهيدروليكية","Pelle hydraulique"],
 ["الجرافة الهيدروليكية","Bulldozer hydraulique"],
 ["غرافة العجلات","Chargeuse sur pneus"],
+["غرافة التوجيه الانزلاقية","Chargeuse compacte sur pneus"],
 ["غرافة الذراع الخلفي","Chargeuse-pelleteuse"],
 ["آلية تسوية التربة","Niveleuse"],
 ["آلية دك التربة","Compacteur / Rouleau compacteur"],
