@@ -1164,6 +1164,7 @@ body {
   line-height:1.5;
   text-align:center;
 }
+.site-page-hero--home h1 { font-size:clamp(2rem,4.2vw,3.5rem); }
 .site-page-hero p {
   width:100%;
   max-width:58rem;
