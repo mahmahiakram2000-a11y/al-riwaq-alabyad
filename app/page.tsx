@@ -65,7 +65,7 @@ export const dynamic = "force-dynamic";
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden homepage-canvas px-0 pt-8 md:pt-12 text-[#F3F5F7]">
-      <div className="mx-auto max-w-7xl px-5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }]} className="site-page-breadcrumb home-breadcrumb" />
       </div>
       <div className="mx-auto max-w-7xl px-5">
