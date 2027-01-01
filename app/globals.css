@@ -1637,3 +1637,48 @@ body {
   .partners-page .partners-section-card .partners-section-title { font-size:1.2rem !important; }
   .partners-page .partners-section-card .partners-description { font-size:1rem !important; }
 }
+
+
+/* All seven regular partner specialty directories: two cards per row,
+   with centered bilingual titles and clear readable type. */
+.partners-page .partners-specialty-card:not(.partners-heavy-card) {
+  min-height:148px !important;
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+  padding:1.25rem 1rem !important;
+  gap:.3rem !important;
+}
+.partners-page .partners-specialty-card:not(.partners-heavy-card) .partners-specialty-title,
+.partners-page .partners-specialty-card:not(.partners-heavy-card) .partners-specialty-fr {
+  width:100% !important;
+  margin:0 !important;
+  text-align:center !important;
+  text-align-last:center !important;
+  overflow-wrap:anywhere;
+}
+.partners-page .partners-specialty-card:not(.partners-heavy-card) .partners-specialty-title {
+  color:#172E25 !important;
+  font-size:clamp(1.08rem,1.5vw,1.28rem) !important;
+  font-weight:900 !important;
+  line-height:1.65 !important;
+}
+.partners-page .partners-specialty-card:not(.partners-heavy-card) .partners-specialty-fr {
+  color:#426453 !important;
+  font-family:var(--font-latin),Arial,sans-serif !important;
+  font-size:clamp(.9rem,1.15vw,1.02rem) !important;
+  font-weight:700 !important;
+  line-height:1.55 !important;
+}
+@media (max-width:639px) {
+  .partners-page .partners-specialty-card:not(.partners-heavy-card) {
+    min-height:132px !important;
+    padding:1rem .85rem !important;
+  }
+  .partners-page .partners-specialty-card:not(.partners-heavy-card) .partners-specialty-title {
+    font-size:1.08rem !important;
+  }
+  .partners-page .partners-specialty-card:not(.partners-heavy-card) .partners-specialty-fr {
+    font-size:.88rem !important;
+  }
+}
