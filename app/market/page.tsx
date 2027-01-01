@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { MARKET_CATEGORIES } from "@/types/market";
 import { MarketBrowser } from "@/components/market/market-browser";
 import { SiteBreadcrumb } from "@/components/site-breadcrumb";
