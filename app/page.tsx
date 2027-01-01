@@ -71,9 +71,8 @@ export default function HomePage() {
         <div className="hero-geometry pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-7xl px-5">
           <div className="mx-auto max-w-5xl text-center">
-            <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-[#E8F3F4]">منصة عقارية جزائرية تجمع الفرص والمعرفة</span>
-            <h1 className="mt-7 text-center text-4xl font-black leading-[1.45] sm:text-5xl md:text-6xl">الرواق الأبيض للترقية العقارية</h1>
-            <p className="mx-auto mt-6 max-w-4xl text-center text-lg font-bold leading-9 text-[#E1F0EF] md:text-xl md:leading-10">منصة رقمية متكاملة في الجزائر تجمع بين العروض العقارية، وشبكة المهنيين، وسوق البناء، والموسوعة العقارية؛ لتمنح المستثمر والمهني والمواطن مساراً واضحاً وموثوقاً من اكتشاف العقار إلى إتمام المشروع.</p>
+            <h1 className="text-center text-4xl font-black leading-[1.45] sm:text-5xl md:text-6xl">الرواق الأبيض للترقية العقارية</h1>
+            <p className="mx-auto mt-4 max-w-4xl text-center text-base font-semibold leading-9 text-[#E1F0EF] md:text-lg md:leading-10">منصة رقمية متكاملة في الجزائر تجمع بين العروض العقارية، وشبكة المهنيين، وسوق البناء، والموسوعة العقارية؛ لتمنح المستثمر والمهني والمواطن مساراً واضحاً وموثوقاً من اكتشاف العقار إلى إتمام المشروع.</p>
             </div>
         </div>
       </section>
