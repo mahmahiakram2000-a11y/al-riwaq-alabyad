@@ -15,7 +15,7 @@ export default function EncyclopediaHome() {
   const term=encyclopediaGlossary.find(([fr])=>fr===activeTerm);
   return <main dir="rtl" className="page-surface page-surface--encyclopedia min-h-screen px-4 py-8 text-[#1D3029] sm:px-6 md:py-12">
     <div className="mx-auto max-w-7xl">
-      <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الموسوعة العقارية" }]} />
+      <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الموسوعة العقارية", href: "/encyclopedia" }]} />
       <SitePageHero className="site-page-hero site-page-hero--encyclopedia mb-9 text-white">
         <h1>الموسوعة العقارية</h1>
         <p>مرجع معرفي متخصص يساعدك على فهم مجالات العقار والبناء والتهيئة والاستثمار في الجزائر. تضم الموسوعة موضوعات ومقالات تعريفية، وشروحات للمفاهيم والإجراءات والمصطلحات المتداولة بالعربية والفرنسية، بهدف تبسيط المعلومات ومساعدة القارئ على تكوين فهم أولي وطرح الأسئلة المناسبة قبل اتخاذ قراراته. تخضع المواد القانونية والفنية للمراجعة المتخصصة قبل اعتمادها للنشر.</p>
