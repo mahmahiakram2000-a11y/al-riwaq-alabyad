@@ -55,7 +55,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
  const isHeavy=section.slug==="heavy-equipment";
  const services=section.specialties.filter(sp=>sp.group==="related");
  const machines=section.specialties.filter(sp=>sp.group!=="related");
- const earthmoving=machines.slice(0,12), lifting=machines.slice(12,18), transport=machines.slice(18,23), concrete=machines.slice(23);
+ const earthmoving=machines.slice(0,12), lifting=machines.slice(12,19), transport=machines.slice(19,24), concrete=machines.slice(24);
  const renderCards=(items:Specialty[],offset:number,showArt=false)=><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">{items.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={offset+i} illustrated={showArt}/>)}</div>;
  return <main className="partners-page min-h-screen px-4 py-9 md:px-6 md:py-12"><div className="mx-auto max-w-7xl">
   <SiteBreadcrumb className="site-page-breadcrumb" separator="←" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون", href: "/partners" }, { label: section.title, href: `/partners/${section.slug}` }]} />
