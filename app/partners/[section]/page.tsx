@@ -32,22 +32,32 @@ const HEAVY_ART: Record<string, { column:number; row:number }> = {
  "Camion-citerne (carburant)": {column:2,row:3},
  "Centrale à béton": {column:5,row:2},
  "Porte-engin / Porte-char": {column:0,row:3},
+ "Chargeuse compacte sur pneus": {column:0,row:0},
+};
+
+const HEAVY_CUSTOM_ART: Record<string,string> = {
+ "Conduite et exploitation d'engins lourds":"/images/partners/heavy-operation.svg",
+ "Maintenance et réparation d'engins":"/images/partners/heavy-maintenance.svg",
+ "Fourniture d'accessoires et pièces détachées":"/images/partners/heavy-parts.svg",
+ "Chargeuse compacte sur pneus":"/images/partners/skid-steer-loader.svg",
 };
 
 function HeavyEquipmentArt({sp}:{sp:Specialty}){
+ const custom=HEAVY_CUSTOM_ART[sp.fr];
  const art=HEAVY_ART[sp.fr];
- if(!art) return null;
+ if(custom) return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art"><img src={custom} alt="" /></div>;
+ if(!art) return <div className="partners-heavy-art" aria-hidden="true" />;
  const x=art.column*20, y=art.row*(100/3);
- return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art aspect-[40/31] h-auto w-[36%] min-w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4DCD6] bg-white sm:w-[30%]" style={{backgroundImage:"url(/images/partners/heavy-equipment-sprite.png)",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
+ return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art" style={{backgroundImage:"url(/images/partners/heavy-equipment-sprite.png)",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
 }
 
 function SpecialtyCard({sectionSlug,sp,index,illustrated=false}:{sectionSlug:string;sp:Specialty;index:number;illustrated?:boolean}){
- return <Link href={`/partners/${sectionSlug}/${sp.slug}`} className="partners-specialty-card partners-heavy-card flex min-h-[174px] items-center gap-5 p-4 text-right sm:gap-7 sm:p-5">
-  {illustrated ? <HeavyEquipmentArt sp={sp}/> : <div className="partners-heavy-art flex h-[132px] w-[36%] min-w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D4DCD6] bg-[#F5F6F4] p-2 sm:h-[142px] sm:w-[30%]"><span className="text-center text-xs font-bold leading-6 text-[#8A948E]">خدمة مهنية</span></div>}
-  <div className="min-w-0 flex-1">
+ return <Link dir="rtl" href={`/partners/${sectionSlug}/${sp.slug}`} className="partners-specialty-card partners-heavy-card flex items-center text-right">
+  <div className="partners-heavy-info">
    <h3 className="partners-specialty-title">{sp.ar}</h3>
-   <p dir="ltr" className="partners-specialty-fr mt-1">{sp.fr}</p>
+   <p dir="ltr" className="partners-specialty-fr">{sp.fr}</p>
   </div>
+  <HeavyEquipmentArt sp={sp}/>
  </Link>;
 }
 
@@ -56,7 +66,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
  const isHeavy=section.slug==="heavy-equipment";
  const services=section.specialties.filter(sp=>sp.group==="related");
  const machines=section.specialties.filter(sp=>sp.group!=="related");
- const earthmoving=machines.slice(0,11), lifting=machines.slice(11,17), transport=machines.slice(17,22), concrete=machines.slice(22);
+ const earthmoving=machines.slice(0,12), lifting=machines.slice(12,18), transport=machines.slice(18,23), concrete=machines.slice(23);
  const renderCards=(items:Specialty[],offset:number,showArt=false)=><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{items.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={offset+i} illustrated={showArt}/>)}</div>;
  return <main className="partners-page min-h-screen px-4 py-9 md:px-6 md:py-12"><div className="mx-auto max-w-7xl">
   <SiteBreadcrumb className="site-page-breadcrumb" separator="←" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون", href: "/partners" }, { label: section.title, href: `/partners/${section.slug}` }]} />
