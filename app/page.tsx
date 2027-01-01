@@ -68,6 +68,7 @@ export default function HomePage() {
       <div className="mx-auto max-w-7xl px-5 pt-8">
         <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }]} className="site-page-breadcrumb home-breadcrumb" />
       </div>
+      <div className="mx-auto max-w-7xl px-5">
       <SitePageHero as="section" className="site-page-hero site-page-hero--home hero-mesh relative isolate overflow-hidden text-white">
         <div className="hero-geometry pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-7xl px-5">
@@ -77,6 +78,7 @@ export default function HomePage() {
             </div>
         </div>
       </SitePageHero>
+      </div>
 
       <section id="sections" className="homepage-panel homepage-panel--portals mx-auto my-12 max-w-7xl px-5 py-12 md:my-16 md:px-8 md:py-16">
         <div className="mb-10">
