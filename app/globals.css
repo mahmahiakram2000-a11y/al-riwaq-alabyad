@@ -983,24 +983,6 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
  
-/* One breadcrumb frame and spacing system for all site pages. */
-.site-page-breadcrumb {
-  display:flex; flex-wrap:wrap; align-items:center; gap:.5rem;
-  min-height:48px; margin-bottom:1.5rem; padding:.7rem 1rem;
-  border:1px solid #B9CBBF; border-radius:12px;
-  background:rgba(255,255,255,.94); color:#52675A;
-  font-size:.8rem; font-weight:800; line-height:1.7;
-  box-shadow:0 4px 12px rgba(24,59,43,.08);
-}
-.site-page-breadcrumb a { color:#245B43; text-decoration:none; }
-.site-page-breadcrumb a:hover { color:#A27B42; text-decoration:underline; }
-.site-page-breadcrumb [aria-current="page"] { color:#1D3029; }
-@media (max-width:639px) {
-  .site-page-breadcrumb { min-height:44px; margin-bottom:1rem; padding:.6rem .8rem; }
-}
-
-
-
 /* =========================================================
    Unified site visual system — canonical shared components
    ========================================================= */
@@ -1125,7 +1107,7 @@ body {
   .site-info-bar__report { justify-self:end; }
 }
 
-/* One breadcrumb component style is the default throughout the site. */
+/* Canonical breadcrumb and hero system for all seven primary pages. */
 .site-page-breadcrumb,
 .site-page-breadcrumb.home-breadcrumb {
   display:flex;
@@ -1133,37 +1115,134 @@ body {
   align-items:center;
   gap:.5rem;
   width:100%;
-  min-height:48px;
+  min-height:44px;
   margin-bottom:1.5rem;
-  padding:.7rem 1rem;
+  padding:.55rem .85rem;
   border:1px solid #B9C7D0 !important;
   border-radius:12px;
   background:#F3F5F6 !important;
   color:#52616D !important;
-  font-size:.8rem;
+  font-size:12px;
   font-weight:800;
-  line-height:1.7;
+  line-height:1.6;
   box-shadow:0 4px 12px rgba(5,14,24,.14) !important;
 }
-.site-page-breadcrumb.home-breadcrumb a,
 .site-page-breadcrumb a { color:#24566A !important; text-decoration:none; }
 .site-page-breadcrumb a:hover { color:#A27B42 !important; text-decoration:underline; }
-.site-page-breadcrumb.home-breadcrumb [aria-current="page"],
 .site-page-breadcrumb [aria-current="page"] { color:#243746 !important; }
 @media (max-width:639px) {
-  .site-page-breadcrumb { min-height:44px; margin-bottom:1rem; padding:.6rem .8rem; }
+  .site-page-breadcrumb { min-height:40px; margin-bottom:1rem; padding:.5rem .75rem; font-size:12px; }
 }
 
-/* Common dark hero treatment; homepage title hero intentionally has no frame. */
+/* Shared hero geometry and typography; each page owns only its muted surface color. */
 .site-page-hero {
-  background:linear-gradient(135deg,rgba(38,51,66,.78),rgba(23,31,42,.66)) !important;
-  border-color:rgba(220,229,238,.26) !important;
+  position:relative;
+  box-sizing:border-box;
+  display:flex;
+  width:100%;
+  min-height:320px;
+  height:auto;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  padding:2.25rem 2.5rem;
+  border:2px solid var(--hero-border,#8293A1) !important;
+  border-radius:24px;
   color:#F3F5F7 !important;
+  box-shadow:0 18px 42px var(--hero-shadow,rgba(0,0,0,.2)) !important;
+  isolation:isolate;
 }
-.site-page-hero h1 { color:#F5F7F9 !important; }
-.site-page-hero p { color:#CBD4DD !important; }
-.site-page-hero--home { background:linear-gradient(135deg,rgba(38,51,66,.52),rgba(23,31,42,.34)) !important; border:0 !important; outline:0 !important; box-shadow:none !important; }
+.site-page-hero > div { width:100%; }
+.site-page-hero h1 {
+  width:100%;
+  margin-top:0 !important;
+  margin-bottom:0;
+  color:#F5F7F9 !important;
+  font-size:clamp(1.65rem,3vw,2.15rem);
+  font-weight:900;
+  line-height:1.5;
+  text-align:center;
+}
+.site-page-hero p {
+  width:100%;
+  max-width:58rem;
+  margin:1rem auto 0;
+  color:#E2E8EE !important;
+  font-size:18px !important;
+  font-weight:600 !important;
+  line-height:1.95 !important;
+  text-align:justify;
+  text-align-last:center;
+  text-justify:inter-word;
+}
+.site-page-hero--home {
+  --hero-border:rgba(190,207,220,.55);
+  --hero-shadow:rgba(0,0,0,.22);
+  background:linear-gradient(135deg,rgba(38,51,66,.58),rgba(23,31,42,.38)) !important;
+}
+.site-page-hero--properties {
+  --hero-border:#647D89;
+  --hero-shadow:rgba(18,39,50,.24);
+  background:linear-gradient(125deg,#344C59 0%,#405B68 55%,#344B58 100%) !important;
+}
+.site-page-hero--partners,
+.partners-page .partners-hero.site-page-hero--partners {
+  --hero-border:#718879;
+  --hero-shadow:rgba(25,52,39,.24);
+  background:linear-gradient(125deg,#354E43 0%,#405B4D 55%,#354C42 100%) !important;
+}
+.site-page-hero--market {
+  --hero-border:#8A7661;
+  --hero-shadow:rgba(53,39,25,.24);
+  background:linear-gradient(125deg,#594C3D 0%,#685846 55%,#554838 100%) !important;
+}
+.site-page-hero--encyclopedia {
+  --hero-border:#758496;
+  --hero-shadow:rgba(28,40,56,.24);
+  background:linear-gradient(125deg,#414C60 0%,#4E5B70 55%,#3E4A5E 100%) !important;
+}
+.site-page-hero--jobs {
+  --hero-border:#776B83;
+  --hero-shadow:rgba(42,32,52,.24);
+  background:linear-gradient(125deg,#51465A 0%,#60536A 55%,#4B4155 100%) !important;
+}
+.site-page-hero--publish {
+  --hero-border:#718D7E;
+  --hero-shadow:rgba(23,62,46,.22);
+  background:linear-gradient(125deg,#354F45 0%,#405F50 55%,#354D43 100%) !important;
+}
+.site-page-hero--report {
+  --hero-border:#9A8060;
+  --hero-shadow:rgba(126,87,38,.2);
+  background:linear-gradient(120deg,#604F3B 0%,#786044 55%,#5B4B38 100%) !important;
+}
+@media (max-width:767px) {
+  .site-page-hero { min-height:260px; padding:1.6rem 1.15rem; border-radius:20px; }
+  .site-page-hero h1 { font-size:clamp(1.5rem,6vw,1.8rem); }
+  .site-page-hero p { font-size:16px !important; line-height:1.85 !important; margin-top:.8rem; }
+}
 
+/* Navigation states are deliberately distinct: gold = current page, existing green = hover. */
+.site-primary-nav .site-nav-link.is-active,
+.site-primary-nav .site-nav-link.is-active:hover,
+.site-header .site-mobile-nav-link.is-active,
+.site-header .site-mobile-nav-link.is-active:hover {
+  border-color:#D5BD84 !important;
+  background:linear-gradient(180deg,#E8D6AE 0%,#D5BD84 100%) !important;
+  color:#183B30 !important;
+  box-shadow:0 5px 0 rgba(18,45,34,.14),0 9px 18px rgba(18,45,34,.2),inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+.site-primary-nav .site-nav-link:not(.is-active):hover {
+  border-color:#2D674D !important;
+  background:#D4E5D9 !important;
+  color:#123D2E !important;
+}
+.site-header .site-mobile-nav-link:not(.is-active):hover {
+  border-color:#8EAD9A !important;
+  background:#E2EEE5 !important;
+  color:#10594B !important;
+}
 /* Homepage: clear section surfaces, preserving all inner cards. */
 .homepage-panel--portals,.homepage-panel--faq,.homepage-panel--updates {
   background:transparent !important; border:0 !important; outline:0 !important; box-shadow:none !important;
