@@ -16,15 +16,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       <div className="mx-auto max-w-7xl">
         <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "سوق البناء" }]} />
         <SitePageHero className="site-page-hero site-page-hero--market relative mb-8 overflow-hidden text-white">
-          <div className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[44px] border border-white/10" />
-          <div className="pointer-events-none absolute -left-4 -top-12 h-52 w-52 rotate-12 rounded-[38px] border border-white/10" />
-          <p className="text-xs font-black tracking-[.16em] text-[#E3C995]">مواد وتجهيزات البناء في الجزائر</p>
-          <h1 className="mt-3 text-3xl font-black leading-tight md:text-5xl">سوق البناء</h1>
-          <p className="mt-4 max-w-3xl text-sm font-medium leading-8 text-[#E6F0E9] md:text-base">فضاء للتعرّف على مواد البناء والتشطيب والتجهيزات التقنية والأدوات وقطع غيار الآليات الثقيلة، مع إمكانية مقارنة العروض حسب المنتج والحالة والموقع والسعر.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/market/publish" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#E7D4A8] bg-[#E7D4A8] px-6 text-sm font-black text-[#243E31] shadow-md transition hover:-translate-y-0.5 hover:bg-[#F0E2C3]">أضف إعلاناً</Link>
-            <a href="#market-categories" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 text-sm font-extrabold text-white transition hover:bg-white/15">استكشف الأقسام</a>
-          </div>
+          <h1 className="text-3xl font-black leading-tight md:text-5xl">سوق البناء</h1>
+          <p className="mt-4 max-w-4xl text-base font-semibold leading-8 text-white/90">فضاء متخصص لاستكشاف مواد البناء والتشييد والتشطيب، ومختلف التجهيزات والأدوات والمعدات وقطع غيار الآليات الثقيلة المعروضة في الجزائر. يتيح السوق تصفح المنتجات بحسب مجالاتها وتصنيفاتها، والتعرف إلى حالتها ومواصفاتها ومواقعها وأسعارها المعلنة، بما يساعد الأفراد والمهنيين والمؤسسات على الوصول إلى احتياجات مشاريعهم ومقارنة العروض المتاحة في مكان واحد.</p>
         </SitePageHero>
         <section id="market-categories" className="mb-9">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
