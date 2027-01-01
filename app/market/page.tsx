@@ -13,7 +13,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
   return (
     <main dir="rtl" className="page-surface page-surface--market min-h-screen px-4 py-8 text-[#20392D] sm:px-6 md:py-12">
       <div className="mx-auto max-w-7xl">
-        <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "سوق البناء" }]} />
+        <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "سوق البناء", href: "/market" }]} />
         <SitePageHero className="site-page-hero site-page-hero--market relative mb-8 overflow-hidden text-white">
           <h1 className="text-3xl font-black leading-tight md:text-5xl">سوق البناء</h1>
           <p className="mt-4 max-w-4xl text-base font-semibold leading-8 text-white/90">فضاء متخصص لاستكشاف مواد البناء والتشييد والتشطيب، ومختلف التجهيزات والأدوات والمعدات وقطع غيار الآليات الثقيلة المعروضة في الجزائر. يتيح السوق تصفح المنتجات بحسب مجالاتها وتصنيفاتها، والتعرف إلى حالتها ومواصفاتها ومواقعها وأسعارها المعلنة، بما يساعد الأفراد والمهنيين والمؤسسات على الوصول إلى احتياجات مشاريعهم ومقارنة العروض المتاحة في مكان واحد.</p>
