@@ -32,32 +32,21 @@ const HEAVY_ART: Record<string, { column:number; row:number }> = {
  "Camion-citerne (carburant)": {column:2,row:3},
  "Centrale à béton": {column:5,row:2},
  "Porte-engin / Porte-char": {column:0,row:3},
- "Chargeuse compacte sur pneus": {column:0,row:0},
-};
-
-const HEAVY_CUSTOM_ART: Record<string,string> = {
- "Conduite et exploitation d'engins lourds":"/images/partners/heavy-operation.svg",
- "Maintenance et réparation d'engins":"/images/partners/heavy-maintenance.svg",
- "Fourniture d'accessoires et pièces détachées":"/images/partners/heavy-parts.svg",
- "Chargeuse compacte sur pneus":"/images/partners/skid-steer-loader.svg",
 };
 
 function HeavyEquipmentArt({sp}:{sp:Specialty}){
- const custom=HEAVY_CUSTOM_ART[sp.fr];
  const art=HEAVY_ART[sp.fr];
- if(custom) return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art"><img src={custom} alt="" /></div>;
  if(!art) return <div className="partners-heavy-art" aria-hidden="true" />;
  const x=art.column*20, y=art.row*(100/3);
  return <div role="img" aria-label={`رسم توضيحي: ${sp.ar} — ${sp.fr}`} className="partners-heavy-art" style={{backgroundImage:"url(/images/partners/heavy-equipment-sprite.png)",backgroundRepeat:"no-repeat",backgroundSize:"600% 400%",backgroundPosition:`${x}% ${y}%`}} />;
 }
-
 function SpecialtyCard({sectionSlug,sp,index,illustrated=false}:{sectionSlug:string;sp:Specialty;index:number;illustrated?:boolean}){
  return <Link dir="rtl" href={`/partners/${sectionSlug}/${sp.slug}`} className="partners-specialty-card partners-heavy-card flex items-center text-right">
   <div className="partners-heavy-info">
    <h3 className="partners-specialty-title">{sp.ar}</h3>
    <p dir="ltr" className="partners-specialty-fr">{sp.fr}</p>
   </div>
-  <HeavyEquipmentArt sp={sp}/>
+  {illustrated ? <HeavyEquipmentArt sp={sp}/> : <div className="partners-heavy-art partners-heavy-service-art" aria-hidden="true"><span>خدمة مهنية</span></div>}
  </Link>;
 }
 
@@ -67,7 +56,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
  const services=section.specialties.filter(sp=>sp.group==="related");
  const machines=section.specialties.filter(sp=>sp.group!=="related");
  const earthmoving=machines.slice(0,12), lifting=machines.slice(12,18), transport=machines.slice(18,23), concrete=machines.slice(23);
- const renderCards=(items:Specialty[],offset:number,showArt=false)=><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{items.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={offset+i} illustrated={showArt}/>)}</div>;
+ const renderCards=(items:Specialty[],offset:number,showArt=false)=><div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">{items.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={offset+i} illustrated={showArt}/>)}</div>;
  return <main className="partners-page min-h-screen px-4 py-9 md:px-6 md:py-12"><div className="mx-auto max-w-7xl">
   <SiteBreadcrumb className="site-page-breadcrumb" separator="←" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون", href: "/partners" }, { label: section.title, href: `/partners/${section.slug}` }]} />
   <header className="partners-hero mb-8 p-7 text-center text-white md:p-10"><h1 className="mt-3 text-[clamp(1.85rem,3vw,2.35rem)] font-extrabold leading-relaxed">{section.title}</h1><p dir="ltr" className="partners-section-hero-fr mt-2">{section.french}</p><p className="mx-auto mt-5 max-w-4xl text-[15px] leading-[1.75] text-white/90">{section.description}</p></header>
@@ -75,7 +64,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
   <div className="partners-heavy-directory space-y-10">
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">خدمات النقل وتشغيل الآليات وصيانتها</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">خدمات نقل الآليات الثقيلة وتشغيلها وصيانتها، إضافة إلى توفير ملحقاتها وقطع غيارها.</p></div>
-    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4">{services.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={i} illustrated={Boolean(HEAVY_ART[sp.fr])}/>)}</div>
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">{services.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={i} illustrated={Boolean(HEAVY_ART[sp.fr])}/>)}</div>
    </section>
    <section>
     <div className="mb-5 text-center"><h2 className="partners-specialties-heading">الآليات الثقيلة</h2><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#5B6862]">الآليات والمعدات المستخدمة في مواقع العمل، مرتبة حسب طبيعة الاستخدام.</p></div>
