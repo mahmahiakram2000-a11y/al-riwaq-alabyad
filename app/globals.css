@@ -1377,22 +1377,22 @@ body {
 }
 
 
-/* Heavy-equipment cards: 70/30 RTL layout with one consistent image frame. */
+/* Heavy equipment cards: two-column directory with centered bilingual labels and restored artwork scale. */
 .partners-page .partners-heavy-card {
   direction:rtl !important;
   display:flex !important;
   flex-direction:row !important;
   align-items:center !important;
   justify-content:space-between !important;
-  gap:12px !important;
+  gap:10px !important;
   width:100% !important;
-  min-height:132px !important;
-  height:132px !important;
-  padding:10px 14px !important;
+  min-height:148px !important;
+  height:148px !important;
+  padding:10px 12px !important;
   text-align:center !important;
 }
 .partners-page .partners-heavy-card .partners-heavy-info {
-  flex:7 1 0% !important;
+  flex:1 1 0 !important;
   min-width:0 !important;
   display:flex !important;
   flex-direction:column !important;
@@ -1403,12 +1403,11 @@ body {
 }
 .partners-page .partners-heavy-card .partners-heavy-art {
   box-sizing:border-box !important;
-  flex:3 1 0% !important;
-  width:30% !important;
-  min-width:0 !important;
-  max-width:30% !important;
-  height:88px !important;
-  aspect-ratio:4 / 3 !important;
+  flex:0 0 36% !important;
+  width:36% !important;
+  min-width:112px !important;
+  max-width:36% !important;
+  height:112px !important;
   display:flex !important;
   align-items:center !important;
   justify-content:center !important;
@@ -1419,12 +1418,11 @@ body {
   background-repeat:no-repeat !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(10,30,20,.08) !important;
 }
-.partners-page .partners-heavy-card .partners-heavy-art img {
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  padding:5px !important;
-  object-fit:contain !important;
+.partners-page .partners-heavy-card .partners-heavy-service-art span {
+  color:#718078 !important;
+  font-size:12px !important;
+  font-weight:700 !important;
+  text-align:center !important;
 }
 .partners-page .partners-heavy-card .partners-specialty-title,
 .partners-page .partners-heavy-card .partners-specialty-fr {
@@ -1436,33 +1434,37 @@ body {
 }
 .partners-page .partners-heavy-card .partners-specialty-title {
   color:#1F2924 !important;
-  font-size:clamp(1rem,1.5vw,1.2rem) !important;
+  font-size:clamp(.92rem,1.15vw,1.08rem) !important;
   line-height:1.5 !important;
 }
 .partners-page .partners-heavy-card .partners-specialty-fr {
   color:#426453 !important;
   font-family:var(--font-latin),Arial,sans-serif !important;
-  font-size:clamp(.82rem,1.2vw,.98rem) !important;
+  font-size:clamp(.72rem,.95vw,.86rem) !important;
   font-weight:700 !important;
-  line-height:1.45 !important;
+  line-height:1.4 !important;
 }
 @media (max-width:639px) {
   .partners-page .partners-heavy-card {
-    min-height:112px !important;
-    height:112px !important;
+    min-height:132px !important;
+    height:132px !important;
     gap:8px !important;
     padding:8px 10px !important;
   }
   .partners-page .partners-heavy-card .partners-heavy-art {
-    height:76px !important;
+    flex-basis:36% !important;
+    width:36% !important;
+    min-width:100px !important;
+    max-width:36% !important;
+    height:104px !important;
   }
   .partners-page .partners-heavy-card .partners-specialty-title {
-    font-size:.96rem !important;
-    line-height:1.45 !important;
+    font-size:.92rem !important;
+    line-height:1.4 !important;
   }
   .partners-page .partners-heavy-card .partners-specialty-fr {
-    font-size:.76rem !important;
-    line-height:1.4 !important;
+    font-size:.7rem !important;
+    line-height:1.35 !important;
   }
 }
 .partners-page .partners-heavy-group-heading {
