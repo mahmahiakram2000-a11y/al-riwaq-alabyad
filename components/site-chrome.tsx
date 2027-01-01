@@ -10,6 +10,7 @@ const navigation = [
   ["سوق البناء", "/market"],
   ["الموسوعة العقارية", "/encyclopedia"],
   ["عروض العمل", "/jobs"],
+  ["انشر إعلانك", "/publish"],
 ];
 
 function BrandLogo() {
@@ -45,7 +46,6 @@ export function SiteHeader() {
             ))}
           </nav>
         </details>
-        <Link href="/publish" className="rounded-xl border border-[#D5BD84] bg-[#D5BD84] px-5 py-3 text-sm font-extrabold text-[#183B30] shadow-md transition hover:-translate-y-0.5 hover:bg-[#E5D4AB]">انشر إعلانك</Link>
       </div>
     </header>
   );
