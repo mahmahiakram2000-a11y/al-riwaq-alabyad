@@ -67,7 +67,7 @@ export default async function PartnerSectionPage({params}:{params:Promise<{secti
     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">{services.map((sp,i)=><SpecialtyCard key={sp.slug} sectionSlug={section.slug} sp={sp} index={i} illustrated={Boolean(HEAVY_ART[sp.fr])}/>)}</div>
    </section>
    <section className="partners-heavy-groups">
-    <div className="partners-heavy-group-intro"><h2 className="partners-specialties-heading">الآليات الثقيلة</h2><p>دليل للآليات والمعدات المستخدمة في مشاريع البناء والأشغال العمومية، مصنّف بحسب طبيعة العمل لتسهيل الوصول إلى التخصص المناسب.</p></div>
+    
     <div className="partners-heavy-category"><div className="partners-heavy-group-intro"><h3 className="partners-heavy-group-heading">آليات الحفر والتسوية والطرقات</h3><p>معدات تهيئة الأرض والحفر ونقل التربة وتسويتها ودكّها، إلى جانب آليات إنجاز وصيانة الطرقات.</p></div>{renderCards(earthmoving,services.length,true)}</div>
     <div className="partners-heavy-category"><div className="partners-heavy-group-intro"><h3 className="partners-heavy-group-heading">آليات الرفع والوصول والعمل على الارتفاعات</h3><p>معدات رفع الأحمال والمواد، والوصول إلى مواقع العمل المرتفعة، ومناولة التجهيزات داخل الورشات.</p></div>{renderCards(lifting,services.length+earthmoving.length,true)}</div>
     <div className="partners-heavy-category"><div className="partners-heavy-group-intro"><h3 className="partners-heavy-group-heading">شاحنات النقل والخرسانة</h3><p>شاحنات مخصصة لنقل المواد والمياه والوقود، ونقل الخرسانة الجاهزة وضخّها إلى مواقع الصب.</p></div>{renderCards(transport,services.length+earthmoving.length+lifting.length,true)}</div>
