@@ -23,8 +23,8 @@ export function SiteBreadcrumb({
       {items.map((item, index) => (
         <span key={item.href ?? item.label} className="inline-flex items-center">
           {index > 0 && <span aria-hidden="true" className="mx-2">{separator}</span>}
-          {item.href && index !== items.length - 1 ? (
-            <Link href={item.href}>{item.label}</Link>
+          {item.href ? (
+            <Link href={item.href} aria-current={index === items.length - 1 ? "page" : undefined}>{item.label}</Link>
           ) : (
             <span aria-current={index === items.length - 1 ? "page" : undefined}>{item.label}</span>
           )}
