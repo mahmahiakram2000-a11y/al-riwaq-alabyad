@@ -1375,3 +1375,96 @@ body {
   width: 100%;
   text-align: center !important;
 }
+
+
+/* Heavy-equipment cards: 70/30 RTL layout with one consistent image frame. */
+.partners-page .partners-heavy-card {
+  direction:rtl !important;
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:12px !important;
+  width:100% !important;
+  min-height:132px !important;
+  height:132px !important;
+  padding:10px 14px !important;
+  text-align:center !important;
+}
+.partners-page .partners-heavy-card .partners-heavy-info {
+  flex:7 1 0% !important;
+  min-width:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:3px !important;
+  text-align:center !important;
+}
+.partners-page .partners-heavy-card .partners-heavy-art {
+  box-sizing:border-box !important;
+  flex:3 1 0% !important;
+  width:30% !important;
+  min-width:0 !important;
+  max-width:30% !important;
+  height:88px !important;
+  aspect-ratio:4 / 3 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+  border:1.5px solid #C8D7CE !important;
+  border-radius:11px !important;
+  background-color:#F1F5F2 !important;
+  background-repeat:no-repeat !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(10,30,20,.08) !important;
+}
+.partners-page .partners-heavy-card .partners-heavy-art img {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  padding:5px !important;
+  object-fit:contain !important;
+}
+.partners-page .partners-heavy-card .partners-specialty-title,
+.partners-page .partners-heavy-card .partners-specialty-fr {
+  width:100% !important;
+  margin:0 !important;
+  text-align:center !important;
+  text-align-last:center !important;
+  overflow-wrap:anywhere;
+}
+.partners-page .partners-heavy-card .partners-specialty-title {
+  color:#1F2924 !important;
+  font-size:clamp(1rem,1.5vw,1.2rem) !important;
+  line-height:1.5 !important;
+}
+.partners-page .partners-heavy-card .partners-specialty-fr {
+  color:#426453 !important;
+  font-family:var(--font-latin),Arial,sans-serif !important;
+  font-size:clamp(.82rem,1.2vw,.98rem) !important;
+  font-weight:700 !important;
+  line-height:1.45 !important;
+}
+@media (max-width:639px) {
+  .partners-page .partners-heavy-card {
+    min-height:112px !important;
+    height:112px !important;
+    gap:8px !important;
+    padding:8px 10px !important;
+  }
+  .partners-page .partners-heavy-card .partners-heavy-art {
+    height:76px !important;
+  }
+  .partners-page .partners-heavy-card .partners-specialty-title {
+    font-size:.96rem !important;
+    line-height:1.45 !important;
+  }
+  .partners-page .partners-heavy-card .partners-specialty-fr {
+    font-size:.76rem !important;
+    line-height:1.4 !important;
+  }
+}
+.partners-page .partners-heavy-group-heading {
+  color:#F0E7D2 !important;
+}
