@@ -96,10 +96,10 @@ export default async function PropertiesPage() {
       <div className="mx-auto max-w-7xl">
         <SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية" }]} />
         <SitePageHero as="section" className="site-page-hero site-page-hero--properties relative mb-9 overflow-hidden text-white">
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5">
-          <h1 className="text-center text-3xl font-bold leading-tight md:text-5xl">العروض العقارية</h1>
-          <p className="mx-auto mt-5 max-w-3xl text-center text-base leading-8 text-white/85 md:text-lg">
-            دليلك المنظم للوصول إلى الفرص العقارية في الجزائر، من الأراضي والمباني والمشاريع إلى خيارات الكراء والعقارات قيد الإنجاز والحجز.
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-5">
+          <h1 className="text-center text-3xl font-black leading-tight md:text-5xl">العروض العقارية</h1>
+          <p className="mx-auto mt-4 max-w-4xl text-base font-semibold leading-8 text-white/90 md:text-lg">
+            تجمع هذه الصفحة العروض العقارية المتاحة في الجزائر ضمن مسارات واضحة تشمل الأراضي الحضرية والفلاحية والصناعية والسياحية، والمباني السكنية والتجارية والمهنية، والمشاريع الاستثمارية والأصول والتجهيزات، إضافة إلى العقارات المعروضة للكراء ومشاريع الترقية العقارية قيد الإنجاز والحجز. ويمكنك استكشاف التصنيفات بحسب طبيعة العقار والغرض منه، والاطلاع على المعلومات الأساسية لكل عرض ومقارنة الخيارات المتاحة، مع خضوع الإعلانات لمراجعة الإدارة قبل نشرها.
           </p>
         </div>
         </SitePageHero>
