@@ -62,7 +62,7 @@ export default function PublishHubPage() {
   return (
     <main dir="rtl" className="min-h-screen bg-[#F0F5F1] px-4 py-9 text-[#20392D] sm:px-6 md:py-14">
       <div className="mx-auto max-w-6xl">
-        <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }, { label: "انشر إعلانك" }]} />
+        <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }, { label: "انشر إعلانك", href: "/publish" }]} />
 
         <SitePageHero className="site-page-hero site-page-hero--publish mb-9 text-white">
           <h1>انشر إعلانك</h1>
