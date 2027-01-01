@@ -91,7 +91,8 @@ export const partnerSections: PartnerSection[] = [
 ["شاحنة ضخ الخرسانة","Camion pompe à béton"],
 ["شاحنة الصهريج (مياه)","Camion-citerne (eau)"],
 ["شاحنة الصهريج (وقود)","Camion-citerne (carburant)"],
-["محطة خلط الخرسانة","Centrale à béton"]
+["محطة خلط الخرسانة","Centrale à béton"],
+["محطة إنتاج وخلط الإسفلت","Centrale d’enrobage"]
 ])}
 ];
 export const totalPartnerSpecialties = partnerSections.reduce((n,s)=>n+s.specialties.length,0);
