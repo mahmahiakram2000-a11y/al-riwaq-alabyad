@@ -8,10 +8,8 @@ export default function PartnersPage() {
   <div className="mx-auto max-w-7xl">
    <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "الشركاء والمهنيون" }]} />
    <SitePageHero as="section" className="partners-hero site-page-hero site-page-hero--partners relative mb-9 overflow-hidden text-center text-white">
-    <p className="partners-hero-fr text-sm font-extrabold tracking-wide">دليل الرواق الأبيض</p>
-    <h1 className="mt-3 font-black">الشركاء والمهنيون والمتدخلون العقاريون</h1>
-    <p className="mx-auto mt-5 max-w-4xl text-[15px] text-white/90">تجمع هذه الصفحة مختلف الكفاءات والجهات الفاعلة في منظومة الترقية العقارية بالجزائر، من التسيير الإداري والمالي والمتابعة الميدانية والسلامة المهنية، إلى المقاولات والهندسة والبناء والتركيبات والأنظمة التقنية والآليات الثقيلة، لتسهيل الوصول إلى الشريك المناسب في كل مرحلة من مراحل المشروع.</p>
-    <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm font-bold"><span className="rounded-full border border-white/25 bg-white/10 px-4 py-2">8 أقسام رئيسية</span><span className="rounded-full border border-white/25 bg-white/10 px-4 py-2">{totalPartnerSpecialties} تخصصاً وخدمة</span><Link href="/partners/register" className="rounded-xl bg-[#E6D2A1] px-5 py-2.5 text-[#173D31] shadow hover:bg-[#F1E4C2]">سجّل نشاطك المهني</Link></div>
+    <h1 className="font-black">الشركاء والمهنيون والمتدخلون العقاريون</h1>
+    <p className="mx-auto mt-4 max-w-4xl text-base font-semibold leading-8 text-white/90">دليل مهني يجمع مختلف الكفاءات والجهات الفاعلة في منظومة العقار والبناء والترقية العقارية بالجزائر. يضم المهندسين ومكاتب الدراسات، والمقاولين والمؤسسات المنفذة، والحرفيين والتقنيين، ومختصي التركيبات والتجهيزات والأنظمة التقنية، إلى جانب فرق التسيير والمتابعة والسلامة ومشغلي الآليات الثقيلة. تساعدك التصنيفات على التعرف إلى مجالات عمل كل فئة والوصول إلى الشريك أو مقدم الخدمة المناسب لاحتياجات مشروعك.</p>
    </SitePageHero>
    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
     {partnerSections.map(s=><Link key={s.slug} href={`/partners/${s.slug}`} className="partners-section-card group flex w-full min-h-[190px] flex-col p-6">
