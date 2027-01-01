@@ -81,6 +81,7 @@ export const partnerSections: PartnerSection[] = [
 ["آلية قشط وفرش الإسفلت","Finisseur d'enrobé / Raboteuse"],
 ["مطرقة هيدروليكية مركّبة على الحفارة","BRH (Brise-Roche Hydraulique)"],
 ["الرافعة البرجية","Grue à tour"],
+["مصعد موقع البناء","Ascenseur de chantier"],
 ["الرافعة الخطافية التلسكوبية","Grue mobile télescopique"],
 ["الرافعة السلية التلسكوبية","Nacelle élévatrice télescopique"],
 ["الرافعة السلية المفصلية","Nacelle élévatrice articulée"],
