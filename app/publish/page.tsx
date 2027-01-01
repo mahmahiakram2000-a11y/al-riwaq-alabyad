@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SitePageHero } from "@/components/site-page-hero";
 
 export const metadata = { title: "بوابة نشر الإعلانات | الرواق الأبيض" };
 
@@ -60,22 +62,12 @@ export default function PublishHubPage() {
   return (
     <main dir="rtl" className="min-h-screen bg-[#F0F5F1] px-4 py-9 text-[#20392D] sm:px-6 md:py-14">
       <div className="mx-auto max-w-6xl">
-        <nav aria-label="مسار التنقل" className="mb-6 flex items-center gap-2 rounded-xl border border-[#C8D7CC] bg-white px-4 py-3 text-xs font-bold text-[#52675A] shadow-sm">
-          <Link href="/" className="hover:text-[#17634C]">الرواق الأبيض</Link><span>←</span><span>بوابة نشر الإعلانات</span>
-        </nav>
+        <SiteBreadcrumb items={[{ label: "الرواق الأبيض", href: "/" }, { label: "انشر إعلانك" }]} />
 
-        <header className="overflow-hidden rounded-[28px] border-2 border-[#315F4B] bg-gradient-to-l from-[#153D30] via-[#205441] to-[#2D6B58] p-7 text-white shadow-[0_18px_42px_rgba(23,62,46,.18)] md:p-10">
-          <p className="text-xs font-black tracking-wide text-[#E3C995]">الرواق الأبيض للترقية العقارية</p>
-          <h1 className="mt-3 text-3xl font-black leading-relaxed md:text-4xl">بوابة نشر الإعلانات</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-8 text-[#E7F0E9] md:text-base">
-            اختر المجال المناسب لإعلانك أو نشاطك. تختلف البيانات المطلوبة وطريقة تقديمها بحسب طبيعة العرض، وتخضع الطلبات لمراجعة إدارة الرواق الأبيض قبل نشرها.
-          </p>
-          <div className="mt-7 grid gap-3 text-xs font-bold sm:grid-cols-3">
-            <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3">1. اختر مجال النشر</div>
-            <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3">2. جهّز المعلومات والصور</div>
-            <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3">3. مراجعة الإدارة قبل النشر</div>
-          </div>
-        </header>
+        <SitePageHero className="site-page-hero site-page-hero--publish mb-9 text-white">
+          <h1>انشر إعلانك</h1>
+          <p>بوابة موحدة تتيح لك اختيار المجال المناسب لتقديم إعلانك، سواء كان عقاراً أو منتجاً ومعدة في سوق البناء أو نشاطاً مهنياً أو فرصة عمل. تختلف المعلومات والصور المطلوبة بحسب طبيعة الإعلان، وتخضع الطلبات لمراجعة إدارة الرواق الأبيض قبل اعتمادها ونشرها للزوار.</p>
+        </SitePageHero>
 
         <section className="mt-8 grid gap-5 md:grid-cols-2" aria-label="مجالات النشر">
           {destinations.map((item) => (
