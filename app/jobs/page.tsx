@@ -22,15 +22,9 @@ export default function JobsPage() {
       <div className="mx-auto max-w-7xl">
         <SiteBreadcrumb className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "عروض العمل" }]} />
         <SitePageHero className="site-page-hero site-page-hero--jobs relative mb-9 overflow-hidden text-white">
-          <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-20 h-64 w-64 rotate-12 rounded-[48px] border border-white/10" />
-          <div className="relative max-w-4xl">
-            <p className="text-xs font-black tracking-[.16em] text-[#E6D7F3]">فرص مهنية في الجزائر</p>
-            <h1 className="mt-3 text-3xl font-black md:text-5xl">عروض العمل</h1>
-            <p className="mt-5 max-w-3xl text-sm leading-8 text-white/90 md:text-base">فضاء يجمع فرص العمل المرتبطة بقطاعات البناء والتهيئة والعقار، ويساعد أصحاب المشاريع على الوصول إلى الكفاءات والباحثين عن فرص مهنية مناسبة.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#job-listings" className="inline-flex min-h-12 items-center rounded-xl border border-white/30 bg-white px-6 text-sm font-black text-[#3B2A52] transition hover:bg-[#F0E8F6]">استكشف الفرص</a>
-              <Link href="/publish" className="inline-flex min-h-12 items-center rounded-xl border border-[#E2D2A9] bg-[#E2D2A9] px-6 text-sm font-black text-[#3A3040] transition hover:bg-[#F0E6CD]">أعلن عن فرصة عمل</Link>
-            </div>
+          <div className="relative w-full max-w-4xl">
+            <h1 className="text-3xl font-black md:text-5xl">عروض العمل</h1>
+            <p className="mt-4 max-w-4xl text-base font-semibold leading-8 text-white/90">مساحة مهنية تجمع فرص التوظيف المرتبطة بقطاعات العقار والبناء والتهيئة والأشغال والتجهيزات والخدمات ذات الصلة في الجزائر. تساعد الباحثين عن عمل على استكشاف المجالات المهنية التي تناسب خبراتهم، وتمكّن المؤسسات وأصحاب المشاريع من التعريف باحتياجاتهم من الكفاءات والعمال المتخصصين. تُعرض الفرص بعد استقبالها ومراجعتها واعتمادها من إدارة الرواق الأبيض.</p>
           </div>
         </SitePageHero>
         <section className="mb-10">
