@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { partnerSections, totalPartnerSpecialties } from "@/data/partners/sections";
+import { partnerSections } from "@/data/partners/sections";
 import { SiteBreadcrumb } from "@/components/site-breadcrumb";
 import { SitePageHero } from "@/components/site-page-hero";
 
