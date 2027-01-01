@@ -1576,3 +1576,64 @@ body {
   box-shadow:none !important;
   margin-bottom:1.5rem !important;
 }
+
+
+/* Partners landing page: stronger typography and a dedicated section-entry frame. */
+.partners-page .partners-section-card {
+  cursor:default !important;
+  padding-top:1.25rem !important;
+}
+.partners-page .partners-section-card .partners-section-title {
+  margin:0 !important;
+  color:#172E25 !important;
+  font-size:clamp(1.25rem,1.8vw,1.45rem) !important;
+  font-weight:900 !important;
+  line-height:1.6 !important;
+}
+.partners-page .partners-section-card .partners-section-fr {
+  margin-top:.2rem !important;
+  font-size:clamp(1rem,1.35vw,1.15rem) !important;
+  font-weight:700 !important;
+  line-height:1.65 !important;
+}
+.partners-page .partners-section-card .partners-description {
+  margin-top:.8rem !important;
+  color:#354B40 !important;
+  font-size:clamp(1rem,1.25vw,1.08rem) !important;
+  font-weight:600 !important;
+  line-height:1.95 !important;
+}
+.partners-page .partners-section-card .partners-explore-link {
+  display:flex !important;
+  width:100%;
+  min-height:46px;
+  align-items:center;
+  justify-content:center;
+  margin-top:1.15rem !important;
+  padding:.65rem 1rem !important;
+  border:1.5px solid #9BAF9F !important;
+  border-radius:11px !important;
+  background:linear-gradient(180deg,#F5F8F5 0%,#E7EFE9 100%) !important;
+  color:#174A36 !important;
+  font-size:1rem !important;
+  font-weight:900 !important;
+  line-height:1.5 !important;
+  text-decoration:none !important;
+  box-shadow:0 3px 8px rgba(22,62,46,.09),inset 0 1px 0 #FFFFFF !important;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.partners-page .partners-section-card .partners-explore-link:hover {
+  transform:translateY(-1px);
+  border-color:#527D65 !important;
+  background:linear-gradient(180deg,#EAF3EC 0%,#DCE9DF 100%) !important;
+  box-shadow:0 6px 13px rgba(22,62,46,.14),inset 0 1px 0 #FFFFFF !important;
+}
+.partners-page .partners-section-card .partners-explore-link:focus-visible {
+  outline:3px solid #B8934A !important;
+  outline-offset:3px;
+}
+@media (max-width:639px) {
+  .partners-page .partners-section-card { padding:1rem !important; }
+  .partners-page .partners-section-card .partners-section-title { font-size:1.2rem !important; }
+  .partners-page .partners-section-card .partners-description { font-size:1rem !important; }
+}
