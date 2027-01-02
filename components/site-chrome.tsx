@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 const navigation = [
@@ -7,6 +10,7 @@ const navigation = [
   ["سوق البناء", "/market"],
   ["الموسوعة العقارية", "/encyclopedia"],
   ["عروض العمل", "/jobs"],
+  ["انشر إعلانك", "/publish"],
 ];
 
 function BrandLogo() {
@@ -18,15 +22,17 @@ function BrandLogo() {
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   return (
-    <header className="site-header sticky top-0 z-50 border-b border-[#B7C6B8] bg-[#F4F5EF]/95 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
+    <header className="site-header sticky top-0 z-50 shadow-[0_8px_28px_rgba(19,59,46,0.12)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">
         <Link href="/" className="flex items-center gap-3" aria-label="الرواق الأبيض - الواجهة">
           <BrandLogo />
         </Link>
         <nav className="site-primary-nav hidden flex-wrap items-center gap-2 xl:flex" aria-label="القائمة الرئيسية">
           {navigation.map(([label, href]) => (
-            <Link key={href} href={href} className="site-nav-link">{label}</Link>
+            <Link key={href} href={href} className={`site-nav-link${isActive(href) ? " is-active" : ""}`} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
           ))}
         </nav>
         <details className="relative xl:hidden">
@@ -36,11 +42,10 @@ export function SiteHeader() {
           </summary>
           <nav aria-label="القائمة الرئيسية" className="absolute left-0 top-[calc(100%+12px)] z-50 grid min-w-[250px] gap-1 rounded-2xl border border-[#C7D6CD] bg-[#FBFCFA] p-3 text-sm font-bold text-[#25483B] shadow-[0_18px_40px_rgba(24,44,67,.2)]">
             {navigation.map(([label, href]) => (
-              <Link key={href} href={href} className="rounded-xl border border-transparent px-4 py-3 transition hover:border-[#C6D9CC] hover:bg-[#EAF1EB] hover:text-[#145D50]">{label}</Link>
+              <Link key={href} href={href} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className={`site-mobile-nav-link rounded-xl border px-4 py-3 transition${isActive(href) ? " is-active" : " border-transparent"}`} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
             ))}
           </nav>
         </details>
-        <Link href="/publish-property" className="rounded-xl border border-[#2C8174] bg-[#176B65] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#10544F]">انشر إعلانك</Link>
       </div>
     </header>
   );

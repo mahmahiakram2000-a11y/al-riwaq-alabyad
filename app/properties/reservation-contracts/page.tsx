@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
 import { useState } from "react";
 import locations from "../../../data/algeria-locations.json";
 
@@ -9,8 +10,9 @@ export default function ReservationContractsPage() {
   const wilaya = locations.find((item) => item.code === wilayaCode);
   const communes = wilaya?.communes ?? [];
   const showSample = !wilayaCode || (wilayaCode === "05" && (!communeCode || communeCode === "all" || communeCode === "0501"));
-  return <main dir="rtl" className="min-h-screen bg-[#E3E9E3] text-[#203D31]">
+  return <main dir="rtl" className="page-surface page-surface--properties min-h-screen text-[#F4F8F5] selection:bg-[#9BC8AE] selection:text-[#102D22]">
     <section className="bg-brand-dark text-white"><div className="mx-auto max-w-7xl px-5 py-12"><p className="text-sm font-semibold text-emerald-200">العقارات قيد الإنجاز والحجز</p><h1 className="mt-2 text-3xl font-bold md:text-5xl">عقد حفظ الحق</h1><p className="mt-4 max-w-3xl text-sm leading-8 text-white/75">عروض عقارية ضمن صيغة عقد حفظ الحق، مع عرض المعلومات الأساسية ومبلغ التسبيق المعلن من صاحب العرض.</p></div></section>
+<div className="mx-auto max-w-7xl px-5 pt-7"><SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية", href: "/properties" }, { label: "عقد حفظ الحق" }]} /></div>
     <div className="mx-auto max-w-7xl px-5 py-8"><nav className="mb-7 text-sm text-stone-500"><Link href="/">الرئيسية</Link><span className="mx-2">/</span><Link href="/properties">العروض العقارية</Link><span className="mx-2">/</span><span className="font-bold text-brand">عقد حفظ الحق</span></nav>
       <section className="mb-8 rounded-2xl border border-[#C7D2C9] bg-white p-5"><h2 className="font-bold">تصفية العروض</h2><p className="mt-1 text-xs text-stone-500">حدّد الولاية أولاً، ثم البلدية.</p><div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-sm font-semibold">الولاية<select value={wilayaCode} onChange={e=>{setWilayaCode(e.target.value);setCommuneCode("");}} className="mt-2 min-h-12 w-full rounded-xl border border-[#C7D2C9] bg-[#F8FAF8] px-3"><option value="">إختر الولاية</option>{locations.map(w=><option key={w.code} value={w.code}>{w.name}</option>)}</select></label><label className="text-sm font-semibold">البلدية<select value={communeCode} onChange={e=>setCommuneCode(e.target.value)} disabled={!wilaya} className="mt-2 min-h-12 w-full rounded-xl border border-[#C7D2C9] bg-[#F8FAF8] px-3 disabled:bg-stone-100"><option value="">إختر البلدية</option>{wilaya&&<option value="all">كل البلديات</option>}{communes.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label></div></section>
       <div className="mb-5"><h2 className="text-2xl font-bold">العروض المتاحة</h2><p className="mt-1 text-sm text-stone-600">بطاقات مختصرة لتسهيل مقارنة العقارات.</p></div>

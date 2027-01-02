@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
 import { useState } from "react";
 import locations from "../../../data/algeria-locations.json";
 
@@ -23,7 +24,7 @@ export default function WeddingHallsRentalPage() {
       (!selectedCommuneCode || selectedCommuneCode === "all" || selectedCommuneCode === "0501"));
 
   return (
-    <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
+    <main className="page-surface page-surface--properties min-h-screen text-[#F4F8F5] selection:bg-[#9BC8AE] selection:text-[#102D22]">
       <section className="bg-brand-dark text-white">
         <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
           <p className="mb-3 text-sm font-semibold text-emerald-200">العقارات المعروضة للكراء</p>
@@ -35,11 +36,7 @@ export default function WeddingHallsRentalPage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-5 py-8">
-        <nav aria-label="مسار التصفح" className="mb-7 text-sm text-stone-500">
-          <Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span>
-          <Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span>
-          <span className="font-semibold text-brand">قاعات الأفراح للكراء</span>
-        </nav>
+        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb mb-7" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية", href: "/properties" }, { label: "قاعات الأفراح للكراء" }]} />
 
         <section className="mb-8 rounded-2xl border border-[#C7D2C9] bg-white p-5 shadow-sm md:p-6" aria-labelledby="filters-title">
           <div className="mb-4 flex items-center gap-2">

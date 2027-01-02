@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
 
 import { useEffect, useRef, useState } from "react";
 import { fetchPublicListings, type PublicListing } from "../../../lib/api/public-listings-client";
@@ -31,6 +31,7 @@ export default function UrbanLandPage() {
   const selectedWilaya = locations.find((wilaya) => wilaya.code === selectedWilayaCode);
   const availableCommunes = selectedWilaya?.communes ?? [];
   const [listings, setListings] = useState<PublicListing[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -44,6 +45,7 @@ export default function UrbanLandPage() {
     setLoading(true);
     setLoadError(false);
     setListings([]);
+    setTotalCount(0);
     setHasMore(false);
     setLoadingMore(false);
     setLoadMoreError(false);
@@ -57,6 +59,7 @@ export default function UrbanLandPage() {
       .then((result) => {
         if (active && requestSequence.current === requestId) {
           setListings(result.data);
+          setTotalCount(result.pagination.total);
           setHasMore(result.pagination.hasMore);
         }
       })
@@ -93,7 +96,7 @@ export default function UrbanLandPage() {
     }
   }
   return (
-    <main className="min-h-screen bg-[#E3E9E3] text-[#203D31] selection:bg-[#285C49] selection:text-white">
+    <main className="page-surface page-surface--properties min-h-screen text-[#F4F8F5] selection:bg-[#9BC8AE] selection:text-[#102D22]">
       <section className="bg-brand-dark text-white">
         <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
           <p className="mb-3 text-sm font-semibold text-emerald-200">الأراضي المعروضة للبيع</p>
@@ -104,12 +107,8 @@ export default function UrbanLandPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-5 py-8">
-        <nav aria-label="مسار التصفح" className="mb-7 text-sm text-stone-500">
-          <Link href="/" className="hover:text-brand">الرئيسية</Link><span className="mx-2">/</span>
-          <Link href="/properties" className="hover:text-brand">العروض العقارية</Link><span className="mx-2">/</span>
-          <span className="font-semibold text-brand">أراضٍ في منطقة حضرية</span>
-        </nav>
+      <div className="mx-auto max-w-7xl px-5 py-8 text-[#F4F8F5]">
+        <SiteBreadcrumb ariaLabel="مسار التصفح" separator="←" className="site-page-breadcrumb mb-7" items={[{ label: "الرواق الأبيض", href: "/" }, { label: "العروض العقارية", href: "/properties" }, { label: "أراضٍ في منطقة حضرية" }]} />
 
         <PublicListingsFilters
           description="حدّد الولاية أولاً، ثم البلدية."
@@ -144,8 +143,8 @@ export default function UrbanLandPage() {
         />
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="text-xl font-bold md:text-2xl">العروض المتاحة</h2><p className="mt-1 text-sm text-stone-600">العروض العقارية المنشورة والمعتمدة في قاعدة البيانات.</p></div>
-          <span className="rounded-full border border-[#C7D2C9] bg-white px-3 py-1.5 text-xs font-semibold text-[#52675B]">عروض منشورة</span>
+          <div><h2 className="text-xl font-bold md:text-2xl">العروض المتاحة</h2><p className="mt-1 text-sm text-[#D2E0D7]">العروض العقارية المنشورة والمعتمدة في قاعدة البيانات.</p><p className="mt-2 text-sm font-bold text-[#C7E6D3]" aria-live="polite">عدد العروض المطابقة: {loading ? "…" : loadError ? "—" : totalCount}</p></div>
+          <span className="rounded-full border border-[#648776] bg-[#173D2E] px-3 py-1.5 text-xs font-semibold text-[#E4F0E8]">عروض منشورة</span>
         </div>
 
         <PublicListingsFeedback state={loading ? "loading" : loadError ? "error" : listings.length === 0 ? "empty" : "ready"}>

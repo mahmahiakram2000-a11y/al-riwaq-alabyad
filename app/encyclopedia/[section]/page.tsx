@@ -1,0 +1,16 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { encyclopediaArticles, encyclopediaSections } from "@/data/mock/encyclopedia-articles";
+
+export function generateStaticParams(){return encyclopediaSections.map(section=>({section:section.slug}));}
+export async function generateMetadata({params}:{params:Promise<{section:string}>}){const {section:slug}=await params;const section=encyclopediaSections.find(item=>item.slug===slug);return {title:section?section.title+" | الموسوعة العقارية":"قسم الموسوعة",description:section?.description};}
+export default async function EncyclopediaSectionPage({params}:{params:Promise<{section:string}>}){
+ const {section:slug}=await params;const section=encyclopediaSections.find(item=>item.slug===slug);if(!section)notFound();
+ const articles=encyclopediaArticles.filter(item=>item.section===slug);
+ return <main dir="rtl" className="min-h-screen bg-[#F2F6F3] px-4 py-8 text-[#1D3029] sm:px-6 md:py-12"><div className="mx-auto max-w-6xl">
+  <nav className="mb-6 rounded-xl border border-[#DFE8E1] bg-white px-4 py-3 text-xs font-bold text-[#58675D] shadow-sm"><Link href="/">الرواق الأبيض</Link><span className="mx-2">←</span><Link href="/encyclopedia">الموسوعة العقارية</Link><span className="mx-2">←</span>{section.title}</nav>
+  <header className="mb-8 rounded-[28px] border-2 bg-white p-7 shadow-[0_12px_26px_rgba(24,44,67,.08)] md:p-10" style={{borderColor:section.color}}><span className="text-xs font-black" style={{color:section.color}}>القسم {section.number}</span><h1 className="mt-3 text-2xl font-black leading-relaxed text-[#153B2E] md:text-4xl">{section.title}</h1><p dir="ltr" className="mt-2 text-sm font-bold text-[#718176]">{section.french}</p><p className="mt-4 max-w-3xl text-sm leading-8 text-[#58675D]">{section.description}</p><p className="mt-5 inline-flex rounded-full border px-3 py-2 text-xs font-bold" style={{color:section.color,borderColor:section.color+"55",backgroundColor:section.tint}}>{articles.length} موضوعات تحريرية تجريبية</p></header>
+  <div className="mb-5"><h2 className="text-xl font-black text-[#153B2E]">موضوعات هذا القسم</h2><p className="mt-2 text-sm text-[#718176]">الموضوعات التالية نماذج أولية قيد التحرير، وليست مقالات منشورة أو مراجعة نهائياً.</p></div>
+  <div className="grid gap-4 md:grid-cols-2">{articles.map((a,i)=><Link key={a.slug} href={"/encyclopedia/"+slug+"/"+a.slug} className="group rounded-2xl border border-[#DFE8E1] bg-white p-5 shadow-[0_4px_12px_rgba(24,44,67,.07)] transition hover:-translate-y-1 hover:shadow-lg"><div className="flex items-center justify-between"><span className="text-xs font-black" style={{color:section.color}}>موضوع {String(i+1).padStart(2,"0")}</span><span className="rounded-full px-3 py-1 text-[10px] font-bold" style={{backgroundColor:section.tint,color:section.color}}>قيد التحرير</span></div><h3 className="mt-4 text-lg font-black leading-8 text-[#1D3029] group-hover:text-[#286448]">{a.title}</h3><p className="mt-2 text-sm leading-7 text-[#58675D]">{a.excerpt}</p><p className="mt-4 border-t border-[#E8EEE9] pt-3 text-xs font-bold text-[#718176]">{a.readMinutes} دقائق قراءة تقديرية <span className="float-left" style={{color:section.color}}>قراءة الموضوع ←</span></p></Link>)}</div>
+ </div></main>;
+}

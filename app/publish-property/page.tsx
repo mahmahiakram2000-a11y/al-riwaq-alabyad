@@ -137,9 +137,14 @@ export default async function PublishPropertyPage() {
             <p className="mt-3 text-sm leading-8 text-stone-600">
               بعد تجهيز طلب النشر، ستراجعه الإدارة وتتحقق من المعلومات وإثبات الدفع قبل اتخاذ قرار النشر. لا يتم أي دفع إلكتروني داخل الموقع، ولا يُنشر الإعلان تلقائياً بمجرد إرسال الطلب.
             </p>
-            <Link href="/properties" className="mt-7 inline-flex items-center rounded-xl bg-[#285C49] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1F4939]">
-              العودة إلى تصفح العروض
-            </Link>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/publish-property/form" className="inline-flex items-center rounded-xl bg-[#285C49] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1F4939]">
+                الانتقال إلى استمارة نشر العقار
+              </Link>
+              <Link href="/properties" className="inline-flex items-center rounded-xl border border-[#B8C9BC] bg-white px-5 py-3 text-sm font-bold text-[#285C49] transition hover:bg-[#F0F5F1]">
+                العودة إلى تصفح العروض
+              </Link>
+            </div>
           </div>
         </div>
       </section>

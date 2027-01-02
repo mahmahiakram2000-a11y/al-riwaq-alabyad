@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+<title id="title">رسم توضيحي لحفارة هيدروليكية</title><desc id="desc">حفارة مجنزرة بذراع ودلو للحفر، مرسومة بخطوط هندسية أحادية اللون.</desc>
+<defs><linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f8f8f8"/><stop offset="1" stop-color="#c9c9c9"/></linearGradient></defs>
+<path d="M35 300H605" fill="none" stroke="#777" stroke-width="4" stroke-linecap="round"/>
+<path d="M90 287c8-30 35-48 74-48h178c32 0 54 18 60 48l-18 28H111z" fill="#252525" stroke="#111" stroke-width="5"/>
+<path d="M116 282h244M132 300h218" stroke="#aaa" stroke-width="5" stroke-dasharray="13 9"/>
+<path d="M125 239l26-34h132l35 34-9 40H112z" fill="url(#metal)" stroke="#222" stroke-width="6" stroke-linejoin="round"/>
+<path d="M151 205l20-47h91l22 47z" fill="#dedede" stroke="#222" stroke-width="6"/>
+<path d="M178 165h67l18 36h-99z" fill="#9d9d9d" stroke="#222" stroke-width="5"/>
+<path d="M186 171h45v25h-45z" fill="#444" stroke="#111" stroke-width="4"/>
+<path d="M143 218h22v32h-22zM278 216h20v33h-20z" fill="#bdbdbd" stroke="#222" stroke-width="4"/>
+<path d="M256 155l44-65 34 12-43 76" fill="none" stroke="#222" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256 155l44-65 34 12-43 76" fill="none" stroke="#ddd" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324 102l103-53 20 17-94 73" fill="none" stroke="#222" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324 102l103-53 20 17-94 73" fill="none" stroke="#e4e4e4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M438 64l36 42-13 18-43-43z" fill="#bcbcbc" stroke="#222" stroke-width="5"/>
+<path d="M468 111l25 30-10 48-30-13 8-37-17-20z" fill="#d6d6d6" stroke="#222" stroke-width="6" stroke-linejoin="round"/>
+<path d="M486 185l18 15-9 24-23-10z" fill="#aaa" stroke="#222" stroke-width="5"/>
+<path d="M489 220l40 11-7 35-29-8-20-22z" fill="#bdbdbd" stroke="#222" stroke-width="6" stroke-linejoin="round"/>
+<path d="M90 278c-4-29 17-48 46-48h225c27 0 48 18 48 43s-21 43-48 43H136c-27 0-46-15-46-38z" fill="none" stroke="#171717" stroke-width="8"/>
+<circle cx="142" cy="279" r="19" fill="#aaa" stroke="#222" stroke-width="6"/><circle cx="345" cy="279" r="19" fill="#aaa" stroke="#222" stroke-width="6"/>
+<path d="M130 279h226" stroke="#555" stroke-width="5" stroke-dasharray="8 9"/>
+<path d="M201 239l-5-34M214 239l-5-34M282 240l7-30" stroke="#333" stroke-width="5"/>
+<path d="M50 316h540" stroke="#bbb" stroke-width="2" stroke-dasharray="5 9"/>
+</svg>
