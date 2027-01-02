@@ -9,39 +9,29 @@ export const metadata = {
 
 const MATERIAL_SPECIALTIES = [
   {
-    id: "ciments",
-    title: "الإسمنت",
-    french: "Ciments",
-    image: "https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?auto=format&fit=crop&w=1000&q=85",
-    alt: "مواد إسمنتية وأعمال بناء",
+    id: "ciments-et-liants",
+    title: "الإسمنت والروابط",
+    french: "Ciments et liants",
   },
   {
-    id: "sables",
-    title: "الرمل",
-    french: "Sables",
-    image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85",
-    alt: "مواد رملية وأشغال بناء",
+    id: "sables-de-construction",
+    title: "الرمل بأنواعه",
+    french: "Sables de construction",
   },
   {
-    id: "granulats",
-    title: "الركام",
-    french: "Granulats",
-    image: "https://images.unsplash.com/photo-1513467655676-561b7d489a88?auto=format&fit=crop&w=1000&q=85",
-    alt: "مواد حصوية وركام",
+    id: "graviers-et-granulats",
+    title: "الحصى والركام",
+    french: "Graviers et granulats",
   },
   {
-    id: "aciers-pour-beton-arme",
+    id: "aciers-de-structure",
     title: "حديد التسليح",
-    french: "Aciers pour béton armé",
-    image: "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1000&q=85",
-    alt: "قضبان حديد التسليح",
+    french: "Aciers de structure",
   },
   {
-    id: "coffrage",
-    title: "قوالب الخرسانة",
-    french: "Coffrage",
-    image: "https://images.unsplash.com/photo-1590644365607-1c5a2c5c5a5b?auto=format&fit=crop&w=1000&q=85",
-    alt: "قوالب وشدات الخرسانة",
+    id: "coffrages-et-accessoires",
+    title: "القوالب ومستلزمات الصب",
+    french: "Coffrages et accessoires",
   },
 ];
 
@@ -81,9 +71,7 @@ export default async function MarketPage({
                   aria-current={selected ? "page" : undefined}
                   className={`market-specialty-card${selected ? " is-selected" : ""}`}
                 >
-                  <div className="market-specialty-image">
-                    <img src={item.image} alt={item.alt} loading="lazy" />
-                  </div>
+                  <div className="market-specialty-image" aria-hidden="true" />
                   <div className="market-specialty-copy">
                     <h2>{item.title}</h2>
                     <p dir="ltr">{item.french}</p>
