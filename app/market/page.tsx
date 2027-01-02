@@ -63,7 +63,7 @@ export default async function MarketPage({
           ]}
         />
 
-        <SitePageHero className="site-page-hero site-page-hero--market market-empty-hero relative mb-9 overflow-hidden text-white" />
+        <SitePageHero className="site-page-hero site-page-hero--market market-empty-hero relative mb-9 overflow-hidden text-white">{null}</SitePageHero>
 
         <section id="market-categories" className="market-section-panel">
           <div className="market-section-heading">
