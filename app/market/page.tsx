@@ -8,31 +8,21 @@ export const metadata = {
 };
 
 const MATERIAL_SPECIALTIES = [
+  { id: "ciment", title: "الإسمنت", french: "Ciment" },
+  { id: "platre", title: "الجبس", french: "Plâtre" },
+  { id: "chaux", title: "الجير", french: "Chaux" },
   {
-    id: "ciments-et-liants",
-    title: "الإسمنت والروابط",
-    french: "Ciments et liants",
+    id: "injection-traitement-fissures",
+    title: "مواد الحقن ومعالجة الشقوق",
+    french: "Produits d’injection et de traitement des fissures",
   },
-  {
-    id: "sables-de-construction",
-    title: "الرمل بأنواعه",
-    french: "Sables de construction",
-  },
-  {
-    id: "graviers-et-granulats",
-    title: "الحصى والركام",
-    french: "Graviers et granulats",
-  },
-  {
-    id: "aciers-de-structure",
-    title: "حديد التسليح",
-    french: "Aciers de structure",
-  },
-  {
-    id: "coffrages-et-accessoires",
-    title: "القوالب ومستلزمات الصب",
-    french: "Coffrages et accessoires",
-  },
+  { id: "sables-de-construction", title: "الرمل بأنواعه", french: "Sables de construction" },
+  { id: "graviers-et-granulats", title: "الحصى والركام", french: "Graviers et granulats" },
+  { id: "pierres-de-construction", title: "الحجارة", french: "Pierres de construction" },
+  { id: "briques-de-construction", title: "لَبِنات البناء", french: "Briques de construction" },
+  { id: "hourdis-de-plancher", title: "لَبِنات السقف", french: "Hourdis de plancher" },
+  { id: "aciers-pour-beton-arme", title: "حديد التسليح", french: "Aciers pour béton armé" },
+  { id: "coffrages-et-accessoires", title: "القوالب ومستلزمات الصب", french: "Coffrages et accessoires" },
 ];
 
 export default async function MarketPage({
@@ -71,10 +61,11 @@ export default async function MarketPage({
                   aria-current={selected ? "page" : undefined}
                   className={`market-specialty-card${selected ? " is-selected" : ""}`}
                 >
-                  <div className="market-specialty-image" aria-hidden="true" />
-                  <div className="market-specialty-copy">
-                    <h2>{item.title}</h2>
-                    <p dir="ltr">{item.french}</p>
+                  <div className="market-specialty-image">
+                    <div className="market-specialty-copy">
+                      <h2>{item.title}</h2>
+                      <p dir="ltr">{item.french}</p>
+                    </div>
                   </div>
                 </Link>
               );
