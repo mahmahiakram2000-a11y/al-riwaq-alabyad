@@ -1807,3 +1807,44 @@ body {
   .market-specialty-copy h2 { font-size:1rem; }
   .market-specialty-copy p { font-size:.78rem; }
 }
+
+
+/* Market specialty cards: bilingual labels sit over a subtle dark image-bottom gradient. */
+.market-specialty-image {
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  isolation:isolate;
+  background:linear-gradient(145deg,#DCE3E2 0%,#BCC9CC 100%);
+}
+.market-specialty-image::after {
+  position:absolute;
+  z-index:-1;
+  inset:28% 0 0;
+  background:linear-gradient(180deg,rgba(12,20,27,0) 0%,rgba(12,20,27,.55) 48%,rgba(12,20,27,.9) 100%);
+  content:"";
+}
+.market-specialty-copy {
+  width:100%;
+  min-height:0;
+  padding:1.1rem .8rem .9rem;
+  gap:.12rem;
+  color:#FFFFFF;
+  text-align:center;
+}
+.market-specialty-copy h2 {
+  color:#FFFFFF;
+  text-shadow:0 2px 5px rgba(0,0,0,.75),0 1px 1px rgba(0,0,0,.8);
+}
+.market-specialty-copy p {
+  color:#F0F4F6;
+  text-shadow:0 2px 4px rgba(0,0,0,.85),0 1px 1px rgba(0,0,0,.8);
+}
+@media (max-width:639px) {
+  .market-specialty-copy {
+    padding:.65rem .35rem .55rem;
+    gap:.08rem;
+  }
+  .market-specialty-copy h2 { font-size:.96rem; line-height:1.4; }
+  .market-specialty-copy p { font-size:.72rem; line-height:1.35; }
+}
